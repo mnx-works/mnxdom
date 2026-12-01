@@ -32,10 +32,13 @@
 #include "test_utils.h"
 
 namespace {
-constexpr std::array<std::string_view, 3> kSchemaOnlyExamples = {
+constexpr std::array<std::string_view, 4> kSchemaOnlyExamples = {
     "orchestral-layout.json",
     "organ-layout.json",
-    "system-layouts.json"
+    "system-layouts.json",
+    // Its note pitches are an octave above what their tablature string and fret sound.
+    // Remove once upstream corrects the example (see MNX_GAPS.md).
+    "tablature.json"
 };
 
 bool shouldOnlySchemaValidate(const std::filesystem::path& path)

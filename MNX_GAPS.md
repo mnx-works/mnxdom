@@ -37,30 +37,16 @@ downstroke. MusicXML writes these as `<technical><arrow>`. MNX needs a strum or
 arrow marking, with the direction the arrow points, before `mnxdom` can expose
 one.
 
-## Tablature string configurations
+## Tablature example pitches
 
-MNX schema version 63 adds `part-measure.stringConfigs`, an array of
-`positioned-string-config` objects whose `config.pitches` is an array of bare
-`pitch` objects. `mnxdom` does not model `stringConfigs` yet. The data is
-preserved in the JSON and passes schema validation, but there are no accessors.
+Both `string-info.pitch` ("the sounded pitch of this string") and note pitches
+are sounding pitches, so semantic validation requires an explicit `tab.fret`
+to produce the note's pitch: the open string's pitch plus `fret` semitones must
+be enharmonically equal to the note's pitch.
 
-The obstacle is `pitch` itself. Everywhere else, `sequence::Pitch` is a single
-child (`note.pitch`), so it derives from `Object`. Using it as an array element
-requires `ArrayElementObject` helpers such as `calcArrayIndex()`, which are not
-meaningful for `note.pitch`. A second C++ class for the same schema type would
-break the entity map's type checks, which resolve IDs by schema type name.
-
-A possible upstream change is to wrap each string in its own object, for
-example `strings: [{"pitch": {...}}]`. That would give each array element a
-dedicated schema type and leave room for per-string data.
-
-`note.tab` is modeled (`sequence::NoteTablature`), but semantic validation that
-depends on the active string config is deferred until string configs are
-modeled. That validation covers a note with `tab` requiring an active config,
-`tab.string` not exceeding the number of strings, and `fret` agreeing with the
-note's pitch.
-
-The specification also does not say whether string-config pitches are written
-or sounding. The upstream `tablature.json` example implies sounding pitch: the
-lowest string is E2, and a note written as C4 is placed on string 5 (A2) at
-fret 3, which sounds C3, yet the part has no octave transposition.
+The upstream `tablature.json` example does not satisfy this. Its strings use
+standard guitar tuning (E4 down to E2), but its notes are an octave higher than
+their string and fret produce. For example, a C4 note sits on string 5 (A2) at
+fret 3, which sounds C3. The example appears to encode written guitar pitches
+rather than sounding pitches. Until upstream corrects it, `tablature.json` is
+schema-only in `tests/validation/test_examples.cpp`.

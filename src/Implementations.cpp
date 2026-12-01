@@ -780,13 +780,14 @@ bool sequence::Pitch::isSamePitch(const Pitch::Required& src) const
 
 sequence::Pitch::Required sequence::Pitch::calcTransposed() const
 {
-    auto sequence = getEnclosingElement<Sequence>();
-    MNX_ASSERT_IF(!sequence) {
-        throw std::logic_error("unable to find enclosing sequence for pitch.");
+    // Resolve through the part measure rather than the sequence so that pitches outside
+    // sequences (e.g., string-config tunings) are transposed by the same part transposition.
+    auto partMeasure = getEnclosingElement<part::Measure>();
+    MNX_ASSERT_IF(!partMeasure) {
+        throw std::logic_error("unable to find enclosing part measure for pitch.");
     }
-    auto partMeasure = sequence->container<part::Measure>();
-    auto globalMeasure = partMeasure.getGlobalMeasure();
-    auto part = partMeasure.getEnclosingElement<Part>();
+    auto globalMeasure = partMeasure->getGlobalMeasure();
+    auto part = partMeasure->getEnclosingElement<Part>();
     MNX_ASSERT_IF(!part) {
         throw std::logic_error("unable to find enclosing part for pitch.");
     }
@@ -805,9 +806,11 @@ sequence::Pitch::Required sequence::Pitch::calcTransposed() const
         if (wraps != 0) {
             t.enharmonicTranspose(wraps);
         }
-        auto note = parent<sequence::Note>();
-        if (auto written = note.written()) {
-            t.enharmonicTranspose(written->diatonicDelta());
+        if (getEnclosingElement<Sequence>()) { // only note pitches (not string-config pitches) have written overrides
+            auto note = parent<sequence::Note>();
+            if (auto written = note.written()) {
+                t.enharmonicTranspose(written->diatonicDelta());
+            }
         }
         int newAlter = t.alteration();
         int newOctaves{};

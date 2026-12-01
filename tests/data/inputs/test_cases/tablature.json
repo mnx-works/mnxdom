@@ -1,0 +1,199 @@
+{
+    "mnx": {
+        "version": 1
+    },
+    "global": {
+        "measures": [
+            {
+                "time": {
+                    "count": 4,
+                    "unit": 4
+                }
+            },
+            {}
+        ]
+    },
+    "parts": [
+        {
+            "id": "guitar",
+            "measures": [
+                {
+                    "clefs": [
+                        {
+                            "clef": {
+                                "sign": "G",
+                                "staffPosition": -2
+                            }
+                        }
+                    ],
+                    "stringConfigs": [
+                        {
+                            "config": {
+                                "strings": [
+                                    {
+                                        "pitch": {
+                                            "step": "E",
+                                            "octave": 4
+                                        }
+                                    },
+                                    {
+                                        "pitch": {
+                                            "step": "B",
+                                            "octave": 3
+                                        }
+                                    },
+                                    {
+                                        "pitch": {
+                                            "step": "G",
+                                            "octave": 3
+                                        }
+                                    },
+                                    {
+                                        "pitch": {
+                                            "step": "D",
+                                            "octave": 3
+                                        }
+                                    },
+                                    {
+                                        "pitch": {
+                                            "step": "A",
+                                            "octave": 2
+                                        }
+                                    },
+                                    {
+                                        "pitch": {
+                                            "step": "E",
+                                            "octave": 2
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "sequences": [
+                        {
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "quarter"
+                                    },
+                                    "notes": [
+                                        {
+                                            "id": "n1",
+                                            "pitch": {
+                                                "step": "C",
+                                                "octave": 3
+                                            },
+                                            "tab": {
+                                                "string": 5,
+                                                "fret": 3
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "duration": {
+                                        "base": "quarter"
+                                    },
+                                    "notes": [
+                                        {
+                                            "id": "n2",
+                                            "pitch": {
+                                                "step": "D",
+                                                "octave": 3
+                                            },
+                                            "tab": {
+                                                "string": 4,
+                                                "fret": 0
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "duration": {
+                                        "base": "quarter"
+                                    },
+                                    "notes": [
+                                        {
+                                            "id": "n3",
+                                            "pitch": {
+                                                "step": "E",
+                                                "octave": 3
+                                            },
+                                            "tab": {
+                                                "string": 4,
+                                                "fret": 2
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "duration": {
+                                        "base": "quarter"
+                                    },
+                                    "notes": [
+                                        {
+                                            "id": "n4",
+                                            "pitch": {
+                                                "step": "G",
+                                                "octave": 3
+                                            },
+                                            "tab": {
+                                                "string": 3,
+                                                "fret": 0
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "sequences": [
+                        {
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "half"
+                                    },
+                                    "notes": [
+                                        {
+                                            "id": "n5",
+                                            "pitch": {
+                                                "step": "C",
+                                                "octave": 3
+                                            },
+                                            "tab": {
+                                                "string": 5,
+                                                "fret": 3
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "duration": {
+                                        "base": "half"
+                                    },
+                                    "notes": [
+                                        {
+                                            "id": "n6",
+                                            "pitch": {
+                                                "step": "E",
+                                                "octave": 4
+                                            },
+                                            "tab": {
+                                                "string": 1,
+                                                "fret": 0
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

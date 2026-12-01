@@ -118,6 +118,7 @@ private:
     void validateNonArpeggios(const mnx::part::Measure& measure, const mnx::Array<mnx::part::NonArpeggio>& nonArpeggios);
     void validateBeams(const mnx::Array<mnx::part::Beam>& beams, unsigned depth);
     void validateMeasureRepeats(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
+    void validateTablature(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
     void validateOttavas(const mnx::part::Measure& measure, const mnx::Array<mnx::part::Ottava>& ottavas);
     void validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef);
     void validateStaffSources(const mnx::Array<mnx::layout::StaffSource>& sources, const Base& owner,
@@ -767,6 +768,7 @@ void SemanticValidator::validateParts()
             }
         }
         validateMeasureRepeats(part, measures);
+        validateTablature(part, measures);
         // first pass: validateSequenceContent creates the eventList and the noteList
         for (const auto measure : measures) {
             std::unordered_map<std::string, std::string> measureVoices;
@@ -842,6 +844,95 @@ void SemanticValidator::validateParts()
             if (auto ottavas = measure.ottavas()) {
                 validateOttavas(measure, ottavas.value());
             }
+        }
+    }
+}
+
+void SemanticValidator::validateTablature(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures)
+{
+    struct ActiveStringConfig
+    {
+        size_t measureIndex;
+        FractionValue position;
+        std::vector<int> stringMidiKeys; ///< sounding pitch of each open string, top string first
+    };
+    std::vector<ActiveStringConfig> configs;
+    const auto measureLength = [](const mnx::part::Measure& measure) -> FractionValue {
+        if (const auto time = measure.calcCurrentTime()) {
+            return static_cast<FractionValue>(time.value());
+        }
+        return FractionValue(4, 4);
+    };
+    for (const auto measure : measures) {
+        if (const auto stringConfigs = measure.stringConfigs()) {
+            for (const auto stringConfig : stringConfigs.value()) {
+                const FractionValue position = stringConfig.position() ? stringConfig.position()->fraction() : FractionValue(0);
+                if (position >= measureLength(measure)) {
+                    addError("String config is positioned at or past the end of the measure in part "
+                        + part.id_or("<no-id>") + ".", stringConfig);
+                }
+                std::vector<int> stringMidiKeys;
+                for (const auto stringInfo : stringConfig.config().strings()) {
+                    stringMidiKeys.push_back(music_theory::calcMidiKey(util::toMusicTheoryPitch(stringInfo.pitch())));
+                }
+                configs.push_back({ measure.calcArrayIndex(), position, std::move(stringMidiKeys) });
+            }
+        }
+    }
+    // Configs are already in measure order; sort by position within each measure.
+    std::stable_sort(configs.begin(), configs.end(), [](const ActiveStringConfig& a, const ActiveStringConfig& b) {
+        return a.measureIndex < b.measureIndex || (a.measureIndex == b.measureIndex && a.position < b.position);
+    });
+
+    const auto findActiveConfig = [&](size_t measureIndex, const FractionValue& position) -> std::optional<ActiveStringConfig> {
+        std::optional<ActiveStringConfig> result;
+        for (const auto& config : configs) {
+            if (config.measureIndex > measureIndex || (config.measureIndex == measureIndex && config.position > position)) {
+                break;
+            }
+            result = config;
+        }
+        return result;
+    };
+
+    for (const auto measure : measures) {
+        const size_t measureIndex = measure.calcArrayIndex();
+        for (const auto sequence : measure.sequences()) {
+            util::SequenceWalkHooks hooks;
+            hooks.onEvent = [&](const sequence::Event& event, const FractionValue& startDuration,
+                                const FractionValue&, util::SequenceWalkContext&) -> bool {
+                const auto notes = event.notes();
+                if (!notes) {
+                    return true;
+                }
+                for (const auto note : notes.value()) {
+                    const auto tab = note.tab();
+                    if (!tab) {
+                        continue;
+                    }
+                    const auto active = findActiveConfig(measureIndex, startDuration);
+                    if (!active) {
+                        addError("Note \"" + note.id_or("<no-id>") + "\" has tablature but no string config is active in part "
+                            + part.id_or("<no-id>") + ".", tab.value());
+                    } else if (tab->string() > 0 && static_cast<size_t>(tab->string()) > active->stringMidiKeys.size()) {
+                        addError("Note \"" + note.id_or("<no-id>") + "\" has tablature on string "
+                            + std::to_string(tab->string()) + ", but the active string config in part "
+                            + part.id_or("<no-id>") + " has only " + std::to_string(active->stringMidiKeys.size()) + " strings.", tab.value());
+                    } else if (const auto fret = tab->fret(); fret && tab->string() > 0) {
+                        // String pitches and note pitches are both sounding pitches.
+                        const int openString = active->stringMidiKeys[static_cast<size_t>(tab->string() - 1)];
+                        const int fretted = openString + static_cast<int>(fret.value());
+                        const int notePitch = music_theory::calcMidiKey(util::toMusicTheoryPitch(note.pitch()));
+                        if (fretted != notePitch) {
+                            addError("Note \"" + note.id_or("<no-id>") + "\" has tablature string " + std::to_string(tab->string())
+                                + ", fret " + std::to_string(fret.value()) + " (MIDI " + std::to_string(fretted)
+                                + "), which does not match its pitch (MIDI " + std::to_string(notePitch) + ").", tab.value());
+                        }
+                    }
+                }
+                return true;
+            };
+            util::walkSequenceContent(sequence, hooks);
         }
     }
 }

@@ -309,6 +309,54 @@ TEST(TestSequences, NoteTablature)
     EXPECT_FALSE(validation::schemaValidate(doc));
 }
 
+TEST(TestSequences, StringConfigs)
+{
+    auto doc = Document();
+    auto globalMeasure = doc.global().measures().append();
+    globalMeasure.ensure_time(4, TimeSignatureUnit::Quarter);
+    auto part = doc.parts().append();
+    auto measure = part.create_measures().append();
+    measure.ensure_clefs().append(ClefSign::GClef, -2);
+    EXPECT_FALSE(measure.stringConfigs());
+
+    auto stringConfig = measure.ensure_stringConfigs().append();
+    EXPECT_FALSE(stringConfig.position());
+    auto strings = stringConfig.config().strings();
+    EXPECT_TRUE(strings.empty());
+    const sequence::Pitch::Required tuning[] = {
+        { NoteStep::E, 4, 0 }, { NoteStep::B, 3, 0 }, { NoteStep::G, 3, 0 },
+        { NoteStep::D, 3, 0 }, { NoteStep::A, 2, 0 }, { NoteStep::E, 2, 0 }
+    };
+    for (const auto& pitch : tuning) {
+        strings.append(pitch);
+    }
+    ASSERT_EQ(strings.size(), 6u);
+    EXPECT_EQ(strings[4].calcArrayIndex(), 4u);
+    EXPECT_EQ(strings[4].pitch().step(), NoteStep::A);
+    EXPECT_EQ(strings[4].pitch().octave(), 2);
+    const part::StringInfo::Required required = strings[5];
+    EXPECT_EQ(required.pitch.step, part::StringInfo::make(tuning[5]).pitch.step);
+    EXPECT_EQ(json::parse(strings[0].dump()), (json{{ "pitch", {{ "step", "E" }, { "octave", 4 }} }}));
+
+    stringConfig.ensure_position(FractionValue(1, 2));
+    EXPECT_EQ(stringConfig.position()->fraction(), FractionValue(1, 2));
+
+    auto sequence = measure.sequences().append();
+    auto event = sequence.content().appendEvent(NoteValueBase::Whole);
+    auto note = event.ensure_notes().append(sequence::Pitch::make(NoteStep::A, 2));
+    EXPECT_TRUE(validation::schemaValidate(doc));
+
+    // String pitches are transposed exactly like note pitches in the same part measure.
+    EXPECT_TRUE(strings[4].pitch().isSamePitch(note.pitch().calcTransposed()));
+    part.ensure_transposition(Interval::make(-7, -12));
+    const auto transposedString = strings[4].pitch().calcTransposed();
+    const auto transposedNote = note.pitch().calcTransposed();
+    EXPECT_EQ(transposedString.step, transposedNote.step);
+    EXPECT_EQ(transposedString.octave, transposedNote.octave);
+    EXPECT_EQ(transposedString.alter, transposedNote.alter);
+    EXPECT_NE(transposedString.octave, 2);
+}
+
 TEST(TestSequences, FullMeasureRestMarkings)
 {
     auto doc = Document();

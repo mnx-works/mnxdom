@@ -492,6 +492,105 @@ public:
 };
 
 /**
+ * @class StringInfo
+ * @brief Describes a single string of a stringed instrument.
+ */
+class StringInfo : public ArrayElementObject
+{
+public:
+    /// @brief initializer class for #StringInfo
+    struct Required
+    {
+        sequence::Pitch::Required pitch{}; ///< the sounding pitch of the string
+    };
+
+    /// @brief Constructor for existing StringInfo instances
+    StringInfo(const std::shared_ptr<json>& root, json_pointer pointer)
+        : ArrayElementObject(root, pointer)
+    {
+    }
+
+    /// @brief Creates a new StringInfo class as a child of a JSON element
+    /// @param parent The parent class instance
+    /// @param key The JSON key to use for embedding in parent.
+    /// @param pitch The sounding pitch of the string
+    StringInfo(Base& parent, std::string_view key, const sequence::Pitch::Required& pitch)
+        : ArrayElementObject(parent, key)
+    {
+        create_pitch(pitch.step, pitch.octave, pitch.alter);
+    }
+
+    /// @brief Implicit conversion back to Required.
+    operator Required() const { return { this->pitch() }; }
+
+    /// @brief Create a Required instance for #StringInfo.
+    static Required make(const sequence::Pitch::Required& pitch) { return { pitch }; }
+
+    MNX_REQUIRED_CHILD(sequence::Pitch, pitch,
+        (NoteStep, step), (int, octave), (int, alter)); ///< The sounding pitch of this string.
+
+    inline static constexpr std::string_view JsonSchemaTypeName = "string-info";     ///< required for mapping
+};
+
+/**
+ * @class StringConfig
+ * @brief Represents the tuning of a stringed instrument.
+ */
+class StringConfig : public Object
+{
+public:
+    /// @brief Constructor for existing StringConfig instances
+    StringConfig(const std::shared_ptr<json>& root, json_pointer pointer)
+        : Object(root, pointer)
+    {
+    }
+
+    /// @brief Creates a new StringConfig class as a child of a JSON element
+    /// @details The strings array is created empty. Add at least one string before schema validation.
+    /// @param parent The parent class instance
+    /// @param key The JSON key to use for embedding in parent.
+    StringConfig(Base& parent, std::string_view key)
+        : Object(parent, key)
+    {
+        create_strings();
+    }
+
+    MNX_REQUIRED_CHILD(Array<StringInfo>, strings); ///< All of the instrument's strings, from the top string (normally the highest-pitched) to the bottom string.
+
+    inline static constexpr std::string_view JsonSchemaTypeName = "string-config";     ///< required for mapping
+};
+
+/**
+ * @class PositionedStringConfig
+ * @brief Represents a positioned string configuration (tuning) for the part measure
+ */
+class PositionedStringConfig : public ArrayElementObject
+{
+public:
+    /// @brief Constructor for existing PositionedStringConfig instances
+    PositionedStringConfig(const std::shared_ptr<json>& root, json_pointer pointer)
+        : ArrayElementObject(root, pointer)
+    {
+    }
+
+    /// @brief Creates a new PositionedStringConfig class as a child of a JSON element
+    /// @details The config's strings array is created empty. Add at least one string before schema validation.
+    /// @param parent The parent class instance
+    /// @param key The JSON key to use for embedding in parent.
+    PositionedStringConfig(Base& parent, std::string_view key)
+        : ArrayElementObject(parent, key)
+    {
+        create_config();
+    }
+
+    MNX_REQUIRED_CHILD(StringConfig, config);       ///< The string configuration
+    MNX_OPTIONAL_CHILD(RhythmicPosition, position,
+        (const FractionValue&, position)); ///< location within the measure of the string configuration change (default: start of measure)
+
+    inline static constexpr std::string_view JsonSchemaTypeName = "positioned-string-config";     ///< required for mapping
+};
+
+/**
  * @class PositionedText
  * @brief Text positioned within a part measure.
  */
@@ -552,6 +651,7 @@ public:
     MNX_OPTIONAL_CHILD(Array<Ottava>, ottavas);             ///< the ottavas in this measure
     MNX_REQUIRED_CHILD(Array<Sequence>, sequences);         ///< sequences that contain all the musical details in each measure
     MNX_OPTIONAL_CHILD(Array<PositionedStaffConfig>, staffConfigs);  ///< Staff config changes in this measure.
+    MNX_OPTIONAL_CHILD(Array<PositionedStringConfig>, stringConfigs); ///< String config (tuning) changes in this measure.
 
     MNX_OPTIONAL_CHILD(Array<PositionedText>, text);        ///< Text positioned in this measure.
 
@@ -559,7 +659,7 @@ public:
     /// @throws std::logic_error if the global measure does not exist.
     [[nodiscard]] mnx::global::Measure getGlobalMeasure() const;
 
-    /// @brief Caculates the time signature at this measure.
+    /// @brief Calculates the time signature at this measure.
     /// @return The time signagure or std::nullopt if none.
     [[nodiscard]] std::optional<TimeSignature> calcCurrentTime() const;
 

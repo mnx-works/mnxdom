@@ -281,6 +281,51 @@ TEST(TestSequences, TransposedPitchesEnharmonics)
     }
 }
 
+TEST(TestSequences, NoteTablature)
+{
+    auto doc = Document();
+    auto globalMeasure = doc.global().measures().append();
+    globalMeasure.ensure_time(4, TimeSignatureUnit::Quarter);
+    auto part = doc.parts().append();
+    auto measure = part.create_measures().append();
+    auto clefs = measure.ensure_clefs();
+    clefs.append(ClefSign::GClef, -2);
+    auto sequence = measure.sequences().append();
+    auto event = sequence.content().appendEvent(NoteValueBase::Whole);
+    auto note = event.ensure_notes().append(sequence::Pitch::make(NoteStep::C, 4));
+    EXPECT_FALSE(note.tab());
+
+    auto tab = note.ensure_tab(5);
+    EXPECT_EQ(tab.string(), 5);
+    EXPECT_FALSE(tab.fret());
+    EXPECT_EQ(json::parse(tab.dump()), (json{{ "string", 5 }}));
+    tab.set_fret(3);
+    EXPECT_EQ(tab.fret(), 3u);
+    const sequence::NoteTablature::Required required = tab;
+    EXPECT_EQ(required.string, sequence::NoteTablature::make(5).string);
+    EXPECT_TRUE(validation::schemaValidate(doc));
+
+    tab.set_string(0); // positive-integer: rejected by the schema, not the setter
+    EXPECT_FALSE(validation::schemaValidate(doc));
+}
+
+TEST(TestSequences, FullMeasureRestMarkings)
+{
+    auto doc = Document();
+    auto globalMeasure = doc.global().measures().append();
+    globalMeasure.ensure_time(4, TimeSignatureUnit::Quarter);
+    auto part = doc.parts().append();
+    auto measure = part.create_measures().append();
+    auto sequence = measure.sequences().append();
+    auto fullMeasure = sequence.ensure_fullMeasure();
+    EXPECT_FALSE(fullMeasure.markings());
+    fullMeasure.ensure_markings().ensure_enclosure(BracketEnclosureSymbol::Parentheses);
+    ASSERT_TRUE(fullMeasure.markings());
+    ASSERT_TRUE(fullMeasure.markings()->enclosure());
+    EXPECT_EQ(fullMeasure.markings()->enclosure()->symbol(), BracketEnclosureSymbol::Parentheses);
+    EXPECT_TRUE(validation::schemaValidate(doc));
+}
+
 TEST(TestSequences, WalkFullMeasureRest)
 {
     auto doc = Document();

@@ -45,12 +45,21 @@ TEST(Scores, FromScratch)
     auto system = page.systems().append("m1");
     EXPECT_EQ(system.measure(), "m1");
     EXPECT_EQ(page.systems().append("m4").measure(), "m4");
-    auto layoutChanges = system.ensure_layoutChanges();
-    auto layoutChange = layoutChanges.append("layout1", mnx::MeasureRhythmicPosition::make("m2", FractionValue(3, 8)));
-    EXPECT_EQ(layoutChange.layout(), "layout1");
-    EXPECT_EQ(layoutChange.location().measure(), "m2");
+    auto staffChanges = system.ensure_staffChanges();
+    auto staffChange = staffChanges.append("staff1", mnx::MeasureRhythmicPosition::make("m2", FractionValue(3, 8)));
+    EXPECT_EQ(staffChange.staff(), "staff1");
+    EXPECT_EQ(staffChange.start().measure(), "m2");
+    EXPECT_TRUE(staffChange.sources().empty());
+    EXPECT_FALSE(staffChange.end().has_value());
+    auto source = staffChange.sources().append("P1");
+    source.set_stem(mnx::StemDirection::Up);
+    staffChange.ensure_end("m3", FractionValue(0, 1));
+    EXPECT_EQ(staffChange.end()->measure(), "m3");
+    const mnx::score::StaffChange::Required required = staffChange;
+    EXPECT_EQ(required.staffId, "staff1");
+    EXPECT_EQ(required.start.measureId, "m2");
 
-    auto frac = layoutChange.location().position().fraction();
+    auto frac = staffChange.start().position().fraction();
     EXPECT_EQ(frac.numerator(), 3u);
     EXPECT_EQ(frac.denominator(), 8u);
 

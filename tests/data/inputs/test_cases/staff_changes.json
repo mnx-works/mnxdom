@@ -1,0 +1,285 @@
+{
+    "mnx": {
+        "version": 1
+    },
+    "global": {
+        "measures": [
+            {
+                "id": "m1",
+                "time": {
+                    "count": 4,
+                    "unit": 4
+                }
+            },
+            {
+                "id": "m2"
+            },
+            {
+                "id": "m3"
+            },
+            {
+                "id": "m4"
+            }
+        ]
+    },
+    "parts": [
+        {
+            "id": "P1",
+            "name": "Piano",
+            "staves": 2,
+            "measures": [
+                {
+                    "sequences": [
+                        {
+                            "staff": 1,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        },
+                        {
+                            "staff": 2,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        }
+                    ],
+                    "clefs": [
+                        {
+                            "staff": 1,
+                            "clef": {
+                                "sign": "G",
+                                "staffPosition": -2
+                            }
+                        },
+                        {
+                            "staff": 2,
+                            "clef": {
+                                "sign": "F",
+                                "staffPosition": 2
+                            }
+                        }
+                    ]
+                },
+                {
+                    "sequences": [
+                        {
+                            "staff": 1,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        },
+                        {
+                            "staff": 2,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "sequences": [
+                        {
+                            "staff": 1,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        },
+                        {
+                            "staff": 2,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "sequences": [
+                        {
+                            "staff": 1,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        },
+                        {
+                            "staff": 2,
+                            "content": [
+                                {
+                                    "duration": {
+                                        "base": "whole"
+                                    },
+                                    "rest": {}
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "layouts": [
+        {
+            "id": "L1",
+            "content": [
+                {
+                    "type": "group",
+                    "symbol": "brace",
+                    "content": [
+                        {
+                            "type": "staff",
+                            "id": "upper",
+                            "sources": [
+                                {
+                                    "part": "P1",
+                                    "staff": 1
+                                }
+                            ]
+                        },
+                        {
+                            "type": "staff",
+                            "id": "lower",
+                            "sources": [
+                                {
+                                    "part": "P1",
+                                    "staff": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "L2",
+            "content": [
+                {
+                    "type": "staff",
+                    "id": "combined",
+                    "sources": [
+                        {
+                            "part": "P1",
+                            "staff": 1,
+                            "voice": "v1"
+                        },
+                        {
+                            "part": "P1",
+                            "staff": 2,
+                            "voice": "v2"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "scores": [
+        {
+            "name": "Score",
+            "layout": "L1",
+            "pages": [
+                {
+                    "systems": [
+                        {
+                            "measure": "m1",
+                            "staffChanges": [
+                                {
+                                    "id": "sc1",
+                                    "staff": "upper",
+                                    "start": {
+                                        "measure": "m1",
+                                        "position": {
+                                            "fraction": [
+                                                1,
+                                                2
+                                            ]
+                                        }
+                                    },
+                                    "end": {
+                                        "measure": "m2",
+                                        "position": {
+                                            "fraction": [
+                                                1,
+                                                1
+                                            ]
+                                        }
+                                    },
+                                    "sources": [
+                                        {
+                                            "part": "P1",
+                                            "staff": 1,
+                                            "stem": "up"
+                                        },
+                                        {
+                                            "part": "P1",
+                                            "staff": 2,
+                                            "stem": "down",
+                                            "voice": "lowerVoice"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "measure": "m3",
+                            "staffChanges": [
+                                {
+                                    "id": "sc2",
+                                    "staff": "lower",
+                                    "start": {
+                                        "measure": "m4",
+                                        "position": {
+                                            "fraction": [
+                                                0,
+                                                1
+                                            ]
+                                        }
+                                    },
+                                    "sources": [
+                                        {
+                                            "part": "P1",
+                                            "staff": 2,
+                                            "stem": "down"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

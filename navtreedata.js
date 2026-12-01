@@ -62,10 +62,10 @@ var NAVTREEINDEX =
 "classmnx_1_1layout_1_1Staff.html#a44f1cfd148e7cecad2fe3ae0712e694d",
 "classmnx_1_1part_1_1Ottava.html#a574f3e05cb558ae3c5494686b5094e79",
 "classmnx_1_1sequence_1_1EventMarkings.html#a7bbcdcab3cd37ea1e94cecb38912bb42",
-"classmnx_1_1sequence_1_1Tuplet.html#ae6743f584d10b519ceeb8ca27c7e665e",
-"namespacemnx.html#a7cd0ba846ca3299297f341bc77185832",
-"structmnx_1_1detail_1_1ArrayAppendOverloads_3_01Derived_00_01T_00_01std_1_1void__t_3_01decltype_07_6T_1_1make_08_4_01_4.html",
-"structmnx_1_1util_1_1SequenceWalkHooks.html#a8a8bf22e8a195bbc2fa71205b5cb8f6b"
+"classmnx_1_1sequence_1_1Tuplet.html#a61f06a9a3e85675504c25ad79a50365b",
+"namespacemnx.html#a70be29bf5b4e51a04312d21a6353e4e9",
+"structmnx_1_1Score_1_1Required.html#aa60719e331f42accdb3199cef163e613",
+"structmnx_1_1util_1_1LayoutSpan.html#ad9be833ec703c9a9b0605bc0ce56def6a8f7f93630c366dc55aec88eb8e9640d0"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

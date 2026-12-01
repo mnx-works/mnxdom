@@ -18,8 +18,10 @@ var searchData=
   ['bpm_15',['bpm',['../structmnx_1_1global_1_1Tempo_1_1Required.html#a8c182a063149bb42cd68af091d78e7fa',1,'mnx::global::Tempo::Required']]],
   ['brace_16',['Brace',['../namespacemnx.html#a9c22ef7bf22146e15d2d10c0bf3da485a7d55ac077f11ad55a67924103d450612',1,'mnx']]],
   ['bracket_17',['Bracket',['../namespacemnx.html#a9c22ef7bf22146e15d2d10c0bf3da485ab5c644787d66a37b2d0e7eefaf11506b',1,'mnx']]],
-  ['brackets_18',['Brackets',['../namespacemnx.html#a6c27feb239f38438c6ac35e32c716b7da16e127072878e35f572b8f19bdb4b686',1,'mnx']]],
-  ['breathmark_19',['BreathMark',['../classmnx_1_1sequence_1_1BreathMark.html',1,'mnx::sequence']]],
-  ['breathmarksymbol_20',['BreathMarkSymbol',['../namespacemnx.html#a987a8a31243b5d666217aa67e56fdc26',1,'mnx']]],
-  ['buildentitymapfromindex_21',['buildEntityMapFromIndex',['../classmnx_1_1Document.html#a8feeb16526d31406a1a76a75546f24f1',1,'mnx::Document']]]
+  ['bracketenclosure_18',['BracketEnclosure',['../classmnx_1_1sequence_1_1BracketEnclosure.html',1,'mnx::sequence::BracketEnclosure'],['../classmnx_1_1sequence_1_1BracketEnclosure.html#afdc7ee8e4e2cd73eef7be601d9b99a24',1,'mnx::sequence::BracketEnclosure::BracketEnclosure(const std::shared_ptr&lt; json &gt; &amp;root, json_pointer pointer)'],['../classmnx_1_1sequence_1_1BracketEnclosure.html#a2962c4de5f99d7aacc12347e532ab9cf',1,'mnx::sequence::BracketEnclosure::BracketEnclosure(Base &amp;parent, std::string_view key, BracketEnclosureSymbol symbol)']]],
+  ['bracketenclosuresymbol_19',['BracketEnclosureSymbol',['../namespacemnx.html#ad87d232993ca0466ba25263953d89626',1,'mnx']]],
+  ['brackets_20',['Brackets',['../namespacemnx.html#ad87d232993ca0466ba25263953d89626a16e127072878e35f572b8f19bdb4b686',1,'mnx']]],
+  ['breathmark_21',['BreathMark',['../classmnx_1_1sequence_1_1BreathMark.html',1,'mnx::sequence']]],
+  ['breathmarksymbol_22',['BreathMarkSymbol',['../namespacemnx.html#a987a8a31243b5d666217aa67e56fdc26',1,'mnx']]],
+  ['buildentitymapfromindex_23',['buildEntityMapFromIndex',['../classmnx_1_1Document.html#a8feeb16526d31406a1a76a75546f24f1',1,'mnx::Document']]]
 ];

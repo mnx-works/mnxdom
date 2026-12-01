@@ -75,6 +75,6 @@ var searchData=
   ['strongaccent_72',['StrongAccent',['../classmnx_1_1sequence_1_1StrongAccent.html',1,'mnx::sequence']]],
   ['support_73',['Support',['../classmnx_1_1MnxMetaData_1_1Support.html',1,'mnx::MnxMetaData']]],
   ['syllabletext_74',['syllableText',['../structmnx_1_1sequence_1_1EventLyricLine_1_1Required.html#a3c848acb704f0daff8c474968851857a',1,'mnx::sequence::EventLyricLine::Required']]],
-  ['symbol_75',['symbol',['../structmnx_1_1sequence_1_1AccidentalEnclosure_1_1Required.html#ab40115748fd246d0b9007cf36f6318c1',1,'mnx::sequence::AccidentalEnclosure::Required::symbol'],['../structmnx_1_1util_1_1LayoutSpan.html#a46bd3ffb9bb468f29dbc27c06280d01f',1,'mnx::util::LayoutSpan::symbol']]],
+  ['symbol_75',['symbol',['../structmnx_1_1sequence_1_1BracketEnclosure_1_1Required.html#ac3a22baf62d44f1203f5d8daa15b10f0',1,'mnx::sequence::BracketEnclosure::Required::symbol'],['../structmnx_1_1util_1_1LayoutSpan.html#a46bd3ffb9bb468f29dbc27c06280d01f',1,'mnx::util::LayoutSpan::symbol']]],
   ['system_76',['System',['../classmnx_1_1score_1_1System.html',1,'mnx::score::System'],['../classmnx_1_1score_1_1System.html#a3515d557224e24ae4f8e3b06ac047789',1,'mnx::score::System::System(const std::shared_ptr&lt; json &gt; &amp;root, json_pointer pointer)'],['../classmnx_1_1score_1_1System.html#a88762829c08b05392c7c47323f91ba7d',1,'mnx::score::System::System(Base &amp;parent, std::string_view key, const std::string &amp;startMeasure)']]]
 ];

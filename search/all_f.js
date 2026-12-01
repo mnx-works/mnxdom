@@ -2,7 +2,7 @@ var searchData=
 [
   ['page_0',['Page',['../classmnx_1_1score_1_1Page.html',1,'mnx::score::Page'],['../classmnx_1_1score_1_1Page.html#aea318c90db12dfe763c0812101db187c',1,'mnx::score::Page::Page()']]],
   ['parent_1',['parent',['../classmnx_1_1Base.html#a4bbd397a39dc2f5db959ac639d954335',1,'mnx::Base']]],
-  ['parentheses_2',['Parentheses',['../namespacemnx.html#a6c27feb239f38438c6ac35e32c716b7da9ca8f54c595187c5d86748cc2f3346d7',1,'mnx']]],
+  ['parentheses_2',['Parentheses',['../namespacemnx.html#ad87d232993ca0466ba25263953d89626a9ca8f54c595187c5d86748cc2f3346d7',1,'mnx']]],
   ['part_3',['Part',['../classmnx_1_1Part.html',1,'mnx::Part'],['../classmnx_1_1Part.html#a7566e69dc96d207c39cc8d2a8de3a37c',1,'mnx::Part::Part()']]],
   ['partid_4',['partId',['../structmnx_1_1layout_1_1StaffSource_1_1Required.html#aefacdcabe6fa62a1009e4c2922dac164',1,'mnx::layout::StaffSource::Required::partId'],['../structmnx_1_1util_1_1StaffKey.html#a1809d5ea22ea5711474d48333194611b',1,'mnx::util::StaffKey::partId']]],
   ['parttransposition_5',['PartTransposition',['../classmnx_1_1part_1_1PartTransposition.html',1,'mnx::part::PartTransposition'],['../classmnx_1_1part_1_1PartTransposition.html#ae7bce042eca93912112cb92a5e46c21d',1,'mnx::part::PartTransposition::PartTransposition(const std::shared_ptr&lt; json &gt; &amp;root, json_pointer pointer)'],['../classmnx_1_1part_1_1PartTransposition.html#ad2d039c52741fda666085b6fdf5e04af',1,'mnx::part::PartTransposition::PartTransposition(Base &amp;parent, std::string_view key, const Interval::Required &amp;interval)']]],

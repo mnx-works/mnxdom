@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['parentheses_0',['Parentheses',['../namespacemnx.html#a6c27feb239f38438c6ac35e32c716b7da9ca8f54c595187c5d86748cc2f3346d7',1,'mnx']]],
+  ['parentheses_0',['Parentheses',['../namespacemnx.html#ad87d232993ca0466ba25263953d89626a9ca8f54c595187c5d86748cc2f3346d7',1,'mnx']]],
   ['percussion1_1',['Percussion1',['../namespacemusic__theory.html#a815d2a1e748a138127d59c252e4fa946ae45a3c65bbd13b82efb95ddfce95ee28',1,'music_theory']]],
   ['percussion2_2',['Percussion2',['../namespacemusic__theory.html#a815d2a1e748a138127d59c252e4fa946a50fdf989a6b1d1c6999550038f0a46f4',1,'music_theory']]],
   ['percussionclef_3',['PercussionClef',['../namespacemnx.html#a2d15170d378fa4c62736de982dfdfe72a99042930bf9b16ce018fd26b227f7f41',1,'mnx']]],

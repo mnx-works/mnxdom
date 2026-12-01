@@ -47,10 +47,6 @@ var namespacemnx =
     [ "ErrorHandler", "namespacemnx.html#a69ef33a2220ead362953724128117eb8", null ],
     [ "json", "namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714", null ],
     [ "json_pointer", "namespacemnx.html#a457dbaf3b64a0013d028909dce89952d", null ],
-    [ "AccidentalEnclosureSymbol", "namespacemnx.html#a6c27feb239f38438c6ac35e32c716b7d", [
-      [ "Brackets", "namespacemnx.html#a6c27feb239f38438c6ac35e32c716b7da16e127072878e35f572b8f19bdb4b686", null ],
-      [ "Parentheses", "namespacemnx.html#a6c27feb239f38438c6ac35e32c716b7da9ca8f54c595187c5d86748cc2f3346d7", null ]
-    ] ],
     [ "AutoYesNo", "namespacemnx.html#a80e8e06e1c1d79c1b9fb8305c2184940", null ],
     [ "BarlineType", "namespacemnx.html#ae84b6182879de97de8c8d9d891a61bf9", [
       [ "Regular", "namespacemnx.html#ae84b6182879de97de8c8d9d891a61bf9ad2203cb1237cb6460cbad94564e39345", null ],
@@ -69,6 +65,10 @@ var namespacemnx =
       [ "Auto", "namespacemnx.html#ab1fbd0e4479390784ce5ffd4fad0c391a06b9281e396db002010bde1de57262eb", null ],
       [ "Left", "namespacemnx.html#ab1fbd0e4479390784ce5ffd4fad0c391a945d5e233cf7d6240f6b783b36a374ff", null ],
       [ "Right", "namespacemnx.html#ab1fbd0e4479390784ce5ffd4fad0c391a92b09c7c48c520c3c55e497875da437c", null ]
+    ] ],
+    [ "BracketEnclosureSymbol", "namespacemnx.html#ad87d232993ca0466ba25263953d89626", [
+      [ "Brackets", "namespacemnx.html#ad87d232993ca0466ba25263953d89626a16e127072878e35f572b8f19bdb4b686", null ],
+      [ "Parentheses", "namespacemnx.html#ad87d232993ca0466ba25263953d89626a9ca8f54c595187c5d86748cc2f3346d7", null ]
     ] ],
     [ "BreathMarkSymbol", "namespacemnx.html#a987a8a31243b5d666217aa67e56fdc26", [
       [ "Auto", "namespacemnx.html#a987a8a31243b5d666217aa67e56fdc26a06b9281e396db002010bde1de57262eb", null ],

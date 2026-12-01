@@ -37,11 +37,6 @@ namespace mnx {
 
 #ifndef DOXYGEN_SHOULD_IGNORE_THIS
 
-MNX_ENUM_MAPPING(AccidentalEnclosureSymbol, {
-    { "brackets",       AccidentalEnclosureSymbol::Brackets },
-    { "parentheses",    AccidentalEnclosureSymbol::Parentheses }
-});
-
 MNX_ENUM_MAPPING(AutoYesNo, {
     { "auto", AutoYesNo::Auto },
     { "yes",  AutoYesNo::Yes },
@@ -66,6 +61,11 @@ MNX_ENUM_MAPPING(BeamHookDirection, {
     { "auto",       BeamHookDirection::Auto },
     { "left",       BeamHookDirection::Left },
     { "right",      BeamHookDirection::Right }
+});
+
+MNX_ENUM_MAPPING(BracketEnclosureSymbol, {
+    { "brackets",       BracketEnclosureSymbol::Brackets },
+    { "parentheses",    BracketEnclosureSymbol::Parentheses }
 });
 
 MNX_ENUM_MAPPING(BreathMarkSymbol, {

@@ -308,6 +308,8 @@ TEST(Parts, PositionedTextRoundTrip)
     auto texts = doc.parts()[0].measures()[0].text().value();
     EXPECT_EQ(texts[0].type(), mnx::TextType::General);
     EXPECT_FALSE(texts[0].voice());
+    EXPECT_FALSE(texts[0].staff()) << "omitted staff applies to all staves and is not range-checked";
+    EXPECT_EQ(texts[1].staff(), 1);
     EXPECT_EQ(texts[1].type(), mnx::TextType::Expression);
     EXPECT_EQ(texts[1].voice(), "upper");
     EXPECT_EQ(texts[0].text().get<mnx::text::Text>(0).text(), "Allegro ");

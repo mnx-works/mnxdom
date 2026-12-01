@@ -24,16 +24,6 @@
 namespace mnx {
 
 /**
- * @enum AccidentalEnclosureSymbol
- * @brief The types of accidental enclosure symbols
- */
-enum class AccidentalEnclosureSymbol
-{
-    Brackets,           ///< enclose accidental in brackets
-    Parentheses         ///< enclose accidental in parentheses
-};
-
-/**
  * @enum AutoYesNo
  * @brief 3-state choice enum
  */
@@ -72,6 +62,16 @@ enum class BeamHookDirection
     Auto,           ///< Automatic hook direction
     Left,           ///< Force hook left
     Right           ///< Force hook right
+};
+
+/**
+ * @enum BracketEnclosureSymbol
+ * @brief The symbols used by a bracket enclosure
+ */
+enum class BracketEnclosureSymbol
+{
+    Brackets,           ///< enclose in square brackets
+    Parentheses         ///< enclose in parentheses
 };
 
 /**

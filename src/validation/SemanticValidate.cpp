@@ -787,7 +787,11 @@ void SemanticValidator::validateParts()
             }
             if (auto texts = measure.text()) {
                 for (const auto text : texts.value()) {
-                    const int staffNumber = text.staff();
+                    const auto staff = text.staff();
+                    if (!staff) {
+                        continue;
+                    }
+                    const int staffNumber = staff.value();
                     if (staffNumber < 1 || staffNumber > staffCount) {
                         addError("Text references non-existent staff " + std::to_string(staffNumber) +
                                      " in part " + part.id_or("<no-id>") + ".",

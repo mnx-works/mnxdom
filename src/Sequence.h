@@ -62,29 +62,29 @@ public:
 };
 
 /**
- * @class AccidentalEnclosure
- * @brief Represents the enclosure on an accidental.
+ * @class BracketEnclosure
+ * @brief A pair of parentheses or square brackets enclosing notation.
  */
-class AccidentalEnclosure : public Object
+class BracketEnclosure : public Object
 {
 public:
-    /// @brief initializer class for #AccidentalEnclosure
+    /// @brief initializer class for #BracketEnclosure
     struct Required
     {
-        AccidentalEnclosureSymbol symbol{}; ///< the symbol to use for the enclosure
+        BracketEnclosureSymbol symbol{}; ///< the symbol to use for the enclosure
     };
 
-    /// @brief Constructor for existing AccidentalEnclosure objects
-    AccidentalEnclosure(const std::shared_ptr<json>& root, json_pointer pointer)
+    /// @brief Constructor for existing BracketEnclosure objects
+    BracketEnclosure(const std::shared_ptr<json>& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
 
-    /// @brief Creates a new Pitch class as a child of a JSON element
+    /// @brief Creates a new BracketEnclosure class as a child of a JSON element
     /// @param parent The parent class instance
     /// @param key The JSON key to use for embedding in the parent.
     /// @param symbol The symbol to use for the enclosure
-    AccidentalEnclosure(Base& parent, std::string_view key, AccidentalEnclosureSymbol symbol)
+    BracketEnclosure(Base& parent, std::string_view key, BracketEnclosureSymbol symbol)
         : Object(parent, key)
     {
         set_symbol(symbol);
@@ -93,12 +93,12 @@ public:
     /// @brief Implicit conversion back to Required.
     operator Required() const { return { symbol() }; }
 
-    /// @brief Create a Required instance for #AccidentalEnclosure.
-    static Required make(AccidentalEnclosureSymbol symbol) { return { symbol }; }
+    /// @brief Create a Required instance for #BracketEnclosure.
+    static Required make(BracketEnclosureSymbol symbol) { return { symbol }; }
 
-    MNX_REQUIRED_PROPERTY(AccidentalEnclosureSymbol, symbol);      ///< The symbol to use for the enclosure
+    MNX_REQUIRED_PROPERTY(BracketEnclosureSymbol, symbol);      ///< The symbol to use for the enclosure
 
-    inline static constexpr std::string_view JsonSchemaTypeName = "accidental-enclosure";     ///< required for mapping
+    inline static constexpr std::string_view JsonSchemaTypeName = "bracket-enclosure";     ///< required for mapping
 };
 
 /**
@@ -114,13 +114,13 @@ public:
         bool show{}; ///< whether to show or hide the accidental
     };
 
-    /// @brief Constructor for existing AccidentalEnclosure objects
+    /// @brief Constructor for existing AccidentalDisplay objects
     AccidentalDisplay(const std::shared_ptr<json>& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
 
-    /// @brief Creates a new Pitch class as a child of a JSON element
+    /// @brief Creates a new AccidentalDisplay class as a child of a JSON element
     /// @param parent The parent class instance
     /// @param key The JSON key to use for embedding in the parent.
     /// @param show Whether to show or hide the accidental
@@ -136,12 +136,27 @@ public:
     /// @brief Create a Required instance for #AccidentalDisplay.
     static Required make(bool show) { return { show }; }
 
-    MNX_OPTIONAL_CHILD(AccidentalEnclosure, enclosure,
-        (AccidentalEnclosureSymbol, symbol)); ///< The enclosure type (brackets or parentheses). Omit if none.
+    MNX_OPTIONAL_CHILD(BracketEnclosure, enclosure,
+        (BracketEnclosureSymbol, symbol)); ///< The enclosure around the accidental (brackets or parentheses). Omit if none.
     MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(bool, force, false); ///< Whether this accidental was set intentionally (e.g., a courtesy accidental).
     MNX_REQUIRED_PROPERTY(bool, show);                      ///< Whether to show or hide the accidental
 
     inline static constexpr std::string_view JsonSchemaTypeName = "accidental-display";     ///< required for mapping
+};
+
+/**
+ * @class RestMarkings
+ * @brief Notations that apply to a rest.
+ */
+class RestMarkings : public Object
+{
+public:
+    using Object::Object;
+
+    MNX_OPTIONAL_CHILD(BracketEnclosure, enclosure,
+        (BracketEnclosureSymbol, symbol)); ///< Encloses the rest and its augmentation dots. Does not affect duration or playback. Omit if none.
+
+    inline static constexpr std::string_view JsonSchemaTypeName = "rest-markings";     ///< required for mapping
 };
 
 /**
@@ -153,6 +168,7 @@ class Rest : public Object
 public:
     using Object::Object;
 
+    MNX_OPTIONAL_CHILD(RestMarkings, markings);             ///< Notations applying to this rest.
     MNX_OPTIONAL_PROPERTY(int, staffPosition);              ///< The staff position of non-floating rests.
 
     inline static constexpr std::string_view JsonSchemaTypeName = "rest";     ///< required for mapping
@@ -353,6 +369,8 @@ class NoteMarkings : public Object
 public:
     using Object::Object;
 
+    MNX_OPTIONAL_CHILD(BracketEnclosure, enclosure,
+        (BracketEnclosureSymbol, symbol)); ///< Encloses the notehead, augmentation dots, and displayed accidentals (outside any accidental enclosure). Does not affect pitch, duration, or playback. Omit if none.
     MNX_OPTIONAL_CHILD(SlideIntoNote, slideIn, (SlideIntoNoteType, type));    ///< Slide into the note
     MNX_OPTIONAL_CHILD(SlideOutOfNote, slideOut, (SlideOutOfNoteType, type)); ///< Slide out of the note
     inline static constexpr std::string_view JsonSchemaTypeName = "note-markings";
@@ -420,6 +438,21 @@ public:
 };
 
 /**
+ * @class KitNoteMarkings
+ * @brief Notations that apply to an individual kit note.
+ */
+class KitNoteMarkings : public Object
+{
+public:
+    using Object::Object;
+
+    MNX_OPTIONAL_CHILD(BracketEnclosure, enclosure,
+        (BracketEnclosureSymbol, symbol)); ///< Encloses the notehead, augmentation dots, and displayed accidentals. Does not affect sound, duration, or playback. Omit if none.
+
+    inline static constexpr std::string_view JsonSchemaTypeName = "kit-note-markings";     ///< required for mapping
+};
+
+/**
  * @class KitNote
  * @brief Represents a single note in a (drum) kit within a musical event within a sequence.
  */
@@ -455,6 +488,7 @@ public:
     static Required make(const std::string& kitComponentId) { return { kitComponentId }; }
 
     MNX_REQUIRED_PROPERTY(std::string, kitComponent);               ///< The ID within the kit for this part.
+    MNX_OPTIONAL_CHILD(KitNoteMarkings, markings);                  ///< Notations applying to this kit note.
 
     inline static constexpr std::string_view JsonSchemaTypeName = "kit-note";     ///< required for mapping
 };

@@ -171,8 +171,8 @@ TEST(Parts, PositionedText)
     auto positioned = measure.ensure_text().append();
     doc.assignId(positioned, "t1");
     EXPECT_EQ(positioned.type(), TextType::General);
-    EXPECT_EQ(positioned.staff(), 1);
-    EXPECT_EQ(positioned.placement(), Placement::Auto);
+    EXPECT_FALSE(positioned.staff()) << "omitted staff applies to all staves";
+    EXPECT_EQ(positioned.placement(), MultiStaffPlacement::Auto);
     EXPECT_FALSE(positioned.position());
     EXPECT_FALSE(positioned.voice());
     EXPECT_EQ(json::parse(positioned.dump()), (json{{"id", "t1"}, {"text", json::array()}}));
@@ -197,7 +197,10 @@ TEST(Parts, PositionedText)
     EXPECT_TRUE(validation::schemaValidate(doc));
 
     positioned.set_type(TextType::General);
-    positioned.set_placement(Placement::Below);
+    positioned.set_placement(MultiStaffPlacement::Between);
+    EXPECT_EQ(json::parse(positioned.dump())["placement"], "between");
+    EXPECT_TRUE(validation::schemaValidate(doc));
+    positioned.set_placement(MultiStaffPlacement::Below);
     positioned.set_staff(1);
     positioned.ensure_position(FractionValue(1, 4));
     EXPECT_EQ(json::parse(positioned.dump())["type"], "general");
@@ -213,7 +216,7 @@ TEST(Parts, PositionedText)
     EXPECT_FALSE(positioned.voice());
     EXPECT_FALSE(json::parse(positioned.dump()).contains("voice"));
     doc.buildEntityMapFromIndex(mnx::validation::schemaValidate(doc, withIdCollection).ids.value());
-    EXPECT_EQ(doc.getEntityMap().get<part::PositionedText>("t1").placement(), Placement::Below);
+    EXPECT_EQ(doc.getEntityMap().get<part::PositionedText>("t1").placement(), MultiStaffPlacement::Below);
     EXPECT_EQ(doc.getEntityMap().get<text::Text>("plain").text(), "Allegro ");
     EXPECT_EQ(doc.getEntityMap().get<text::TextContentObject>("glyph").type(), "smufl");
 }

@@ -26,3 +26,13 @@ Builds using `MNXDOM_USE_LEGACY_SCHEMA_VALIDATOR` use the Draft 7 validator. It
 ignores `unevaluatedProperties` and `dependentSchemas`, so a stray property or a
 custom notehead shape without a glyph can pass schema validation in those
 builds.
+
+## Strum arrows
+
+MNX has no marking for a strum arrow, the straight up or down arrow drawn
+beside a chord to show which way to strum it. The `arpeggio` object is not a
+substitute: it draws a wavy line, and its `direction` is the order in which the
+pitches sound, while conventions differ on which way a strum arrow points for a
+downstroke. MusicXML writes these as `<technical><arrow>`. MNX needs a strum or
+arrow marking, with the direction the arrow points, before `mnxdom` can expose
+one.

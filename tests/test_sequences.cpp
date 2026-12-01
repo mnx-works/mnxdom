@@ -421,3 +421,43 @@ TEST(TestSequences, Schema46NoteMarkingsAndExtenders)
     EXPECT_FALSE(copy.extender()->show());
     EXPECT_EQ(copy.extender()->target(), "event2");
 }
+
+TEST(TestSequences, Schema59Enclosures)
+{
+    setupTestDataPaths();
+    const auto inputPath = getInputPath() / "test_cases" / "noteheads.json";
+    auto doc = Document::create(inputPath);
+
+    auto note = doc.parts()[0].measures()[0].sequences()[0].content()[0].get<sequence::Event>().notes()->at(0);
+    EXPECT_FALSE(note.markings());
+    auto noteEnclosure = note.ensure_markings().ensure_enclosure(BracketEnclosureSymbol::Parentheses);
+    EXPECT_EQ(noteEnclosure.symbol(), BracketEnclosureSymbol::Parentheses);
+    auto accidentalDisplay = note.ensure_accidentalDisplay(true);
+    accidentalDisplay.ensure_enclosure(BracketEnclosureSymbol::Brackets);
+    EXPECT_EQ(json::parse(note.dump())["markings"]["enclosure"]["symbol"], "parentheses");
+    EXPECT_EQ(json::parse(note.dump())["accidentalDisplay"]["enclosure"]["symbol"], "brackets");
+
+    auto kitNote = doc.parts()[1].measures()[0].sequences()[0].content()[0].get<sequence::Event>().kitNotes()->at(0);
+    EXPECT_FALSE(kitNote.markings());
+    kitNote.ensure_markings().ensure_enclosure(BracketEnclosureSymbol::Brackets);
+    EXPECT_EQ(json::parse(kitNote.dump())["markings"]["enclosure"]["symbol"], "brackets");
+    EXPECT_TRUE(validation::schemaValidate(doc));
+
+    std::istringstream serialized(doc.dump());
+    Document restored(serialized);
+    auto restoredNote = restored.parts()[0].measures()[0].sequences()[0].content()[0].get<sequence::Event>().notes()->at(0);
+    EXPECT_EQ(restoredNote.markings()->enclosure()->symbol(), BracketEnclosureSymbol::Parentheses);
+    EXPECT_EQ(restoredNote.accidentalDisplay()->enclosure()->symbol(), BracketEnclosureSymbol::Brackets);
+    auto restoredKitNote = restored.parts()[1].measures()[0].sequences()[0].content()[0].get<sequence::Event>().kitNotes()->at(0);
+    EXPECT_EQ(restoredKitNote.markings()->enclosure()->symbol(), BracketEnclosureSymbol::Brackets);
+
+    sequence::Rest rest(std::make_shared<json>(json::object()), json_pointer{});
+    EXPECT_FALSE(rest.markings());
+    rest.ensure_markings().ensure_enclosure(BracketEnclosureSymbol::Brackets);
+    rest.markings()->enclosure()->set_symbol(BracketEnclosureSymbol::Parentheses);
+    EXPECT_EQ(json::parse(rest.dump()), (json{{"markings", {{"enclosure", {{"symbol", "parentheses"}}}}}}));
+    sequence::Rest restoredRest(std::make_shared<json>(json::parse(rest.dump())), json_pointer{});
+    EXPECT_EQ(restoredRest.markings()->enclosure()->symbol(), BracketEnclosureSymbol::Parentheses);
+    restoredRest.markings()->clear_enclosure();
+    EXPECT_FALSE(restoredRest.markings()->enclosure());
+}

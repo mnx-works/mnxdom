@@ -512,10 +512,10 @@ public:
         create_text();
     }
 
-    MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(Placement, placement, Placement::Auto); ///< Placement relative to the staff.
+    MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(MultiStaffPlacement, placement, MultiStaffPlacement::Auto); ///< Placement relative to the part's staves.
     MNX_OPTIONAL_CHILD(RhythmicPosition, position,
         (const FractionValue&, position)); ///< Position within the measure (default: start of measure).
-    MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(int, staff, 1); ///< Staff number in a multistaff part.
+    MNX_OPTIONAL_PROPERTY(int, staff); ///< Staff number in a multistaff part (omitted: applies to all staves in the part).
     MNX_REQUIRED_CHILD(FormattedText, text); ///< Mixed text and SMuFL chunks (at least one).
     MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(TextType, type, TextType::General); ///< Purpose of the text.
     MNX_OPTIONAL_PROPERTY(std::string, voice); ///< Voice to which the text applies (omitted: all voices).

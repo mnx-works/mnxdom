@@ -494,6 +494,47 @@ public:
 };
 
 /**
+ * @class NoteTablature
+ * @brief Tablature information for a note.
+ */
+class NoteTablature : public Object
+{
+public:
+    /// @brief initializer class for #NoteTablature
+    struct Required
+    {
+        int string{}; ///< the string number (1 is the top string)
+    };
+
+    /// @brief Constructor for existing NoteTablature objects
+    NoteTablature(const std::shared_ptr<json>& root, json_pointer pointer)
+        : Object(root, pointer)
+    {
+    }
+
+    /// @brief Creates a new NoteTablature class as a child of a JSON element
+    /// @param parent The parent class instance
+    /// @param key The JSON key to use for embedding in parent.
+    /// @param string The string number (1 is the top string)
+    NoteTablature(Base& parent, std::string_view key, int string)
+        : Object(parent, key)
+    {
+        set_string(string);
+    }
+
+    /// @brief Implicit conversion back to Required.
+    operator Required() const { return { this->string() }; }
+
+    /// @brief Create a Required instance for #NoteTablature.
+    static Required make(int string) { return { string }; }
+
+    MNX_OPTIONAL_PROPERTY(unsigned, fret);  ///< The fret number. If omitted, consuming software calculates it from the string, the note's pitch, and the part's active string config.
+    MNX_REQUIRED_PROPERTY(int, string);     ///< The string number: 1 is the top string (normally the highest-pitched), 2 the next, etc.
+
+    inline static constexpr std::string_view JsonSchemaTypeName = "note-tablature";     ///< required for mapping
+};
+
+/**
  * @class Note
  * @brief Represents a single note (i.e., within a chord) within a musical event within a sequence.
  */
@@ -533,6 +574,7 @@ public:
         (bool, show)); ///< the forced show/hide state of the accidental
     MNX_OPTIONAL_CHILD(NoteMarkings, markings);                     ///< Notations applying to this note
     MNX_REQUIRED_CHILD(Pitch, pitch, (NoteStep, step), (int, octave), (int, alter)); ///< the pitch of the note
+    MNX_OPTIONAL_CHILD(NoteTablature, tab, (int, string));           ///< Tablature information for this note
     MNX_OPTIONAL_CHILD(TransposeWritten, written);                  ///< How to write this note when it is displayed transposed
 
     inline static constexpr std::string_view JsonSchemaTypeName = "note";     ///< required for mapping
@@ -870,14 +912,14 @@ public:
 
 /**
  * @class FullMeasureRest
- * @brief Represents a page in a score.
+ * @brief Represents a full-measure rest in a sequence.
  */
 class FullMeasureRest : public Object
 {
 public:
     using Object::Object;
 
-    /// @brief Creates a new Page class as a child of a JSON element
+    /// @brief Creates a new FullMeasureRest class as a child of a JSON element
     /// @param parent The parent class instance
     /// @param key The JSON key to use for embedding in parent.
     FullMeasureRest(Base& parent, std::string_view key)
@@ -885,6 +927,7 @@ public:
     {}
 
     MNX_OPTIONAL_CHILD(Fermata, fermata);           ///< Information about a fermata on the full measure rest, if any.
+    MNX_OPTIONAL_CHILD(RestMarkings, markings);     ///< Notations applying to the full-measure rest.
     MNX_OPTIONAL_PROPERTY(int, staffPosition);      ///< the forced staff position of the full-measure rest
     MNX_OPTIONAL_CHILD(NoteValue, visualDuration,
         (NoteValueBase, base), (unsigned, dots));   ///< the visual duration of the full-measure rest (defaults to importer defaults).

@@ -51,12 +51,109 @@ TEST(Scores, InvalidScoreSystemLayoutId)
     expectSemanticError(doc, inputPath, "ID \"does-not-exist\" not found");
 }
 
-TEST(Scores, InvalidScoreLayoutChangeLayoutId)
+namespace {
+
+std::filesystem::path staffChangesPath()
 {
     setupTestDataPaths();
-    std::filesystem::path inputPath = getInputPath() / "errors" / "score_layoutchange_bad_layout.json";
+    return getInputPath() / "test_cases" / "staff_changes.json";
+}
+
+void setJson(mnx::Document& doc, const std::string& pointer, const mnx::json& value)
+{
+    (*doc.root())[mnx::json_pointer(pointer)] = value;
+}
+
+constexpr const char* kFirstChange = "/scores/0/pages/0/systems/0/staffChanges/0";
+
+} // namespace
+
+TEST(Scores, StaffChangesValid)
+{
+    const auto inputPath = staffChangesPath();
     auto doc = mnx::Document::create(inputPath);
+    EXPECT_TRUE(fullValidate(doc, inputPath));
+}
+
+TEST(Scores, StaffChangeUnknownStaff)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/staff", "does-not-exist");
     expectSemanticError(doc, inputPath, "ID \"does-not-exist\" not found");
+}
+
+TEST(Scores, StaffChangeStaffNotInSystemLayout)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/staff", "combined");
+    expectSemanticError(doc, inputPath,
+        "Staff change \"sc1\" references staff \"combined\", which is not in the system's layout \"L1\".");
+
+    // A system-level layout overrides the score layout.
+    setJson(doc, "/scores/0/pages/0/systems/0/layout", "L2");
+    EXPECT_TRUE(fullValidate(doc, inputPath));
+}
+
+TEST(Scores, StaffChangeNoLayout)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    (*doc.root())["scores"][0].erase("layout");
+    expectSemanticError(doc, inputPath, "Staff change \"sc1\" is in a system that has no layout.");
+}
+
+TEST(Scores, StaffChangeOutsideSystem)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/start/measure", "m3");
+    setJson(doc, std::string(kFirstChange) + "/end/measure", "m4");
+    expectSemanticErrors(doc, inputPath, {
+        "Staff change \"sc1\" start is outside its system.",
+        "Staff change \"sc1\" end is outside its system."
+    });
+}
+
+TEST(Scores, StaffChangePastEndOfMeasure)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/start/position/fraction", mnx::json::array({1, 1}));
+    setJson(doc, std::string(kFirstChange) + "/end/position/fraction", mnx::json::array({5, 4}));
+    expectSemanticErrors(doc, inputPath, {
+        "Staff change \"sc1\" start is past the end of measure \"m1\".",
+        "Staff change \"sc1\" end is past the end of measure \"m2\"."
+    });
+}
+
+TEST(Scores, StaffChangeEndNotAfterStart)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/end", mnx::json{{"measure", "m1"}, {"position", {{"fraction", {1, 2}}}}});
+    expectSemanticError(doc, inputPath, "Staff change \"sc1\" ends at or before its start.");
+}
+
+TEST(Scores, StaffChangeBadSources)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/sources/0/staff", 3);
+    setJson(doc, std::string(kFirstChange) + "/sources/1/part", "P-missing");
+    expectSemanticErrors(doc, inputPath, {
+        "Staff change \"sc1\" has invalid staff number (3) for part P1",
+        "ID \"P-missing\" not found"
+    });
+}
+
+TEST(Scores, StaffChangeDuplicateVoices)
+{
+    const auto inputPath = staffChangesPath();
+    auto doc = mnx::Document::create(inputPath);
+    setJson(doc, std::string(kFirstChange) + "/sources/1/staff", 1);
+    expectSemanticError(doc, inputPath, "Staff change \"sc1\" has one or more part voices specified multiple times.");
 }
 
 TEST(Scores, InvalidMMRestStartMeasure)

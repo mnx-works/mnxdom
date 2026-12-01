@@ -23,6 +23,7 @@
 
 #include "BaseTypes.h"
 #include "CommonClasses.h"
+#include "Layout.h"
 
 namespace mnx {
 
@@ -78,50 +79,54 @@ public:
 };
 
 /**
- * @class LayoutChange
- * @brief Represents a system layout change in a score
+ * @class StaffChange
+ * @brief Temporarily replaces the sources of a layout staff within a system.
  */
-class LayoutChange : public ArrayElementObject
+class StaffChange : public ArrayElementObject
 {
 public:
-    /// @brief initializer class for #LayoutChange
+    /// @brief initializer class for #StaffChange
     struct Required
     {
-        std::string layoutId;     ///< the id of the layout to use for the layout change
-        std::string measureId;    ///< the global measure id of the measure of the position
-        FractionValue position{}; ///< the position of the LayoutChange within the measure
+        std::string staffId;                    ///< the id of the layout staff to change
+        MeasureRhythmicPosition::Required start; ///< the position where the change begins (inclusive)
     };
 
-    /// @brief Constructor for existing system layouts
-    LayoutChange(const std::shared_ptr<json>& root, json_pointer pointer)
+    /// @brief Constructor for existing staff changes
+    StaffChange(const std::shared_ptr<json>& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
-    
-    /// @brief Creates a new LayoutChange class as a child of a JSON element
+
+    /// @brief Creates a new StaffChange class as a child of a JSON element
+    /// @details The sources array is created empty. Add at least one source before schema validation.
     /// @param parent The parent class instance
     /// @param key The JSON key to use for embedding in parent.
-    /// @param layoutId The id of the layout to use for the layout change
-    /// @param location The location where the layout change takes effect
-    LayoutChange(Base& parent, std::string_view key, const std::string& layoutId, const MeasureRhythmicPosition::Required& location)
+    /// @param staffId The id of the layout staff to change
+    /// @param start The position where the change begins (inclusive)
+    StaffChange(Base& parent, std::string_view key, const std::string& staffId, const MeasureRhythmicPosition::Required& start)
         : ArrayElementObject(parent, key)
     {
-        set_layout(layoutId);
-        create_location(location.measureId, location.position);
+        set_staff(staffId);
+        create_start(start.measureId, start.position);
+        create_sources();
     }
 
     /// @brief Implicit conversion back to Required.
-    operator Required() const { return { layout(), location().measure(), location().position().fraction() }; }
+    operator Required() const { return { staff(), this->start() }; }
 
-    /// @brief Create a Required instance for #LayoutChange.
-    static Required make(const std::string& layoutId, const MeasureRhythmicPosition::Required& location)
-    { return { layoutId, location.measureId, location.position }; }
+    /// @brief Create a Required instance for #StaffChange.
+    static Required make(const std::string& staffId, const MeasureRhythmicPosition::Required& start)
+    { return { staffId, start }; }
 
-    MNX_REQUIRED_PROPERTY(std::string, layout);             ///< Layout id, referring to an element in the root-level layouts array.
-    MNX_REQUIRED_CHILD(MeasureRhythmicPosition, location,
-        (const std::string&, measureId), (const FractionValue&, position)); ///< location where the new layout takes effect.
+    MNX_OPTIONAL_CHILD(MeasureRhythmicPosition, end,
+        (const std::string&, measureId), (const FractionValue&, position)); ///< Position where the change ends (exclusive). If omitted, the change lasts until the end of the system.
+    MNX_REQUIRED_CHILD(Array<layout::StaffSource>, sources); ///< The staff sources that replace the layout staff's sources within the range of this change.
+    MNX_REQUIRED_PROPERTY(std::string, staff);              ///< The id of the staff to change. It must be a staff within the layout used by the containing system.
+    MNX_REQUIRED_CHILD(MeasureRhythmicPosition, start,
+        (const std::string&, measureId), (const FractionValue&, position)); ///< Position where the change begins (inclusive). It must be within the containing system.
 
-    inline static constexpr std::string_view JsonSchemaTypeName = "layout-change";     ///< required for mapping
+    inline static constexpr std::string_view JsonSchemaTypeName = "staff-change";     ///< required for mapping
 };
 
 /**
@@ -160,8 +165,8 @@ public:
     static Required make(const std::string& startMeasure) { return { startMeasure }; }
 
     MNX_OPTIONAL_PROPERTY(std::string, layout);     ///< Layout id, referring to an element in the root-level layouts array.
-    MNX_OPTIONAL_CHILD(Array<LayoutChange>, layoutChanges); ///< layout changes in the system (e.g., for changes in stem direction)
-    MNX_REQUIRED_PROPERTY(std::string, measure);    ///< The global measure if of the first measure in the system
+    MNX_REQUIRED_PROPERTY(std::string, measure);    ///< The global measure id of the first measure in the system
+    MNX_OPTIONAL_CHILD(Array<StaffChange>, staffChanges); ///< Staff source changes within the system (e.g., for changes in stem direction)
 
     inline static constexpr std::string_view JsonSchemaTypeName = "system";     ///< required for mapping
 };

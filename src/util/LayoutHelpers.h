@@ -78,7 +78,7 @@ struct StaffKeyHash
 /// @brief The set of staff keys contained in a single layout staff.
 using LayoutStaffKeySet = std::unordered_set<StaffKey, StaffKeyHash>;
 
-/// @brief Analyzes a single layout staff for semantic voice usage.
+/// @brief Analyzes a set of layout staff sources for semantic voice usage.
 ///
 /// For each distinct StaffKey (partId + staffNo) referenced by this staff:
 /// - The StaffKey may appear exactly once (voice optional).
@@ -87,13 +87,12 @@ using LayoutStaffKeySet = std::unordered_set<StaffKey, StaffKeyHash>;
 ///
 /// Multiple parts and multiple part staves on a single layout staff are permitted.
 ///
-/// @param staff The layout staff to analyze.
-/// @return A set of StaffKey values if the staff is semantically valid;
+/// @param sources The staff sources to analyze (from a layout staff or a staff change).
+/// @return A set of StaffKey values if the sources are semantically valid;
 ///         std::nullopt otherwise.
 [[nodiscard]] inline std::optional<LayoutStaffKeySet>
-analyzeLayoutStaffVoices(const layout::Staff& staff)
+analyzeLayoutStaffVoices(const Array<layout::StaffSource>& sources)
 {
-    const auto sources = staff.sources();
     if (sources.empty()) {
         return std::nullopt;
     }
@@ -150,6 +149,19 @@ analyzeLayoutStaffVoices(const layout::Staff& staff)
     }
 
     return result;
+}
+
+/// @brief Analyzes a single layout staff for semantic voice usage.
+///
+/// Equivalent to calling #analyzeLayoutStaffVoices on the staff's sources.
+///
+/// @param staff The layout staff to analyze.
+/// @return A set of StaffKey values if the staff is semantically valid;
+///         std::nullopt otherwise.
+[[nodiscard]] inline std::optional<LayoutStaffKeySet>
+analyzeLayoutStaffVoices(const layout::Staff& staff)
+{
+    return analyzeLayoutStaffVoices(staff.sources());
 }
 
 /// @brief Flattens a layout hierarchy into a linear sequence of staves.

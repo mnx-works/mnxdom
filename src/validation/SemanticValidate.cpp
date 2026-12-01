@@ -119,6 +119,11 @@ private:
     void validateBeams(const mnx::Array<mnx::part::Beam>& beams, unsigned depth);
     void validateMeasureRepeats(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
     void validateOttavas(const mnx::part::Measure& measure, const mnx::Array<mnx::part::Ottava>& ottavas);
+    void validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef);
+    void validateStaffSources(const mnx::Array<mnx::layout::StaffSource>& sources, const Base& owner,
+        const std::string& ownerDescription, const std::string& staffNumberDescription);
+    void validateStaffChange(const mnx::score::StaffChange& staffChange, const std::optional<std::string>& layoutId,
+        size_t systemStartIndex, size_t systemEndIndex);
 
     template <typename NoteType>
     void validateTies(const mnx::Array<mnx::sequence::Tie>& ties, const NoteType& note);
@@ -841,16 +846,44 @@ void SemanticValidator::validateParts()
     }
 }
 
+void SemanticValidator::validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef)
+{
+    if (labelRef) {
+        if (const auto target = labelRef->target()) {
+            tryGetValue<mnx::Part>(target.value(), labelRef.value()); // adds error if part not found.
+        }
+    }
+}
+
+void SemanticValidator::validateStaffSources(const mnx::Array<mnx::layout::StaffSource>& sources, const Base& owner,
+    const std::string& ownerDescription, const std::string& staffNumberDescription)
+{
+    bool hasEmptyPartId = false;
+    for (const auto source : sources) {
+        if (source.part().empty()) {
+            addError(ownerDescription + " has empty part id in source.", source);
+            hasEmptyPartId = true;
+            continue;
+        }
+        if (const auto part = tryGetValue<mnx::Part>(source.part(), source)) {
+            int staffNum = source.staff();
+            int numStaves = part.value().staves();
+            if (staffNum > numStaves || staffNum < 1) {
+                addError(staffNumberDescription + " has invalid staff number ("
+                    + std::to_string(staffNum) + ") for part " + source.part(), source);
+            }
+        }
+        validateLabelRef(source.labelRef());
+        /// @todo validate "voice"?
+    }
+    if (!hasEmptyPartId && !util::analyzeLayoutStaffVoices(sources)) {
+        addError(ownerDescription + " has one or more part voices specified multiple times.", owner);
+    }
+}
+
 void SemanticValidator::validateLayouts()
 {
     if (auto layouts = document.layouts()) {  // layouts are *not* required in MNX
-        const auto validateLabelRef = [&](const std::optional<mnx::layout::LabelRef>& labelRef) {
-            if (labelRef) {
-                if (const auto target = labelRef->target()) {
-                    tryGetValue<mnx::Part>(target.value(), labelRef.value()); // adds error if part not found.
-                }
-            }
-        };
         for (const auto layout : layouts.value()) {
             auto validateContent = [&](auto&& self, const mnx::ContentArray<mnx::layout::LayoutContentObject>& content) -> void {
                 for (const auto element : content) {
@@ -863,28 +896,10 @@ void SemanticValidator::validateLayouts()
                         self(self, group.content());
                     } else if (element.type() == mnx::layout::Staff::ContentTypeValue) {
                         auto staff = element.get<mnx::layout::Staff>();
-                        bool hasEmptyPartId = false;
                         validateLabelRef(staff.labelRef());
-                        for (const auto source : staff.sources()) {
-                            if (source.part().empty()) {
-                                addError("Layout staff \"" + staff.id_or("<no-id>") + "\" has empty part id in source.", source);
-                                hasEmptyPartId = true;
-                                continue;
-                            }
-                            if (const auto part = tryGetValue<mnx::Part>(source.part(), source)) {
-                                int staffNum = source.staff();
-                                int numStaves = part.value().staves();
-                                if (staffNum > numStaves || staffNum < 1) {
-                                    addError("Layout \"" + layout.id_or("<no-id>") + "\" has invalid staff number ("
-                                        + std::to_string(staffNum) + ") for part " + source.part(), source);
-                                }
-                            }
-                            validateLabelRef(source.labelRef());
-                            /// @todo validate "voice"?
-                        }
-                        if (!hasEmptyPartId && !util::analyzeLayoutStaffVoices(staff)) {
-                            addError("Layout staff \"" + staff.id_or("<no-id>") + "\" has one or more part voices specified multiple times.", staff);
-                        }
+                        validateStaffSources(staff.sources(), staff,
+                            "Layout staff \"" + staff.id_or("<no-id>") + "\"",
+                            "Layout \"" + layout.id_or("<no-id>") + "\"");
                     } else {
                         addError("Unknown content type \"" + element.type() + "\" encounterd in layout.", element);
                     }
@@ -893,6 +908,62 @@ void SemanticValidator::validateLayouts()
             validateContent(validateContent, layout.content());
         }
     }
+}
+
+void SemanticValidator::validateStaffChange(const mnx::score::StaffChange& staffChange, const std::optional<std::string>& layoutId,
+    size_t systemStartIndex, size_t systemEndIndex)
+{
+    const std::string description = "Staff change \"" + staffChange.id_or("<no-id>") + "\"";
+
+    if (const auto staff = tryGetValue<mnx::layout::Staff>(staffChange.staff(), staffChange)) { // adds error if index not found.
+        if (!layoutId) {
+            addError(description + " is in a system that has no layout.", staffChange);
+        } else {
+            const auto staffLayout = staff->getEnclosingElement<mnx::Layout>();
+            if (!staffLayout || staffLayout->id_or("") != layoutId.value()) {
+                addError(description + " references staff \"" + staffChange.staff()
+                    + "\", which is not in the system's layout \"" + layoutId.value() + "\".", staffChange);
+            }
+        }
+    }
+
+    struct ResolvedPosition
+    {
+        size_t measureIndex;
+        FractionValue position;
+    };
+    const auto resolvePosition = [&](const mnx::MeasureRhythmicPosition& location, std::string_view name, bool isExclusiveEnd)
+        -> std::optional<ResolvedPosition> {
+        const auto globalMeasure = tryGetValue<mnx::global::Measure>(location.measure(), staffChange); // adds error if index not found.
+        if (!globalMeasure) {
+            return std::nullopt;
+        }
+        const size_t measureIndex = globalMeasure->calcArrayIndex();
+        const FractionValue position = location.position().fraction();
+        const auto time = globalMeasure->calcCurrentTime();
+        const FractionValue measureLength = time ? static_cast<FractionValue>(time.value()) : FractionValue(4, 4);
+        if (isExclusiveEnd ? position > measureLength : position >= measureLength) {
+            addError(description + " " + std::string(name) + " is past the end of measure \"" + location.measure() + "\".", staffChange);
+        }
+        if (measureIndex < systemStartIndex || measureIndex >= systemEndIndex) {
+            addError(description + " " + std::string(name) + " is outside its system.", staffChange);
+        }
+        return ResolvedPosition{ measureIndex, position };
+    };
+
+    const auto start = resolvePosition(staffChange.start(), "start", false);
+    if (const auto endLocation = staffChange.end()) {
+        const auto end = resolvePosition(endLocation.value(), "end", true);
+        if (start && end) {
+            const bool endIsAfterStart = end->measureIndex > start->measureIndex
+                || (end->measureIndex == start->measureIndex && end->position > start->position);
+            if (!endIsAfterStart) {
+                addError(description + " ends at or before its start.", staffChange);
+            }
+        }
+    }
+
+    validateStaffSources(staffChange.sources(), staffChange, description, description);
 }
 
 void SemanticValidator::validateScores()
@@ -917,6 +988,13 @@ void SemanticValidator::validateScores()
             bool isFirstSystem = true;
             bool hasSystem = false;
             bool skipScore = false;
+            struct SystemInfo
+            {
+                mnx::score::System system;
+                std::optional<std::string> layoutId;
+                size_t startIndex;
+            };
+            std::vector<SystemInfo> systemInfos;
             if (auto pages = score.pages()) {
                 for (const auto page : pages.value()) {
                     if (const auto layout = page.layout()) {
@@ -948,16 +1026,14 @@ void SemanticValidator::validateScores()
                             addError("Score \"" + score.name() + "\" contains system that " + msg + " previous system", system);
                         }
                         lastSystemMeasure = currentSystemMeasureIndex;
-                        if (const auto layoutChanges = system.layoutChanges()) {
-                            for (const auto layoutChange : layoutChanges.value()) {
-                                tryGetValue<mnx::Layout>(layoutChange.layout(), layoutChange); // adds error if index not found.
-                                if (const auto globalMeasure = tryGetValue<mnx::global::Measure>(layoutChange.location().measure(), layoutChange)) { // adds error if index not found.
-                                    if (layoutChange.location().position().fraction() >= globalMeasure->calcCurrentTime()) {
-                                        addError("Layout \"" + layoutChange.id_or("<no-id>") + "\" starts at or past the end of the measure.", layoutChange);
-                                    }
-                                }
-                            }
+                        std::optional<std::string> effectiveLayout = system.layout();
+                        if (!effectiveLayout) {
+                            effectiveLayout = page.layout();
                         }
+                        if (!effectiveLayout) {
+                            effectiveLayout = score.layout();
+                        }
+                        systemInfos.push_back({ system, std::move(effectiveLayout), currentSystemMeasureIndex.value() });
                     }
                     if (skipScore) {
                         break;
@@ -965,6 +1041,23 @@ void SemanticValidator::validateScores()
                 }
                 if (!skipScore && !hasSystem) {
                     addError("Score \"" + score.name() + "\" has pages but no systems", score);
+                }
+                if (!skipScore) {
+                    const size_t measureCount = document.global().measures().size();
+                    for (size_t i = 0; i < systemInfos.size(); ++i) {
+                        const auto& info = systemInfos[i];
+                        const auto staffChanges = info.system.staffChanges();
+                        if (!staffChanges) {
+                            continue;
+                        }
+                        // Out-of-order systems are reported above; fall back to the end of the document.
+                        const size_t endIndex = (i + 1 < systemInfos.size() && systemInfos[i + 1].startIndex > info.startIndex)
+                            ? systemInfos[i + 1].startIndex
+                            : measureCount;
+                        for (const auto staffChange : staffChanges.value()) {
+                            validateStaffChange(staffChange, info.layoutId, info.startIndex, endIndex);
+                        }
+                    }
                 }
             }
         }

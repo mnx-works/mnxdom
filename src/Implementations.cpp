@@ -47,6 +47,12 @@ struct EnclosingKey<Part, scope::Default> {
 template std::optional<Part> Base::getEnclosingElement<Part>() const;
 
 template <>
+struct EnclosingKey<Layout, scope::Default> {
+    static constexpr std::array<std::string_view, 1> value = { "layouts" };
+};
+template std::optional<Layout> Base::getEnclosingElement<Layout>() const;
+
+template <>
 struct EnclosingKey<part::Measure, scope::Default> {
     static constexpr std::array<std::string_view, 3> value = { "parts", "*", "measures" };
 };

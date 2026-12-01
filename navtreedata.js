@@ -60,12 +60,12 @@ var NAVTREEINDEX =
 "classmnx_1_1IdPair.html#affcfb7add976b9a91681112e4e0c6c79",
 "classmnx_1_1StaffConfig.html#ab7402796eff82d2783542bf3997771b6",
 "classmnx_1_1layout_1_1Staff.html#a44f1cfd148e7cecad2fe3ae0712e694d",
-"classmnx_1_1part_1_1Ottava.html#a574f3e05cb558ae3c5494686b5094e79",
-"classmnx_1_1sequence_1_1EventMarkings.html#a327c25238ecbac525119369a76c4ada0",
-"classmnx_1_1sequence_1_1Tie.html#a7e30be7e53a94ff63baa5652a43945de",
-"namespacemnx.html#a3889d7e09f893061e56a2c2d94a76922abfbf56ac9d1409d3f972b4d709e87f56",
-"structmnx_1_1MeasureRhythmicPosition_1_1Required.html#ac6a1722db5cb0ec17f33d5f902da1427",
-"structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a61970cddea0d7192cf8f35241cb49308"
+"classmnx_1_1part_1_1Ottava.html",
+"classmnx_1_1sequence_1_1EventLyricLine.html#a5c2f7677d4491667ea06483e9ac268bb",
+"classmnx_1_1sequence_1_1Space.html#a6b1c3495d72891f8284d6c7cbfb76421",
+"namespacemnx.html#a20eecc3eed798a3f30f6c488465deca8a84a0766095250293ba65138e20a28cc4",
+"structmnx_1_1FractionValue.html#ab4c6120073156d2b7896bba8939dac53",
+"structmnx_1_1sequence_1_1Pitch_1_1Required.html#a7fc9ddf70f78850782a3301f31afb02b"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

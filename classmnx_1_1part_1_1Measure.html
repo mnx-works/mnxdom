@@ -144,13 +144,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0c602bc35186d9a3dcaac86c3d8f8330" id="r_a0c602bc35186d9a3dcaac86c3d8f8330"><td class="memItemLeft" align="right" valign="top"><a id="a0c602bc35186d9a3dcaac86c3d8f8330" name="a0c602bc35186d9a3dcaac86c3d8f8330"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_CHILD</b> (<a class="el" href="classmnx_1_1Array.html">Array</a>&lt; <a class="el" href="classmnx_1_1part_1_1PositionedStaffConfig.html">PositionedStaffConfig</a> &gt;, staffConfigs)</td></tr>
 <tr class="memdesc:a0c602bc35186d9a3dcaac86c3d8f8330"><td class="mdescLeft">&#160;</td><td class="mdescRight">Staff config changes in this measure. <br /></td></tr>
+<tr class="memitem:acfca6bbd8b4f147aa9d2a996cafc7c51" id="r_acfca6bbd8b4f147aa9d2a996cafc7c51"><td class="memItemLeft" align="right" valign="top"><a id="acfca6bbd8b4f147aa9d2a996cafc7c51" name="acfca6bbd8b4f147aa9d2a996cafc7c51"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_CHILD</b> (<a class="el" href="classmnx_1_1Array.html">Array</a>&lt; <a class="el" href="classmnx_1_1part_1_1PositionedStringConfig.html">PositionedStringConfig</a> &gt;, stringConfigs)</td></tr>
+<tr class="memdesc:acfca6bbd8b4f147aa9d2a996cafc7c51"><td class="mdescLeft">&#160;</td><td class="mdescRight">String config (tuning) changes in this measure. <br /></td></tr>
 <tr class="memitem:a16e863ab540f65115a2409764c9835c7" id="r_a16e863ab540f65115a2409764c9835c7"><td class="memItemLeft" align="right" valign="top"><a id="a16e863ab540f65115a2409764c9835c7" name="a16e863ab540f65115a2409764c9835c7"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_CHILD</b> (<a class="el" href="classmnx_1_1Array.html">Array</a>&lt; <a class="el" href="classmnx_1_1part_1_1PositionedText.html">PositionedText</a> &gt;, <a class="el" href="namespacemnx_1_1text.html">text</a>)</td></tr>
 <tr class="memdesc:a16e863ab540f65115a2409764c9835c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Text positioned in this measure. <br /></td></tr>
 <tr class="memitem:ac53cd066f613f01c7a5d914a221022fc" id="r_ac53cd066f613f01c7a5d914a221022fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmnx_1_1global_1_1Measure.html">mnx::global::Measure</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac53cd066f613f01c7a5d914a221022fc">getGlobalMeasure</a> () const</td></tr>
 <tr class="memdesc:ac53cd066f613f01c7a5d914a221022fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the global measure for this part measure.  <br /></td></tr>
 <tr class="memitem:ab3854c5c635345751c873b0429c12f87" id="r_ab3854c5c635345751c873b0429c12f87"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classmnx_1_1TimeSignature.html">TimeSignature</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3854c5c635345751c873b0429c12f87">calcCurrentTime</a> () const</td></tr>
-<tr class="memdesc:ab3854c5c635345751c873b0429c12f87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Caculates the time signature at this measure.  <br /></td></tr>
+<tr class="memdesc:ab3854c5c635345751c873b0429c12f87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates the time signature at this measure.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1ArrayElementObject"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1ArrayElementObject')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1ArrayElementObject.html">mnx::ArrayElementObject</a></td></tr>
 <tr class="memitem:ae81dd1e7adef72bde987ab9c9ae4aa35 inherit pub_methods_classmnx_1_1ArrayElementObject" id="r_ae81dd1e7adef72bde987ab9c9ae4aa35"><td class="memItemLeft" align="right" valign="top">
 size_t&#160;</td><td class="memItemRight" valign="bottom"><b>calcArrayIndex</b> () const</td></tr>
@@ -318,7 +321,7 @@ const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca09
 </table>
 </div><div class="memdoc">
 
-<p>Caculates the time signature at this measure. </p>
+<p>Calculates the time signature at this measure. </p>
 <dl class="section return"><dt>Returns</dt><dd>The time signagure or std::nullopt if none. </dd></dl>
 
 </div>

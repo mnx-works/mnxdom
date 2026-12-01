@@ -8,5 +8,6 @@ var searchData=
   ['plainobject_5',['PlainObject',['../classmnx_1_1PlainObject.html',1,'mnx']]],
   ['positionedclef_6',['PositionedClef',['../classmnx_1_1part_1_1PositionedClef.html',1,'mnx::part']]],
   ['positionedstaffconfig_7',['PositionedStaffConfig',['../classmnx_1_1part_1_1PositionedStaffConfig.html',1,'mnx::part']]],
-  ['positionedtext_8',['PositionedText',['../classmnx_1_1part_1_1PositionedText.html',1,'mnx::part']]]
+  ['positionedstringconfig_8',['PositionedStringConfig',['../classmnx_1_1part_1_1PositionedStringConfig.html',1,'mnx::part']]],
+  ['positionedtext_9',['PositionedText',['../classmnx_1_1part_1_1PositionedText.html',1,'mnx::part']]]
 ];

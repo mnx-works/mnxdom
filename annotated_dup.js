@@ -79,6 +79,9 @@ var annotated_dup =
         [ "PartTransposition", "classmnx_1_1part_1_1PartTransposition.html", "classmnx_1_1part_1_1PartTransposition" ],
         [ "PositionedClef", "classmnx_1_1part_1_1PositionedClef.html", "classmnx_1_1part_1_1PositionedClef" ],
         [ "PositionedStaffConfig", "classmnx_1_1part_1_1PositionedStaffConfig.html", "classmnx_1_1part_1_1PositionedStaffConfig" ],
+        [ "StringInfo", "classmnx_1_1part_1_1StringInfo.html", "classmnx_1_1part_1_1StringInfo" ],
+        [ "StringConfig", "classmnx_1_1part_1_1StringConfig.html", "classmnx_1_1part_1_1StringConfig" ],
+        [ "PositionedStringConfig", "classmnx_1_1part_1_1PositionedStringConfig.html", "classmnx_1_1part_1_1PositionedStringConfig" ],
         [ "PositionedText", "classmnx_1_1part_1_1PositionedText.html", "classmnx_1_1part_1_1PositionedText" ],
         [ "Measure", "classmnx_1_1part_1_1Measure.html", "classmnx_1_1part_1_1Measure" ]
       ] ],

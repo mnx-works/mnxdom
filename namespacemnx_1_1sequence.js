@@ -33,6 +33,7 @@ var namespacemnx_1_1sequence =
     [ "NoteBase", "classmnx_1_1sequence_1_1NoteBase.html", "classmnx_1_1sequence_1_1NoteBase" ],
     [ "KitNoteMarkings", "classmnx_1_1sequence_1_1KitNoteMarkings.html", "classmnx_1_1sequence_1_1KitNoteMarkings" ],
     [ "KitNote", "classmnx_1_1sequence_1_1KitNote.html", "classmnx_1_1sequence_1_1KitNote" ],
+    [ "NoteTablature", "classmnx_1_1sequence_1_1NoteTablature.html", "classmnx_1_1sequence_1_1NoteTablature" ],
     [ "Note", "classmnx_1_1sequence_1_1Note.html", "classmnx_1_1sequence_1_1Note" ],
     [ "EventLyricLineExtender", "classmnx_1_1sequence_1_1EventLyricLineExtender.html", "classmnx_1_1sequence_1_1EventLyricLineExtender" ],
     [ "EventLyricLine", "classmnx_1_1sequence_1_1EventLyricLine.html", "classmnx_1_1sequence_1_1EventLyricLine" ],

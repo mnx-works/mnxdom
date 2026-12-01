@@ -61,11 +61,11 @@ var NAVTREEINDEX =
 "classmnx_1_1StaffConfig.html#ab7402796eff82d2783542bf3997771b6",
 "classmnx_1_1layout_1_1Staff.html#a44f1cfd148e7cecad2fe3ae0712e694d",
 "classmnx_1_1part_1_1Ottava.html#a574f3e05cb558ae3c5494686b5094e79",
-"classmnx_1_1sequence_1_1EventMarkings.html#a7bbcdcab3cd37ea1e94cecb38912bb42",
-"classmnx_1_1sequence_1_1Tuplet.html#a61f06a9a3e85675504c25ad79a50365b",
-"namespacemnx.html#a70be29bf5b4e51a04312d21a6353e4e9",
-"structmnx_1_1Score_1_1Required.html#aa60719e331f42accdb3199cef163e613",
-"structmnx_1_1util_1_1LayoutSpan.html#ad9be833ec703c9a9b0605bc0ce56def6a8f7f93630c366dc55aec88eb8e9640d0"
+"classmnx_1_1sequence_1_1EventMarkings.html#a327c25238ecbac525119369a76c4ada0",
+"classmnx_1_1sequence_1_1Tie.html#a7e30be7e53a94ff63baa5652a43945de",
+"namespacemnx.html#a3889d7e09f893061e56a2c2d94a76922abfbf56ac9d1409d3f972b4d709e87f56",
+"structmnx_1_1MeasureRhythmicPosition_1_1Required.html#ac6a1722db5cb0ec17f33d5f902da1427",
+"structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a61970cddea0d7192cf8f35241cb49308"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

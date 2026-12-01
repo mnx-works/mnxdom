@@ -35,6 +35,7 @@ var annotated_dup =
         [ "NoteBase", "classmnx_1_1sequence_1_1NoteBase.html", "classmnx_1_1sequence_1_1NoteBase" ],
         [ "KitNoteMarkings", "classmnx_1_1sequence_1_1KitNoteMarkings.html", "classmnx_1_1sequence_1_1KitNoteMarkings" ],
         [ "KitNote", "classmnx_1_1sequence_1_1KitNote.html", "classmnx_1_1sequence_1_1KitNote" ],
+        [ "NoteTablature", "classmnx_1_1sequence_1_1NoteTablature.html", "classmnx_1_1sequence_1_1NoteTablature" ],
         [ "Note", "classmnx_1_1sequence_1_1Note.html", "classmnx_1_1sequence_1_1Note" ],
         [ "EventLyricLineExtender", "classmnx_1_1sequence_1_1EventLyricLineExtender.html", "classmnx_1_1sequence_1_1EventLyricLineExtender" ],
         [ "EventLyricLine", "classmnx_1_1sequence_1_1EventLyricLine.html", "classmnx_1_1sequence_1_1EventLyricLine" ],
@@ -131,7 +132,7 @@ var annotated_dup =
       ] ],
       [ "score", "namespacemnx_1_1score.html", [
         [ "MultimeasureRest", "classmnx_1_1score_1_1MultimeasureRest.html", "classmnx_1_1score_1_1MultimeasureRest" ],
-        [ "LayoutChange", "classmnx_1_1score_1_1LayoutChange.html", "classmnx_1_1score_1_1LayoutChange" ],
+        [ "StaffChange", "classmnx_1_1score_1_1StaffChange.html", "classmnx_1_1score_1_1StaffChange" ],
         [ "System", "classmnx_1_1score_1_1System.html", "classmnx_1_1score_1_1System" ],
         [ "Page", "classmnx_1_1score_1_1Page.html", "classmnx_1_1score_1_1Page" ]
       ] ],

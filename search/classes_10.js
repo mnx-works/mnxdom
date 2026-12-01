@@ -23,12 +23,13 @@ var searchData=
   ['staccatissimo_20',['Staccatissimo',['../classmnx_1_1sequence_1_1Staccatissimo.html',1,'mnx::sequence']]],
   ['staccato_21',['Staccato',['../classmnx_1_1sequence_1_1Staccato.html',1,'mnx::sequence']]],
   ['staff_22',['Staff',['../classmnx_1_1layout_1_1Staff.html',1,'mnx::layout']]],
-  ['staffconfig_23',['StaffConfig',['../classmnx_1_1StaffConfig.html',1,'mnx']]],
-  ['staffkey_24',['StaffKey',['../structmnx_1_1util_1_1StaffKey.html',1,'mnx::util']]],
-  ['staffkeyhash_25',['StaffKeyHash',['../structmnx_1_1util_1_1StaffKeyHash.html',1,'mnx::util']]],
-  ['staffsource_26',['StaffSource',['../classmnx_1_1layout_1_1StaffSource.html',1,'mnx::layout']]],
-  ['stress_27',['Stress',['../classmnx_1_1sequence_1_1Stress.html',1,'mnx::sequence']]],
-  ['strongaccent_28',['StrongAccent',['../classmnx_1_1sequence_1_1StrongAccent.html',1,'mnx::sequence']]],
-  ['support_29',['Support',['../classmnx_1_1MnxMetaData_1_1Support.html',1,'mnx::MnxMetaData']]],
-  ['system_30',['System',['../classmnx_1_1score_1_1System.html',1,'mnx::score']]]
+  ['staffchange_23',['StaffChange',['../classmnx_1_1score_1_1StaffChange.html',1,'mnx::score']]],
+  ['staffconfig_24',['StaffConfig',['../classmnx_1_1StaffConfig.html',1,'mnx']]],
+  ['staffkey_25',['StaffKey',['../structmnx_1_1util_1_1StaffKey.html',1,'mnx::util']]],
+  ['staffkeyhash_26',['StaffKeyHash',['../structmnx_1_1util_1_1StaffKeyHash.html',1,'mnx::util']]],
+  ['staffsource_27',['StaffSource',['../classmnx_1_1layout_1_1StaffSource.html',1,'mnx::layout']]],
+  ['stress_28',['Stress',['../classmnx_1_1sequence_1_1Stress.html',1,'mnx::sequence']]],
+  ['strongaccent_29',['StrongAccent',['../classmnx_1_1sequence_1_1StrongAccent.html',1,'mnx::sequence']]],
+  ['support_30',['Support',['../classmnx_1_1MnxMetaData_1_1Support.html',1,'mnx::MnxMetaData']]],
+  ['system_31',['System',['../classmnx_1_1score_1_1System.html',1,'mnx::score']]]
 ];

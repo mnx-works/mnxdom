@@ -46,18 +46,18 @@ TEST(TestSequences, NoteheadShapes)
     EXPECT_EQ(NoteheadShape{}, NoteheadShape::Oval);
     EXPECT_EQ(sequence::Notehead::Required{}.shape, NoteheadShape::Oval);
     {
-        sequence::Notehead missing(std::make_shared<json>(json::object()), json_pointer{});
+        sequence::Notehead missing(makeDocumentData(json::object()), json_pointer{});
         EXPECT_THROW(static_cast<void>(missing.shape()), std::runtime_error);
         EXPECT_FALSE(missing.glyph());
     }
     for (const auto& [shape, text] : shapes) {
         SCOPED_TRACE(text);
-        sequence::Notehead head(std::make_shared<json>(json::object()), json_pointer{});
+        sequence::Notehead head(makeDocumentData(json::object()), json_pointer{});
         head.set_shape(shape);
         head.set_glyph("noteheadBlack");
         const auto serialized = json::parse(head.dump());
         EXPECT_EQ(serialized["shape"], text);
-        sequence::Notehead copy(std::make_shared<json>(serialized), json_pointer{});
+        sequence::Notehead copy(makeDocumentData(serialized), json_pointer{});
         EXPECT_EQ(copy.shape(), shape);
         EXPECT_EQ(copy.glyph(), "noteheadBlack");
         copy.clear_glyph();
@@ -490,7 +490,7 @@ TEST(MusicTheoryTest, CalcMidiKey)
 
 TEST(TestSequences, Schema46NoteMarkingsAndExtenders)
 {
-    sequence::Note note(std::make_shared<json>(json::object()), json_pointer{});
+    sequence::Note note(makeDocumentData(json::object()), json_pointer{});
     note.create_pitch(NoteStep::C, 4, 0);
     auto markings = note.ensure_markings();
     markings.ensure_slideIn(SlideIntoNoteType::Scoop);
@@ -499,18 +499,18 @@ TEST(TestSequences, Schema46NoteMarkingsAndExtenders)
     EXPECT_EQ(json::parse(note.dump())["markings"]["slideOut"]["type"], "falloff");
     markings.slideIn()->set_type(SlideIntoNoteType::Plop);
     markings.slideOut()->set_type(SlideOutOfNoteType::Doit);
-    sequence::Note restored(std::make_shared<json>(json::parse(note.dump())), json_pointer{});
+    sequence::Note restored(makeDocumentData(json::parse(note.dump())), json_pointer{});
     EXPECT_EQ(restored.markings()->slideIn()->type(), SlideIntoNoteType::Plop);
     EXPECT_EQ(restored.markings()->slideOut()->type(), SlideOutOfNoteType::Doit);
 
-    sequence::EventLyricLine lyric(std::make_shared<json>(json{{"text", "Ah"}}), json_pointer{});
+    sequence::EventLyricLine lyric(makeDocumentData(json{{"text", "Ah"}}), json_pointer{});
     EXPECT_FALSE(lyric.extender());
     auto extender = lyric.ensure_extender();
     EXPECT_TRUE(extender.show());
     EXPECT_EQ(extender.dump(), "{}");
     extender.set_target("event2");
     extender.set_show(false);
-    sequence::EventLyricLine copy(std::make_shared<json>(json::parse(lyric.dump())), json_pointer{});
+    sequence::EventLyricLine copy(makeDocumentData(json::parse(lyric.dump())), json_pointer{});
     EXPECT_FALSE(copy.extender()->show());
     EXPECT_EQ(copy.extender()->target(), "event2");
 }
@@ -544,12 +544,12 @@ TEST(TestSequences, Schema59Enclosures)
     auto restoredKitNote = restored.parts()[1].measures()[0].sequences()[0].content()[0].get<sequence::Event>().kitNotes()->at(0);
     EXPECT_EQ(restoredKitNote.markings()->enclosure()->symbol(), BracketEnclosureSymbol::Brackets);
 
-    sequence::Rest rest(std::make_shared<json>(json::object()), json_pointer{});
+    sequence::Rest rest(makeDocumentData(json::object()), json_pointer{});
     EXPECT_FALSE(rest.markings());
     rest.ensure_markings().ensure_enclosure(BracketEnclosureSymbol::Brackets);
     rest.markings()->enclosure()->set_symbol(BracketEnclosureSymbol::Parentheses);
     EXPECT_EQ(json::parse(rest.dump()), (json{{"markings", {{"enclosure", {{"symbol", "parentheses"}}}}}}));
-    sequence::Rest restoredRest(std::make_shared<json>(json::parse(rest.dump())), json_pointer{});
+    sequence::Rest restoredRest(makeDocumentData(json::parse(rest.dump())), json_pointer{});
     EXPECT_EQ(restoredRest.markings()->enclosure()->symbol(), BracketEnclosureSymbol::Parentheses);
     restoredRest.markings()->clear_enclosure();
     EXPECT_FALSE(restoredRest.markings()->enclosure());

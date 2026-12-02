@@ -87,7 +87,7 @@ protected:
             throw std::invalid_argument("Type mismatch: expected " + std::string(T::ContentTypeValue) +
                                         ", got " + element.type());
         }
-        return T(this->root(), this->pointer() / std::to_string(index));
+        return T(this->documentData(), this->pointer() / std::to_string(index));
     }
 };
 

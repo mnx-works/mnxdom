@@ -43,7 +43,7 @@ class ArpeggioBase : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing Beam objects
-    ArpeggioBase(const std::shared_ptr<json>& root, json_pointer pointer)
+    ArpeggioBase(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -104,7 +104,7 @@ class Beam : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing Beam objects
-    Beam(const std::shared_ptr<json>& root, json_pointer pointer)
+    Beam(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -141,7 +141,7 @@ public:
     };
 
     /// @brief Constructor for existing Clef instances
-    Clef(const std::shared_ptr<json>& root, json_pointer pointer)
+    Clef(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -195,7 +195,7 @@ public:
     };
 
     /// @brief Constructor for existing Space objects
-    Ottava(const std::shared_ptr<json>& root, json_pointer pointer)
+    Ottava(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -250,7 +250,7 @@ public:
     };
 
     /// @brief Constructor for existing KitComponent instances
-    KitComponent(const std::shared_ptr<json>& root, json_pointer pointer)
+    KitComponent(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -293,7 +293,7 @@ public:
     };
 
     /// @brief Constructor for existing MeasureRepeatCounter instances
-    MeasureRepeatCounter(const std::shared_ptr<json>& root, json_pointer pointer)
+    MeasureRepeatCounter(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -334,7 +334,7 @@ public:
     };
 
     /// @brief Constructor for existing MeasureRepeat instances
-    MeasureRepeat(const std::shared_ptr<json>& root, json_pointer pointer)
+    MeasureRepeat(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -378,7 +378,7 @@ public:
     };
 
     /// @brief Constructor for existing Clef instances
-    PartTransposition(const std::shared_ptr<json>& root, json_pointer pointer)
+    PartTransposition(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -428,7 +428,7 @@ public:
     };
 
     /// @brief Constructor for existing PositionedClef instances
-    PositionedClef(const std::shared_ptr<json>& root, json_pointer pointer)
+    PositionedClef(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -469,7 +469,7 @@ class PositionedStaffConfig : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing PositionedStaffConfig instances
-    PositionedStaffConfig(const std::shared_ptr<json>& root, json_pointer pointer)
+    PositionedStaffConfig(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -505,7 +505,7 @@ public:
     };
 
     /// @brief Constructor for existing StringInfo instances
-    StringInfo(const std::shared_ptr<json>& root, json_pointer pointer)
+    StringInfo(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -540,7 +540,7 @@ class StringConfig : public Object
 {
 public:
     /// @brief Constructor for existing StringConfig instances
-    StringConfig(const std::shared_ptr<json>& root, json_pointer pointer)
+    StringConfig(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -568,7 +568,7 @@ class PositionedStringConfig : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing PositionedStringConfig instances
-    PositionedStringConfig(const std::shared_ptr<json>& root, json_pointer pointer)
+    PositionedStringConfig(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -598,7 +598,7 @@ class PositionedText : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing positioned text.
-    PositionedText(const std::shared_ptr<json>& root, json_pointer pointer)
+    PositionedText(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }

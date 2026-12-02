@@ -410,7 +410,7 @@ private:
 
 public:    
     /// @brief Constructor to wrap a Fraction instance around existing JSON
-    Fraction(const std::shared_ptr<json>& root, json_pointer pointer)
+    Fraction(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayType(root, pointer)
     {
         if (size() != 2) {
@@ -456,7 +456,7 @@ public:
     };
 
     /// @brief Constructor for existing id pairs
-    IdPair(const std::shared_ptr<json>& root, json_pointer pointer)
+    IdPair(const DocumentDataPtr& root, json_pointer pointer)
         : PlainObject(root, pointer)
     {
     }
@@ -497,7 +497,7 @@ public:
     };
 
     /// @brief Constructor for existing rhythmic position instances
-    RhythmicPosition(const std::shared_ptr<json>& root, json_pointer pointer)
+    RhythmicPosition(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -561,7 +561,7 @@ public:
     };
 
     /// @brief Constructor for existing rhythmic position instances
-    MeasureRhythmicPosition(const std::shared_ptr<json>& root, json_pointer pointer)
+    MeasureRhythmicPosition(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -617,7 +617,7 @@ public:
     };
 
     /// @brief Constructor for existing NoteValue instances
-    Interval(const std::shared_ptr<json>& root, json_pointer pointer)
+    Interval(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -660,7 +660,7 @@ public:
     };
 
     /// @brief Constructor for existing KeySignature objects
-    KeySignature(const std::shared_ptr<json>& root, json_pointer pointer)
+    KeySignature(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -702,7 +702,7 @@ public:
     };
 
     /// @brief Constructor for existing NoteValue instances
-    NoteValue(const std::shared_ptr<json>& root, json_pointer pointer)
+    NoteValue(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -754,7 +754,7 @@ public:
     };
 
     /// @brief Constructor for existing NoteValue instances
-    NoteValueQuantity(const std::shared_ptr<json>& root, json_pointer pointer)
+    NoteValueQuantity(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -817,7 +817,7 @@ public:
     };
 
     /// @brief Constructor for existing NoteValue instances
-    TimeSignature(const std::shared_ptr<json>& root, json_pointer pointer)
+    TimeSignature(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }

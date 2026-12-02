@@ -178,7 +178,7 @@ TEST(Global, LyricLineOrderUnique)
 
 TEST(Global, UniqueArrayMixedJsonTypes)
 {
-    auto root = std::make_shared<json>(json::parse(R"([1, "2", 1.5])"));
+    auto root = makeDocumentData(json::parse(R"([1, "2", 1.5])"));
     UniqueArray<std::string> strings(root, json_pointer{});
     EXPECT_TRUE(strings.contains("2"));
     EXPECT_FALSE(strings.contains("1")) << "a number never matches a string";
@@ -186,7 +186,7 @@ TEST(Global, UniqueArrayMixedJsonTypes)
     EXPECT_FALSE(strings.push_back("2"));
     EXPECT_TRUE(strings.set(1, "4")) << "existing elements of other types do not block a write";
 
-    auto numbers = std::make_shared<json>(json::parse(R"([1.5, "1"])"));
+    auto numbers = makeDocumentData(json::parse(R"([1.5, "1"])"));
     UniqueArray<int> ints(numbers, json_pointer{});
     EXPECT_FALSE(ints.contains(1)) << "1.5 must not be truncated to 1";
     EXPECT_TRUE(ints.push_back(1));
@@ -286,7 +286,7 @@ TEST(Global, Schema46NavigationAndCaesura)
         auto jump = measure.ensure_jump(type, FractionValue{1, 1});
         jump.set_type(type);
         EXPECT_EQ(json::parse(jump.dump())["type"].get<std::string>(), text);
-        global::Jump copy(std::make_shared<json>(json::parse(jump.dump())), json_pointer{});
+        global::Jump copy(makeDocumentData(json::parse(jump.dump())), json_pointer{});
         EXPECT_EQ(copy.type(), type);
         EXPECT_TRUE(validation::schemaValidate(doc));
     }

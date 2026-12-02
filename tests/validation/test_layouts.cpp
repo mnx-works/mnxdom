@@ -95,10 +95,10 @@ TEST(Layouts, LabelRefStringRejected)
     ASSERT_TRUE(mnx::validation::schemaValidate(doc));
 
     // Schema v57 replaced the "labelref" string with a "labelRef" object.
-    (*doc.root())[mnx::json_pointer("/layouts/0/content/0/sources/0/labelRef")] = "name";
+    doc.root()[mnx::json_pointer("/layouts/0/content/0/sources/0/labelRef")] = "name";
     EXPECT_FALSE(mnx::validation::schemaValidate(doc));
-    (*doc.root())[mnx::json_pointer("/layouts/0/content/0/sources/0/labelRef")] = mnx::json{{"ref", "bogus"}};
+    doc.root()[mnx::json_pointer("/layouts/0/content/0/sources/0/labelRef")] = mnx::json{{"ref", "bogus"}};
     EXPECT_FALSE(mnx::validation::schemaValidate(doc));
-    (*doc.root())[mnx::json_pointer("/layouts/0/content/0/sources/0/labelRef")] = mnx::json{{"ref", "auto"}, {"target", "P1"}};
+    doc.root()[mnx::json_pointer("/layouts/0/content/0/sources/0/labelRef")] = mnx::json{{"ref", "auto"}, {"target", "P1"}};
     EXPECT_TRUE(mnx::validation::schemaValidate(doc));
 }

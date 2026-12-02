@@ -62,6 +62,11 @@ const auto semantics = mnx::validation::semanticValidate(doc, input.ids.value())
 doc.buildEntityMapFromIndex(input.ids.value());
 ```
 
+The entity map belongs to the document's shared data, so it is reachable from
+any object in the document through `object.document().getEntityMap()`, not only
+from the `Document` that built it. Semantic validation uses its own private map
+and does not replace one you have built.
+
 Use `doc.getEntityMap().getEventInfo(id)` (or pass
 an event wrapper) to retrieve the event, global measure index, elapsed metric
 time within the measure, actual duration, and grace index. Durations are exact

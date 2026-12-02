@@ -213,7 +213,7 @@ private:
             mapping_error err("ID " + formatKeyString(id) + " already exists for type \"" + displayTypeName(result.first->second.typeName)
                 + "\" at " + result.first->second.location.to_string());
             if (m_errorHandler) {
-                m_errorHandler.value()(err.what(), Object(root(), location));
+                m_errorHandler.value()(err.what(), Object(documentData(), location));
             } else {
                 throw err;
             }
@@ -258,22 +258,36 @@ private:
     }
 
     /// @brief Cache canonical timing for an event pointer.
+    /// @details Only the timing is stored. The event wrapper is recreated on lookup, because a stored
+    ///          wrapper would own the document data that owns this map.
     void setEventInfo(const EventInfo& info)
     {
-        m_eventInfo.insert_or_assign(info.event.pointer().to_string(), info);
+        m_eventInfo.insert_or_assign(info.event.pointer().to_string(),
+            StoredEventInfo{ info.measureIndex, info.elapsedTime, info.actualDuration, info.graceIndex });
     }
 
+    /// @brief Builds a complete entity map for a document without installing it in the document.
+    /// @param document The document to map.
+    /// @param ids Snapshot from this document, current for its IDs, locations and types.
+    /// @param policies Controls construction of supplemental mappings such as ottavas.
+    /// @param errorHandler Optional handler for mapping errors. It is kept by the map for later lookups.
+    /// @throws mapping_error on duplicate keys when no handler is supplied.
+    [[nodiscard]] static std::shared_ptr<EntityMap> build(const Document& document, const DocumentIdIndex& ids,
+                                                          EntityMapPolicies policies,
+                                                          const std::optional<ErrorHandler>& errorHandler);
+
     friend class mnx::Document;
+    friend class mnx::validation::SemanticValidator;
 
 public:
 
     /**
      * @brief Constructs the index for a given document.
-     * @param documentRoot Shared pointer to the document's JSON root.
+     * @param documentData The document's shared data. The map holds it weakly.
      * @param errorHandler A optional callback function for handling errors.
      */
-    explicit EntityMap(std::weak_ptr<json> documentRoot, const std::optional<ErrorHandler>& errorHandler = std::nullopt)
-        : m_root(documentRoot), m_errorHandler(errorHandler) {}
+    explicit EntityMap(const DocumentDataPtr& documentData, const std::optional<ErrorHandler>& errorHandler = std::nullopt)
+        : m_data(documentData), m_errorHandler(errorHandler) {}
         
     /**
      * @brief Attempts to look up an object by string ID.
@@ -292,7 +306,7 @@ public:
         if (it == m_objectMap.end() || !detail::matchesTypeName<T>(it->second.typeName)) {
             return std::nullopt;
         }
-        return T(root(), it->second.location);
+        return T(documentData(), it->second.location);
     }
 
     /**
@@ -308,14 +322,14 @@ public:
     {
         const auto it = m_objectMap.find(id);
         if (it != m_objectMap.end() && detail::matchesTypeName<T>(it->second.typeName)) {
-            return T(root(), it->second.location);
+            return T(documentData(), it->second.location);
         }
         mapping_error err(it == m_objectMap.end()
             ? "ID " + formatKeyString(id) + " not found in ID mapping"
             : "ID " + formatKeyString(id) + " has " + (it->second.typeName.empty() ? "unknown type" : "type \"" + it->second.typeName + "\"")
                 + ", but " + detail::typeNamesExpectationString<T>() + ".");
         if (m_errorHandler) {
-            m_errorHandler.value()(err.what(), errorLocation.value_or(Document(root())));
+            m_errorHandler.value()(err.what(), errorLocation.value_or(Document(documentData())));
         }
         throw err;
     }
@@ -396,7 +410,7 @@ public:
                     }
                     throw err;
                 }
-                return part::Beam(root(), it->second.location.location);
+                return part::Beam(documentData(), it->second.location.location);
             }
         }
         return std::nullopt;
@@ -457,7 +471,8 @@ public:
         if (it == m_eventInfo.end()) {
             return std::nullopt;
         }
-        return it->second;
+        return EventInfo{ sequence::Event(documentData(), event.pointer()), it->second.measureIndex,
+                          it->second.elapsedTime, it->second.actualDuration, it->second.graceIndex };
     }
 
     /// @brief Retrieve canonical timing by ID; returns std::nullopt for missing or incorrect ID types.
@@ -541,13 +556,13 @@ public:
     { return m_lyricLineOrder; }
 
 private:
-    std::weak_ptr<json> m_root;
+    std::weak_ptr<DocumentData> m_data;
     std::optional<ErrorHandler> m_errorHandler;
 
-    std::shared_ptr<json> root() const
+    DocumentDataPtr documentData() const
     {
-        std::shared_ptr<json> result = m_root.lock();
-        if (!result) {
+        DocumentDataPtr result = m_data.lock();
+        MNX_ASSERT_IF(!result) {
             throw std::runtime_error("ID mapping is invalid because the document was destroyed.");
         }
         return result;
@@ -565,7 +580,15 @@ private:
         int startLevel{0};
     };
     std::unordered_map<std::string, BeamMappingEntry> m_eventsInBeams;
-    std::unordered_map<std::string, EventInfo> m_eventInfo;
+    /// @brief EventInfo without the event wrapper (see #setEventInfo).
+    struct StoredEventInfo
+    {
+        size_t measureIndex;
+        FractionValue elapsedTime;
+        FractionValue actualDuration;
+        std::optional<unsigned> graceIndex;
+    };
+    std::unordered_map<std::string, StoredEventInfo> m_eventInfo;
     std::unordered_map<std::string, int> m_eventOttavaShift;
     std::vector<std::string> m_lyricLineOrder;
 
@@ -585,11 +608,11 @@ template <typename T>
 void Document::assignId(T& object, const std::string& id)
 {
     static_assert(std::is_base_of_v<Object, T>, "assignId requires an object with the MNX global attributes.");
-    if (object.document().root() != root()) {
+    if (object.document().documentData() != documentData()) {
         throw std::invalid_argument("assignId requires an object in this document.");
     }
     ensureEntityMap().add(id, object.pointer(), std::string(T::JsonSchemaTypeName)); // throws before the id is set
-    (*root())[object.pointer() / "id"] = id;
+    root()[object.pointer() / "id"] = id;
 }
 
 } // namespace mnx

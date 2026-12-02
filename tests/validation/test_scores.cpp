@@ -61,7 +61,7 @@ std::filesystem::path staffChangesPath()
 
 void setJson(mnx::Document& doc, const std::string& pointer, const mnx::json& value)
 {
-    (*doc.root())[mnx::json_pointer(pointer)] = value;
+    doc.root()[mnx::json_pointer(pointer)] = value;
 }
 
 constexpr const char* kFirstChange = "/scores/0/pages/0/systems/0/staffChanges/0";
@@ -100,7 +100,7 @@ TEST(Scores, StaffChangeNoLayout)
 {
     const auto inputPath = staffChangesPath();
     auto doc = mnx::Document::create(inputPath);
-    (*doc.root())["scores"][0].erase("layout");
+    doc.root()["scores"][0].erase("layout");
     expectSemanticError(doc, inputPath, "Staff change \"sc1\" is in a system that has no layout.");
 }
 

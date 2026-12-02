@@ -42,7 +42,7 @@ class DynamicGroupBase : public ContentObject<DynamicGroupBase>
 public:
     std::string_view defaultType() const override { return ""; }
     /// @brief Constructor for existing Space objects
-    DynamicGroupBase(const std::shared_ptr<json>& root, json_pointer pointer)
+    DynamicGroupBase(const DocumentDataPtr& root, json_pointer pointer)
         : ContentObject(root, pointer)
     {
     }
@@ -94,7 +94,7 @@ public:
     };
 
     /// @brief Constructor for existing Space objects
-    DynamicAccent(const std::shared_ptr<json>& root, json_pointer pointer)
+    DynamicAccent(const DocumentDataPtr& root, json_pointer pointer)
         : DynamicGroupBase(root, pointer)
     {}
 
@@ -145,7 +145,7 @@ public:
     };
 
     /// @brief Constructor for existing Space objects
-    DynamicGradual(const std::shared_ptr<json>& root, json_pointer pointer)
+    DynamicGradual(const DocumentDataPtr& root, json_pointer pointer)
         : DynamicGroupBase(root, pointer)
     {
     }
@@ -204,7 +204,7 @@ public:
     };
 
     /// @brief Constructor for existing Space objects
-    DynamicImmediate(const std::shared_ptr<json>& root, json_pointer pointer)
+    DynamicImmediate(const DocumentDataPtr& root, json_pointer pointer)
         : DynamicGroupBase(root, pointer)
     {}
 
@@ -248,7 +248,7 @@ public:
     };
 
     /// @brief Constructor for existing Space objects
-    DynamicRelative(const std::shared_ptr<json>& root, json_pointer pointer)
+    DynamicRelative(const DocumentDataPtr& root, json_pointer pointer)
         : DynamicGroupBase(root, pointer)
     {}
 

@@ -47,7 +47,7 @@ public:
     };
 
     /// @brief Constructor for existing Barline objects
-    Barline(const std::shared_ptr<json>& root, json_pointer pointer)
+    Barline(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -87,7 +87,7 @@ public:
     };
 
     /// @brief Constructor for existing Ending objects
-    Ending(const std::shared_ptr<json>& root, json_pointer pointer)
+    Ending(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -130,7 +130,7 @@ public:
     };
 
     /// @brief Constructor for existing Coda objects
-    Coda(const std::shared_ptr<json>& root, json_pointer pointer)
+    Coda(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -173,7 +173,7 @@ public:
     };
 
     /// @brief Constructor for existing Fine objects
-    Fine(const std::shared_ptr<json>& root, json_pointer pointer)
+    Fine(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -216,7 +216,7 @@ public:
     };
 
     /// @brief Constructor for existing Jump objects
-    Jump(const std::shared_ptr<json>& root, json_pointer pointer)
+    Jump(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -286,7 +286,7 @@ public:
     };
 
     /// @brief Constructor for existing Segno objects
-    Segno(const std::shared_ptr<json>& root, json_pointer pointer)
+    Segno(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -345,7 +345,7 @@ public:
     };
 
     /// @brief Constructor for existing Tempo instances
-    Tempo(const std::shared_ptr<json>& root, json_pointer pointer)
+    Tempo(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }

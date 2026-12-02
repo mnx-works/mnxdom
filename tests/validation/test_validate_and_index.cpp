@@ -126,7 +126,7 @@ TEST(SchemaValidation, RecoverableIds)
 TEST(SchemaValidation, DiscardedAlternativeContributesNoChildIds)
 {
     mnx::Document doc;
-    (*doc.root())["parts"] = mnx::json::parse(R"([{"type":"part","child":{"id":"child"}}])");
+    doc.root()["parts"] = mnx::json::parse(R"([{"type":"part","child":{"id":"child"}}])");
     mnx::validation::SchemaValidationOptions options;
     options.collectIds = true;
     options.jsonSchema = R"({
@@ -149,7 +149,7 @@ TEST(SchemaValidation, DuplicateOwnershipAndDiagnostics)
 {
     setupTestDataPaths();
     auto doc = mnx::Document::create(getInputPath() / "test_cases" / "arpeggio_valid.json");
-    auto& measure = (*doc.root())["parts"][0]["measures"][0];
+    auto& measure = doc.root()["parts"][0]["measures"][0];
     measure["clefs"][0]["clef"]["id"] = "dup";
     measure["id"] = "dup";
     const auto input = mnx::validation::schemaValidate(doc, withIdCollection);

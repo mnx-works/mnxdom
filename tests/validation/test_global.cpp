@@ -82,7 +82,7 @@ TEST(Global, LyricLineOrder)
     };
     for (const auto& test : cases) {
         SCOPED_TRACE(test.lyrics);
-        (*doc.root())["global"]["lyrics"] = mnx::json::parse(test.lyrics);
+        doc.root()["global"]["lyrics"] = mnx::json::parse(test.lyrics);
         EXPECT_EQ(bool(mnx::validation::schemaValidate(doc)), test.valid);
     }
 }

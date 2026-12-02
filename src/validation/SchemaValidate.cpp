@@ -255,7 +255,7 @@ SchemaValidationResult schemaValidate(const Document& document, const SchemaVali
     const auto customSchema = options.jsonSchema ? std::optional<json>(json::parse(*options.jsonSchema)) : std::nullopt;
     const json& schema = customSchema ? *customSchema : getMnxSchemaJson();
     std::vector<DocumentIdIndex::Item> items;
-    validate(*document.root(), schema, result, options.collectIds ? &items : nullptr);
+    validate(document.root(), schema, result, options.collectIds ? &items : nullptr);
     if (options.collectIds) {
         result.ids = DocumentIdIndex(std::move(items));
     }

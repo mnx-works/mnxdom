@@ -61,7 +61,7 @@ TEST(Validation, Noteheads)
         for (const auto& test : cases) {
             SCOPED_TRACE(std::string(location) + ": " + test.notehead);
             auto doc = mnx::Document::create(inputPath);
-            (*doc.root())[mnx::json_pointer(location)] = mnx::json::parse(test.notehead);
+            doc.root()[mnx::json_pointer(location)] = mnx::json::parse(test.notehead);
             EXPECT_EQ(bool(mnx::validation::schemaValidate(doc)), test.valid);
         }
     }
@@ -73,7 +73,7 @@ TEST(Validation, IdPairProperties)
     const auto inputPath = getInputPath() / "test_cases" / "arpeggio_valid.json";
     auto doc = mnx::Document::create(inputPath);
     ASSERT_TRUE(mnx::validation::schemaValidate(doc));
-    (*doc.root())[mnx::json_pointer("/parts/0/measures/0/arpeggios/0/span/unexpected")] = 1;
+    doc.root()[mnx::json_pointer("/parts/0/measures/0/arpeggios/0/span/unexpected")] = 1;
     EXPECT_FALSE(mnx::validation::schemaValidate(doc)); // id-pair has additionalProperties: false
 }
 
@@ -83,7 +83,7 @@ TEST(Validation, UnevaluatedMnxProperty)
     auto doc = mnx::Document::create(getInputPath() / "test_cases" / "ids_in_vendor_extensions.json");
     ASSERT_TRUE(mnx::validation::schemaValidate(doc)); // _x contains valid vendor data.
     const mnx::json_pointer stray("/global/unexpected");
-    (*doc.root())[stray] = 42;
+    doc.root()[stray] = 42;
     const auto result = mnx::validation::schemaValidate(doc);
 #ifdef MNXDOM_USE_LEGACY_SCHEMA_VALIDATOR
     EXPECT_TRUE(result); // Draft 7 ignores unevaluatedProperties.
@@ -131,7 +131,7 @@ TEST(Document, UnknownLocationHasNoMeasureClassification)
     setupTestDataPaths();
     std::filesystem::path inputPath = getInputPath() / "errors" / "duplicate_id_unknown_location.json";
     auto doc = mnx::Document::create(inputPath);
-    (*doc.root())["global"]["aaaUnexpected"][0]["id"] = "unknown";
+    doc.root()["global"]["aaaUnexpected"][0]["id"] = "unknown";
     const auto input = mnx::validation::schemaValidate(doc, withIdCollection);
     doc.buildEntityMapFromIndex(input.ids.value());
     const auto& map = doc.getEntityMap();
@@ -192,7 +192,7 @@ TEST(Document, EntityMapClassifiesAllIds)
         });
         const auto& entityMap = doc.getEntityMap();
         std::vector<std::pair<std::string, std::string>> expected;
-        collectIds(*doc.root(), mnx::json_pointer{}, expected);
+        collectIds(doc.root(), mnx::json_pointer{}, expected);
         EXPECT_EQ(entityMap.idCount(), expected.size()) << entry.path().filename();
         size_t visited = 0;
         entityMap.forEachId([&](const std::string&, const mnx::util::EntityMap::IdEntry&) { visited++; });
@@ -213,8 +213,8 @@ TEST(Document, EntityMapTypedLookups)
     setupTestDataPaths();
     std::filesystem::path inputPath = getInputPath() / "errors" / "duplicate_ids_arbitrary.json";
     auto doc = mnx::Document::create(inputPath);
-    (*doc.root())["parts"][0]["measures"][0]["clefs"][0].erase("id");
-    (*doc.root())["layouts"][0]["content"][0]["sources"][0].erase("id");
+    doc.root()["parts"][0]["measures"][0]["clefs"][0].erase("id");
+    doc.root()["layouts"][0]["content"][0]["sources"][0].erase("id");
     doc.buildEntityMapFromIndex(mnx::validation::schemaValidate(doc, withIdCollection).ids.value(), {}, [](const std::string&, const mnx::Base&) {});
     const auto& entityMap = doc.getEntityMap();
     EXPECT_TRUE(entityMap.exists<mnx::Sequence>("seq1"));
@@ -257,7 +257,7 @@ TEST(Document, EntityMapGetDiagnostics)
 {
     setupTestDataPaths();
     auto doc = mnx::Document::create(getInputPath() / "errors" / "duplicate_ids_arbitrary.json");
-    (*doc.root())["layouts"][0]["content"][0]["sources"][0].erase("id");
+    doc.root()["layouts"][0]["content"][0]["sources"][0].erase("id");
     size_t callbacks = 0;
     std::string message;
     std::string pointer;

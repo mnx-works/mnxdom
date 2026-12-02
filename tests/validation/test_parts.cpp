@@ -381,7 +381,7 @@ TEST(Parts, TablatureWithoutStringConfig)
 {
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
-    (*doc.root())["parts"][0]["measures"][0].erase("stringConfigs");
+    doc.root()["parts"][0]["measures"][0].erase("stringConfigs");
     expectSemanticErrors(doc, inputPath, {
         "Note \"n1\" has tablature but no string config is active in part guitar.",
         "Note \"n6\" has tablature but no string config is active in part guitar."
@@ -393,7 +393,7 @@ TEST(Parts, TablatureBeforeStringConfigPosition)
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
     // The tuning now starts on beat 3, so the first two notes have no active config.
-    (*doc.root())[mnx::json_pointer(std::string(kTuning) + "/0/position")] = mnx::json{{"fraction", {1, 2}}};
+    doc.root()[mnx::json_pointer(std::string(kTuning) + "/0/position")] = mnx::json{{"fraction", {1, 2}}};
     expectSemanticErrors(doc, inputPath, {
         "Note \"n1\" has tablature but no string config is active in part guitar.",
         "Note \"n2\" has tablature but no string config is active in part guitar."
@@ -404,7 +404,7 @@ TEST(Parts, TablatureStringOutOfRange)
 {
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
-    (*doc.root())[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/tab/string")] = 7;
+    doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/tab/string")] = 7;
     expectSemanticError(doc, inputPath,
         "Note \"n1\" has tablature on string 7, but the active string config in part guitar has only 6 strings.");
 }
@@ -414,7 +414,7 @@ TEST(Parts, TablatureStringConfigChange)
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
     // A four-string tuning from beat 3 onward makes later notes on strings 5 and 6 invalid.
-    auto& configs = (*doc.root())[mnx::json_pointer(kTuning)];
+    auto& configs = doc.root()[mnx::json_pointer(kTuning)];
     mnx::json fourStrings = configs[0];
     fourStrings["config"]["strings"].erase(5);
     fourStrings["config"]["strings"].erase(4);
@@ -428,7 +428,7 @@ TEST(Parts, StringConfigPastEndOfMeasure)
 {
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
-    (*doc.root())[mnx::json_pointer(std::string(kTuning) + "/0/position")] = mnx::json{{"fraction", {1, 1}}};
+    doc.root()[mnx::json_pointer(std::string(kTuning) + "/0/position")] = mnx::json{{"fraction", {1, 1}}};
     expectSemanticError(doc, inputPath, "String config is positioned at or past the end of the measure in part guitar.");
 }
 
@@ -437,7 +437,7 @@ TEST(Parts, TablatureFretMismatch)
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
     // C4 on string 5 (A2) at fret 3 sounds C3: an octave too low.
-    (*doc.root())[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/pitch/octave")] = 4;
+    doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/pitch/octave")] = 4;
     expectSemanticError(doc, inputPath,
         "Note \"n1\" has tablature string 5, fret 3 (MIDI 48), which does not match its pitch (MIDI 60).");
 }
@@ -447,10 +447,10 @@ TEST(Parts, TablatureFretEnharmonicAndOmitted)
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
     // B#2 is enharmonically C3, which string 5 (A2) at fret 3 sounds.
-    (*doc.root())[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/pitch")] =
+    doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/pitch")] =
         mnx::json{{"step", "B"}, {"octave", 2}, {"alter", 1}};
     // An omitted fret is calculated by consumers, so it is not checked.
-    (*doc.root())[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/1/notes/0/tab")].erase("fret");
-    (*doc.root())[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/1/notes/0/pitch/octave")] = 5;
+    doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/1/notes/0/tab")].erase("fret");
+    doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/1/notes/0/pitch/octave")] = 5;
     EXPECT_TRUE(fullValidate(doc, inputPath));
 }

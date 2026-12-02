@@ -89,7 +89,7 @@ public:
     };
 
     /// @brief Constructor for existing staff sources
-    StaffSource(const std::shared_ptr<json>& root, json_pointer pointer)
+    StaffSource(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }

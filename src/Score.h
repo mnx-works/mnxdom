@@ -48,7 +48,7 @@ public:
     };
 
     /// @brief Constructor for existing mm rests
-    MultimeasureRest(const std::shared_ptr<json>& root, json_pointer pointer)
+    MultimeasureRest(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -93,7 +93,7 @@ public:
     };
 
     /// @brief Constructor for existing staff changes
-    StaffChange(const std::shared_ptr<json>& root, json_pointer pointer)
+    StaffChange(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -143,7 +143,7 @@ public:
     };
 
     /// @brief Constructor for existing system layouts
-    System(const std::shared_ptr<json>& root, json_pointer pointer)
+    System(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -212,7 +212,7 @@ public:
     };
 
     /// @brief Constructor for existing system layouts
-    Score(const std::shared_ptr<json>& root, json_pointer pointer)
+    Score(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }

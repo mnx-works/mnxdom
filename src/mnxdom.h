@@ -32,7 +32,8 @@
  * 
  * Features include:
  * - Implemented with an underlying nlohmann JSON document. No class-level serializing to/from JSON is required.
- * - Lightweight class definitions contain only the shared JSON document and a json_pointer to the object. (See @ref mnx::Base.)
+ * - Lightweight class definitions contain only the shared document data (the JSON plus derived indexes such as the entity map)
+ *   and a json_pointer to the object. (See @ref mnx::Base and @ref mnx::DocumentData.)
  * - Validation routines for both the MNX JSON schema and semantic validation.
  *
  * Member functions for each MNX entity are defined using macros that create the boilerplate for the definitions.

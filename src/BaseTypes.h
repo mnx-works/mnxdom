@@ -107,6 +107,33 @@ namespace validation {
 class SemanticValidator;
 }; // namespace validation
 
+namespace util {
+class EntityMap;
+} // namespace util
+
+/**
+ * @brief Shared state for one MNX document: its JSON and the indexes derived from it.
+ *
+ * Every DOM wrapper for a document holds the same instance, so anything stored here (such as the
+ * entity map) is visible from every object, including the one returned by @ref Base::document.
+ * Caches stored here must hold `json_pointer` values rather than DOM wrappers, because a wrapper
+ * owns its DocumentData and would keep the document alive in an ownership cycle.
+ */
+struct DocumentData
+{
+    json content;                                   ///< the document's JSON
+    std::shared_ptr<util::EntityMap> entityMap;     ///< the entity map, if one has been built or created by assignId
+};
+
+using DocumentDataPtr = std::shared_ptr<DocumentData>; ///< shared pointer to a document's data
+
+/// @brief Creates the shared data for a new document or detached instance.
+/// @param content The initial JSON content.
+[[nodiscard]] inline DocumentDataPtr makeDocumentData(json content = json::object())
+{
+    return std::make_shared<DocumentData>(DocumentData{ std::move(content), nullptr });
+}
+
 #ifndef DOXYGEN_SHOULD_IGNOR_THIS
 
 namespace scope {
@@ -223,11 +250,11 @@ public:
     virtual ~Base() = default;
 
     /// @brief Copy constructor
-    Base(const Base& src) : m_root(src.m_root), m_pointer(src.m_pointer)
+    Base(const Base& src) : m_data(src.m_data), m_pointer(src.m_pointer)
     {}
 
     /// @brief Move constructor
-    Base(Base&& src) noexcept : m_root(src.m_root),    // m_root must be copied (not moved)
+    Base(Base&& src) noexcept : m_data(src.m_data),    // m_data must be copied (not moved)
         m_pointer(std::move(src.m_pointer))
     {}
 
@@ -235,7 +262,7 @@ public:
     Base& operator=(const Base& src) noexcept(false)
     {
         if (this != &src) {
-            if (m_root != src.m_root) {
+            if (m_data != src.m_data) {
                 throw std::logic_error("Assignment from a different JSON document is not allowed.");
             }
             m_pointer = src.m_pointer;
@@ -247,7 +274,7 @@ public:
     Base& operator=(Base&& src) noexcept(false)
     {
         if (this != &src) {
-            if (m_root != src.m_root) {
+            if (m_data != src.m_data) {
                 throw std::logic_error("Assignment from a different JSON document is not allowed.");
             }
             m_pointer = std::move(src.m_pointer);
@@ -269,7 +296,7 @@ public:
     [[nodiscard]] T parent() const
     {
         static_assert(std::is_base_of_v<Base, T>, "Template type mush be derived from Base.");
-        return T(m_root, m_pointer.parent_pointer());
+        return T(m_data, m_pointer.parent_pointer());
     }
 
     /// @brief Returns the enclosing array element for this instance. If T is a type that can be nested (e.g. ContentObject), the highest
@@ -302,16 +329,20 @@ protected:
      */
     [[nodiscard]] json& jsonRef() { return resolve_pointer(); }
 
-    /// @brief Returns the root.
-    [[nodiscard]] const std::shared_ptr<json>& root() const { return m_root; }
+    /// @brief Returns the document's root JSON.
+    /// @details The reference is valid while any wrapper (or DocumentDataPtr) for the document is alive.
+    [[nodiscard]] json& root() const { return m_data->content; }
+
+    /// @brief Returns the shared data for the document that contains this node.
+    [[nodiscard]] const DocumentDataPtr& documentData() const { return m_data; }
 
     /**
      * @brief Wrap a Base instance around a specific JSON reference using a json_pointer.
-     * @param root Reference to the root JSON object.
+     * @param root Shared data of the document that contains the node.
      * @param pointer JSON pointer to the specific node.
      */
-    Base(const std::shared_ptr<json>& root, json_pointer pointer)
-        : m_root(root), m_pointer(std::move(pointer)) {}
+    Base(const DocumentDataPtr& root, json_pointer pointer)
+        : m_data(root), m_pointer(std::move(pointer)) {}
 
     /**
      * @brief Construct a Base reference as a child inside a parent node.
@@ -320,9 +351,9 @@ protected:
      * @param key The key under which the new node is stored.
      */
     Base(json&& initialJson, Base& parent, std::string_view key)
-        : m_root(parent.m_root), m_pointer(parent.m_pointer / std::string(key))
+        : m_data(parent.m_data), m_pointer(parent.m_pointer / std::string(key))
     {
-        (*m_root)[m_pointer] = std::move(initialJson);
+        m_data->content[m_pointer] = std::move(initialJson);
     }
 
     /**
@@ -342,7 +373,7 @@ protected:
             throw std::out_of_range("Child node not found: " + std::string(key));
         }
 
-        return T(m_root, childPointer);
+        return T(m_data, childPointer);
     }
 
     /**
@@ -358,8 +389,8 @@ protected:
         static_assert(std::is_base_of_v<Base, T>, "template type must be derived from Base");
 
         json_pointer childPointer = m_pointer / std::string(key);
-        (*m_root)[childPointer] = value.jsonRef();
-        return T(m_root, childPointer);
+        m_data->content[childPointer] = value.jsonRef();
+        return T(m_data, childPointer);
     }
 
     /**
@@ -379,7 +410,7 @@ protected:
             return std::nullopt;
         }
 
-        return T(m_root, childPointer);
+        return T(m_data, childPointer);
     }
 
 private:
@@ -393,11 +424,11 @@ private:
     template <typename T>
     [[nodiscard]] bool checkKeyIsValid(const json_pointer& pointer) const
     {
-        if (!(*m_root).contains(pointer)) {
+        if (!m_data->content.contains(pointer)) {
             return false;
         }
 
-        const json& node = (*m_root).at(pointer);
+        const json& node = m_data->content.at(pointer);
 
         if constexpr (std::is_base_of_v<PlainObject, T>) {
             if (!node.is_object()) {
@@ -419,10 +450,10 @@ private:
      */
     [[nodiscard]] json& resolve_pointer() const
     {
-        return (*m_root).at(m_pointer);  // Throws if invalid
+        return m_data->content.at(m_pointer);  // Throws if invalid
     }
 
-    const std::shared_ptr<json> m_root;  ///< Shared pointer to the root JSON object.
+    const DocumentDataPtr m_data;    ///< Shared data (JSON and derived indexes) of the containing document.
     json_pointer m_pointer;          ///< JSON pointer to the specific node.
 
     friend class validation::SemanticValidator;
@@ -441,13 +472,13 @@ class PlainObject : public Base
 {
 public:
     /// @brief Constructor fresh document or detached instance
-    PlainObject() : PlainObject(std::make_shared<json>(json::object()), json_pointer{})
+    PlainObject() : PlainObject(makeDocumentData(json::object()), json_pointer{})
     {}
 
     /// @brief Wraps a PlainObject class around an existing JSON object node
     /// @param root Reference to the document root
     /// @param pointer The json_pointer value for the node
-    PlainObject(const std::shared_ptr<json>& root, json_pointer pointer) : Base(root, pointer)
+    PlainObject(const DocumentDataPtr& root, json_pointer pointer) : Base(root, pointer)
     {
         if (!jsonRef().is_object()) {
             throw std::invalid_argument("mnx::PlainObject must wrap a JSON object.");
@@ -520,7 +551,7 @@ public:
     /// @brief Wraps a SimpleType class around an existing JSON object node
     /// @param root Reference to the document root
     /// @param pointer The json_pointer value for the node
-    SimpleType(const std::shared_ptr<json>& root, json_pointer pointer) : Base(root, pointer)
+    SimpleType(const DocumentDataPtr& root, json_pointer pointer) : Base(root, pointer)
     {
     }
 
@@ -585,13 +616,13 @@ public:
     using const_iterator = iter<const Array>;   ///< const iterator type
 
     /// @brief Constructor for detached array instance
-    Array() : Array(std::make_shared<json>(json::array()), json_pointer{})
+    Array() : Array(makeDocumentData(json::array()), json_pointer{})
     {}
 
     /// @brief Wraps an Array class around an existing JSON array node
     /// @param root Reference to the document root
     /// @param pointer The json_pointer value for the node
-    Array(const std::shared_ptr<json>& root, json_pointer pointer) : Base(root, pointer)
+    Array(const DocumentDataPtr& root, json_pointer pointer) : Base(root, pointer)
     {
         if (!jsonRef().is_array()) {
             throw std::invalid_argument("mnx::Array must wrap a JSON array.");
@@ -883,7 +914,7 @@ public:
             throw std::invalid_argument("Type mismatch: expected " + std::string(T::ContentTypeValue) +
                                         ", got " + type());
         }
-        return T(root(), pointer());
+        return T(documentData(), pointer());
     }
 
     friend class ContentArray<BaseContentT>;
@@ -995,7 +1026,7 @@ public:
     /// @brief Wraps an Dictionary class around an existing JSON node
     /// @param root Reference to the document root
     /// @param pointer The json_pointer value for the node
-    Dictionary(const std::shared_ptr<json>& root, json_pointer pointer)
+    Dictionary(const DocumentDataPtr& root, json_pointer pointer)
         : PlainObject(root, pointer)
     {
     }

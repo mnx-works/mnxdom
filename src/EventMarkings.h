@@ -72,7 +72,7 @@ public:
     }
 
     /// @brief Constructor for existing BowDirection objects
-    BowDirection(const std::shared_ptr<json>& root, json_pointer pointer)
+    BowDirection(const DocumentDataPtr& root, json_pointer pointer)
         : EventMarkingBase(root, pointer)
     {
     }
@@ -228,7 +228,7 @@ public:
     };
 
     /// @brief Constructor for existing SingleNoteTremolo objects
-    SingleNoteTremolo(const std::shared_ptr<json>& root, json_pointer pointer)
+    SingleNoteTremolo(const DocumentDataPtr& root, json_pointer pointer)
         : EventMarkingBase(root, pointer)
     {
     }

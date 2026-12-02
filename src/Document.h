@@ -104,7 +104,7 @@ public:
     [[nodiscard]] std::optional<MnxdomExtensionData> mnxdom() const
     {
         if (const auto value = getExtension(std::string(MNXDOM_PROVENANCE_KEY)); value.has_value() && value->is_object()) {
-            return MnxdomExtensionData(root(), pointer() / "_x" / std::string(MNXDOM_PROVENANCE_KEY));
+            return MnxdomExtensionData(documentData(), pointer() / "_x" / std::string(MNXDOM_PROVENANCE_KEY));
         }
         return std::nullopt;
     }
@@ -139,9 +139,6 @@ public:
 class Document : public Object
 {
 private:
-    /// @brief Not really shared, but std::unique_ptr creates unacceptable dependencies in the headers
-    std::shared_ptr<util::EntityMap> m_entityMapping;
-
     /// @brief Returns the entity mapping, creating an empty one if there is none.
     util::EntityMap& ensureEntityMap();
 
@@ -158,22 +155,21 @@ public:
         create_parts();
     }
 
-    /// @brief Wrap a document around a root element
-    /// @param root 
-    Document(const std::shared_ptr<json>& root) : Object(root, json_pointer{}) {}
-
-    /// @brief Copy constructor that zaps the id mapping, if any
-    Document(const Document& src) : Object(src), m_entityMapping(nullptr) {}
+    /// @brief Wrap a document around existing document data
+    /// @details The wrapper shares the data, including its entity map, with every other wrapper for the document.
+    /// @param root The shared document data. Use #makeDocumentData to create it from JSON.
+    Document(const DocumentDataPtr& root) : Object(root, json_pointer{}) {}
 
     using Base::root;
+    using Base::documentData;
 
     /**
      * @brief Constructs a Document from an input stream.
      * @param inputStream The input stream containing the MNX JSON data.
      */
-    Document(std::istream& inputStream) : Object(std::make_shared<json>(json::object()), json_pointer{})
+    Document(std::istream& inputStream) : Object(makeDocumentData(), json_pointer{})
     {
-        inputStream >> *root();
+        inputStream >> root();
     }
 
     MNX_REQUIRED_CHILD(Global, global);         ///< Global data for the MNX document.
@@ -218,8 +214,7 @@ public:
         if (!data && size != 0) {
             throw std::invalid_argument("JSON buffer pointer is null.");
         }
-        auto root = std::make_shared<json>(nlohmann::json::parse(data, data + size));
-        return Document(root);
+        return Document(makeDocumentData(nlohmann::json::parse(data, data + size)));
     }
 
     /**
@@ -236,29 +231,35 @@ public:
         if (!file.is_open()) {
             throw std::runtime_error("Unable to write to JSON file: " + outputPath.string());
         }
-        file << root()->dump(indentSpaces.value_or(-1));
+        file << root().dump(indentSpaces.value_or(-1));
         file.close();
     }
 
     /// @brief Builds or rebuilds the entity map using IDs already collected by validation::schemaValidate.
+    ///
+    /// The map belongs to the document's shared data, so it is visible from every wrapper for this document,
+    /// including the one returned by @ref Base::document for any object in it. It is a snapshot: rebuild it
+    /// after structural edits. Rebuilding replaces the map and invalidates references returned by #getEntityMap.
     /// @param ids Snapshot from this document, current for its IDs, locations and types.
     /// @param policies Controls construction of supplemental mappings such as ottavas.
-    /// @param errorHandler Optional handler for duplicate keys.
+    /// @param errorHandler Optional handler for duplicate keys. The map keeps it for later lookup errors,
+    ///        so it must not own a Document (for example, capture one by value), or the document is never freed.
     /// @throws util::mapping_error on duplicate keys when no handler is supplied.
     void buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPolicies policies = {},
                                  const std::optional<ErrorHandler>& errorHandler = std::nullopt);
 
     /// @brief Gets a reference to the entity mapping instance for the document.
+    /// @details The reference is invalidated when the map is rebuilt.
     [[nodiscard]] const util::EntityMap& getEntityMap() const
     {
-        MNX_ASSERT_IF(!m_entityMapping) {
+        MNX_ASSERT_IF(!documentData()->entityMap) {
             throw std::logic_error("Call buildEntityMapFromIndex or assignId before calling getEntityMap.");
         }
-        return *m_entityMapping;
+        return *documentData()->entityMap;
     }
 
     /// @brief Returns whether an entity mapping currently exists
-    [[nodiscard]] bool hasEntityMap() const { return static_cast<bool>(m_entityMapping); }
+    [[nodiscard]] bool hasEntityMap() const { return static_cast<bool>(documentData()->entityMap); }
 
     /// @brief Sets the id of @p object and adds it to the entity mapping, creating the mapping if there is none.
     ///

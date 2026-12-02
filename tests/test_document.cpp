@@ -23,6 +23,8 @@
 
 #include "mnxdom.h"
 
+#include "test_utils.h"
+
 using namespace mnx;
 
 TEST(Document, Minimal)
@@ -278,4 +280,83 @@ TEST(Document, AssignIdMappingIsReplacedByValidation)
 
     doc.buildEntityMapFromIndex(*schemaResult.ids);
     EXPECT_TRUE(doc.getEntityMap().tryGet<Part>("P1"));
+}
+
+namespace {
+Document mappedEventDocument()
+{
+    setupTestDataPaths();
+    auto doc = Document::create(getInputPath() / "validation" / "lyric_extenders.json");
+    doc.buildEntityMapFromIndex(validation::schemaValidate(doc, withIdCollection).ids.value());
+    return doc;
+}
+
+sequence::Event firstEvent(const Document& doc)
+{
+    return doc.parts()[0].measures()[0].sequences()[0].content()[0].get<sequence::Event>();
+}
+} // namespace
+
+TEST(Document, EntityMapReachableFromAnyObject)
+{
+    const auto doc = mappedEventDocument();
+    const auto event = firstEvent(doc);
+    const auto eventDocument = event.document();
+    ASSERT_TRUE(eventDocument.hasEntityMap()) << "Base::document() sees the map built through another wrapper";
+    EXPECT_EQ(&eventDocument.getEntityMap(), &doc.getEntityMap());
+    ASSERT_TRUE(eventDocument.getEntityMap().tryGet<Part>("p0"));
+    const auto info = event.document().getEntityMap().tryGetEventInfo(event);
+    ASSERT_TRUE(info);
+    EXPECT_EQ(info->event.pointer(), event.pointer());
+    EXPECT_EQ(info->measureIndex, 0u);
+
+    Document built;
+    auto part = built.parts().append();
+    built.assignId(part, "P1");
+    ASSERT_TRUE(part.document().hasEntityMap()) << "the map created by assignId is shared as well";
+    EXPECT_TRUE(part.document().getEntityMap().tryGet<Part>("P1"));
+}
+
+TEST(Document, DocumentCopiesShareEntityMap)
+{
+    setupTestDataPaths();
+    auto doc = Document::create(getInputPath() / "validation" / "lyric_extenders.json");
+    const Document copy = doc;
+    EXPECT_FALSE(copy.hasEntityMap());
+
+    doc.buildEntityMapFromIndex(validation::schemaValidate(doc, withIdCollection).ids.value());
+    ASSERT_TRUE(copy.hasEntityMap()) << "a copy shares the document data";
+    EXPECT_EQ(&copy.getEntityMap(), &doc.getEntityMap());
+
+    Document rebuilder = copy;
+    rebuilder.buildEntityMapFromIndex(validation::schemaValidate(rebuilder, withIdCollection).ids.value());
+    EXPECT_EQ(&doc.getEntityMap(), &rebuilder.getEntityMap()) << "a rebuild through a copy is visible from the original";
+}
+
+TEST(Document, EntityMapDoesNotKeepDocumentAlive)
+{
+    std::weak_ptr<DocumentData> weakData;
+    {
+        const auto doc = mappedEventDocument();
+        ASSERT_TRUE(doc.getEntityMap().tryGetEventInfo(firstEvent(doc))) << "event timing is cached";
+        weakData = doc.documentData();
+        ASSERT_FALSE(weakData.expired());
+    }
+    EXPECT_TRUE(weakData.expired()) << "the map must not own its document";
+}
+
+TEST(Document, SemanticValidateLeavesDocumentMapUntouched)
+{
+    setupTestDataPaths();
+    auto doc = Document::create(getInputPath() / "validation" / "lyric_extenders.json");
+    const auto ids = validation::schemaValidate(doc, withIdCollection).ids.value();
+    EXPECT_TRUE(validation::semanticValidate(doc, ids));
+    EXPECT_FALSE(doc.hasEntityMap()) << "validation does not install its map";
+
+    EntityMapPolicies policies;
+    policies.ottavasRespectGraceTargets = false;
+    doc.buildEntityMapFromIndex(ids, policies);
+    const auto* before = &doc.getEntityMap();
+    EXPECT_TRUE(validation::semanticValidate(doc, ids));
+    EXPECT_EQ(&doc.getEntityMap(), before) << "validation does not replace the caller's map";
 }

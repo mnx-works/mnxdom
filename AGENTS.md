@@ -68,6 +68,10 @@ that JSON Schema cannot express.
   `global-attrs`, such as `id-pair` and dictionaries, from `PlainObject`.
 - Preserve the lightweight-wrapper model. Return DOM objects by value; do not
   introduce references to temporary wrapper objects.
+- Every wrapper shares one `DocumentData` (the JSON plus derived indexes such
+  as the entity map). Caches stored there must hold `json_pointer`s, not DOM
+  wrappers: a wrapper owns its `DocumentData`, so storing one creates an
+  ownership cycle and the document is never freed.
 - Use `MNX_OPTIONAL_PROPERTY_WITH_DEFAULT` when the MNX specification defines a
   default. This supplies an accessor default while leaving an omitted property
   omitted from serialized JSON unless explicitly set.

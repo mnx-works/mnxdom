@@ -61,7 +61,7 @@ public:
     };
 
     /// @brief Constructor for existing Text objects
-    Text(const std::shared_ptr<json>& root, json_pointer pointer)
+    Text(const DocumentDataPtr& root, json_pointer pointer)
         : TextContentObject(root, pointer)
     {
     }
@@ -102,7 +102,7 @@ public:
     };
 
     /// @brief Constructor for existing Smufl objects
-    Smufl(const std::shared_ptr<json>& root, json_pointer pointer)
+    Smufl(const DocumentDataPtr& root, json_pointer pointer)
         : TextContentObject(root, pointer)
     {
     }

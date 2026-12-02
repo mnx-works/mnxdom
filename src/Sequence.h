@@ -75,7 +75,7 @@ public:
     };
 
     /// @brief Constructor for existing BracketEnclosure objects
-    BracketEnclosure(const std::shared_ptr<json>& root, json_pointer pointer)
+    BracketEnclosure(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -115,7 +115,7 @@ public:
     };
 
     /// @brief Constructor for existing AccidentalDisplay objects
-    AccidentalDisplay(const std::shared_ptr<json>& root, json_pointer pointer)
+    AccidentalDisplay(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -204,7 +204,7 @@ public:
     };
 
     /// @brief Constructor for existing Pitch objects
-    Pitch(const std::shared_ptr<json>& root, json_pointer pointer)
+    Pitch(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -262,7 +262,7 @@ public:
     };
 
     /// @brief Constructor for existing Slur objects
-    Slur(const std::shared_ptr<json>& root, json_pointer pointer)
+    Slur(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -301,7 +301,7 @@ class Tie : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing Tie objects
-    Tie(const std::shared_ptr<json>& root, json_pointer pointer)
+    Tie(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -341,7 +341,7 @@ class SlideIntoNote : public Object
 {
 public:
     struct Required { SlideIntoNoteType type{}; };
-    SlideIntoNote(const std::shared_ptr<json>& root, json_pointer pointer) : Object(root, pointer) {}
+    SlideIntoNote(const DocumentDataPtr& root, json_pointer pointer) : Object(root, pointer) {}
     SlideIntoNote(Base& parent, std::string_view key, SlideIntoNoteType type) : Object(parent, key)
     { set_type(type); }
     operator Required() const { return { type() }; }
@@ -356,7 +356,7 @@ class SlideOutOfNote : public Object
 {
 public:
     struct Required { SlideOutOfNoteType type{}; };
-    SlideOutOfNote(const std::shared_ptr<json>& root, json_pointer pointer) : Object(root, pointer) {}
+    SlideOutOfNote(const DocumentDataPtr& root, json_pointer pointer) : Object(root, pointer) {}
     SlideOutOfNote(Base& parent, std::string_view key, SlideOutOfNoteType type) : Object(parent, key)
     { set_type(type); }
     operator Required() const { return { type() }; }
@@ -398,7 +398,7 @@ public:
     };
 
     /// @brief Constructor for existing Notehead objects
-    Notehead(const std::shared_ptr<json>& root, json_pointer pointer)
+    Notehead(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -469,7 +469,7 @@ public:
     };
 
     /// @brief Constructor for existing Note objects
-    KitNote(const std::shared_ptr<json>& root, json_pointer pointer)
+    KitNote(const DocumentDataPtr& root, json_pointer pointer)
         : NoteBase(root, pointer)
     {
     }
@@ -510,7 +510,7 @@ public:
     };
 
     /// @brief Constructor for existing NoteTablature objects
-    NoteTablature(const std::shared_ptr<json>& root, json_pointer pointer)
+    NoteTablature(const DocumentDataPtr& root, json_pointer pointer)
         : Object(root, pointer)
     {
     }
@@ -551,7 +551,7 @@ public:
     };
 
     /// @brief Constructor for existing Note objects
-    Note(const std::shared_ptr<json>& root, json_pointer pointer)
+    Note(const DocumentDataPtr& root, json_pointer pointer)
         : NoteBase(root, pointer)
     {
     }
@@ -608,7 +608,7 @@ public:
     };
 
     /// @brief Constructor for existing EventLyricLine objects
-    EventLyricLine(const std::shared_ptr<json>& root, json_pointer pointer)
+    EventLyricLine(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }
@@ -664,7 +664,7 @@ public:
     };
 
     /// @brief Constructor for existing Event objects
-    Event(const std::shared_ptr<json>& root, json_pointer pointer)
+    Event(const DocumentDataPtr& root, json_pointer pointer)
         : SequenceContentObject(root, pointer)
     {
     }
@@ -738,7 +738,7 @@ public:
     };
 
     /// @brief Constructor for existing Space objects
-    Space(const std::shared_ptr<json>& root, json_pointer pointer)
+    Space(const DocumentDataPtr& root, json_pointer pointer)
         : SequenceContentObject(root, pointer)
     {
     }
@@ -776,7 +776,7 @@ class Grace : public SequenceContentObject
 {
 public:
     /// @brief Constructor for existing Grace objects
-    Grace(const std::shared_ptr<json>& root, json_pointer pointer)
+    Grace(const DocumentDataPtr& root, json_pointer pointer)
         : SequenceContentObject(root, pointer)
     {
     }
@@ -815,7 +815,7 @@ public:
     };
 
     /// @brief Constructor for existing Tuplet objects
-    MultiNoteTremolo(const std::shared_ptr<json>& root, json_pointer pointer)
+    MultiNoteTremolo(const DocumentDataPtr& root, json_pointer pointer)
         : SequenceContentObject(root, pointer)
     {
     }
@@ -868,7 +868,7 @@ public:
     };
 
     /// @brief Constructor for existing Tuplet objects
-    Tuplet(const std::shared_ptr<json>& root, json_pointer pointer)
+    Tuplet(const DocumentDataPtr& root, json_pointer pointer)
         : SequenceContentObject(root, pointer)
     {
     }
@@ -962,7 +962,7 @@ class Sequence : public ArrayElementObject
 {
 public:
     /// @brief Constructor for existing Sequence objects
-    Sequence(const std::shared_ptr<json>& root, json_pointer pointer)
+    Sequence(const DocumentDataPtr& root, json_pointer pointer)
         : ArrayElementObject(root, pointer)
     {
     }

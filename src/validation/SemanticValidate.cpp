@@ -95,7 +95,18 @@ public:
 
     SemanticValidationResult result;
     Document document;
+    /// The validator's own entity map. It is never installed in the document, so validation does not replace
+    /// a map the caller built. Validation code must use this rather than `document().getEntityMap()`.
+    std::shared_ptr<const util::EntityMap> entities;
     bool hasGlobalLyrics{}; ///< set by validateGlobal
+
+    /// Builds the validator's private entity map. Mapping errors are reported as validation errors.
+    void buildEntities(const DocumentIdIndex& ids)
+    {
+        entities = util::EntityMap::build(document, ids, {}, [this](const std::string& message, const Base& location) {
+            addError(message, location);
+        });
+    }
 
     void validateGlobal();
     void validateNavigation();
@@ -139,7 +150,7 @@ void SemanticValidator::validateExtenders(const sequence::Event& event)
     if (!lyrics || !lyrics->lines()) {
         return;
     }
-    const auto& entities = document.getEntityMap();
+    const auto& entityMap = *entities;
     const auto lines = *lyrics->lines();
     for (const auto& [lineId, line] : lines) {
         const auto extender = line.extender();
@@ -151,13 +162,13 @@ void SemanticValidator::validateExtenders(const sequence::Event& event)
         if (!target) {
             continue;
         }
-        const auto sourceInfo = entities.tryGetEventInfo(event);
-        const auto targetInfo = entities.tryGetEventInfo(*target);
+        const auto sourceInfo = entityMap.tryGetEventInfo(event);
+        const auto targetInfo = entityMap.tryGetEventInfo(*target);
         if (!sourceInfo || !targetInfo) {
             addError("Cannot determine timing for lyric extender target \"" + targetId + "\".", *extender);
             continue;
         }
-        const int order = entities.compareEventPositions(*targetInfo, *sourceInfo);
+        const int order = entityMap.compareEventPositions(*targetInfo, *sourceInfo);
         if (order < 0) {
             addError("Lyric extender target \"" + targetId + "\" precedes its source event.", *extender);
             continue;
@@ -245,7 +256,7 @@ template <typename T, typename KeyType>
 std::optional<T> SemanticValidator::tryGetValue(const KeyType& key, const Base& errorLocation)
 {
     try {
-        return document.getEntityMap().get<T>(key, errorLocation);
+        return entities->get<T>(key, errorLocation);
     } catch (const util::mapping_error&) {
         // already reported error, so fall through
     }
@@ -274,8 +285,8 @@ std::optional<ArpeggioSpanEndpoints> SemanticValidator::resolveArpeggioSpanEndpo
         return std::nullopt;
     }
 
-    auto startPosition = document.getEntityMap().tryGetEventPosition(startEvent);
-    auto endPosition = document.getEntityMap().tryGetEventPosition(endEvent);
+    auto startPosition = entities->tryGetEventPosition(startEvent);
+    auto endPosition = entities->tryGetEventPosition(endEvent);
     if (!startPosition || !endPosition) {
         addError("Unable to resolve arpeggio span endpoints.", arpeggioBase);
         return std::nullopt;
@@ -1160,9 +1171,7 @@ void SemanticValidator::validateScores()
 SemanticValidationResult semanticValidate(const Document& document, const DocumentIdIndex& ids)
 {
     SemanticValidator validator(document);
-    validator.document.buildEntityMapFromIndex(ids, {}, [&](const std::string& message, const Base& location) {
-        validator.addError(message, location);
-    });
+    validator.buildEntities(ids);
 
     // these calls are order-dependent
     validator.validateGlobal();
@@ -1205,8 +1214,8 @@ bool hasValidDocumentRoot(const Document& document)
     bool foundParts = false;
     bool foundMnx = false;
 
-    const auto root = document.root();
-    for (const auto& [key, value] : root->items()) {
+    const auto& root = document.root();
+    for (const auto& [key, value] : root.items()) {
         if (!allowedItemsContains(key)) {
             return false;
         }
@@ -1217,7 +1226,7 @@ bool hasValidDocumentRoot(const Document& document)
             foundParts = true;
         }
         if (key == "mnx") {
-            const auto mnx = root->at("mnx");
+            const auto mnx = root.at("mnx");
             if (!mnx["version"].empty()) {
                 foundMnx = true;
             }

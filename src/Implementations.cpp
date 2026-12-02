@@ -121,12 +121,12 @@ std::optional<T> Base::getEnclosingElement() const
     }
 
     // pointer to the enclosing element: "/segments[0]/.../segments[keySize]"
-    return T(m_root, json_pointer(ptrStr.substr(0, enclosingEnd)));
+    return T(m_data, json_pointer(ptrStr.substr(0, enclosingEnd)));
 }
 
 Document Base::document() const
 {
-    return Document(root());
+    return Document(m_data);
 }
 
 // ********************
@@ -149,16 +149,28 @@ MnxdomGeneratorInfo::MnxdomGeneratorInfo(Base& parent, std::string_view key)
 
 util::EntityMap& Document::ensureEntityMap()
 {
-    if (!m_entityMapping) {
-        m_entityMapping = std::make_shared<util::EntityMap>(root());
+    auto& entityMap = documentData()->entityMap;
+    if (!entityMap) {
+        entityMap = std::make_shared<util::EntityMap>(documentData());
     }
-    return *m_entityMapping;
+    return *entityMap;
 }
 
 void Document::buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPolicies policies,
                                        const std::optional<ErrorHandler>& errorHandler)
 {
-    auto mapping = std::make_shared<util::EntityMap>(root(), errorHandler);
+    documentData()->entityMap = util::EntityMap::build(*this, ids, policies, errorHandler);
+}
+
+// ***************************
+// ***** util::EntityMap *****
+// ***************************
+
+std::shared_ptr<util::EntityMap> util::EntityMap::build(const Document& document, const DocumentIdIndex& ids,
+                                                        EntityMapPolicies policies,
+                                                        const std::optional<ErrorHandler>& errorHandler)
+{
+    auto mapping = std::make_shared<util::EntityMap>(document.documentData(), errorHandler);
     for (const auto& item : ids) {
         mapping->add(item.id, item.location, item.typeName);
     }
@@ -177,11 +189,11 @@ void Document::buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPoli
     // global settings
     std::vector<std::string>& docLyricLines = mapping->m_lyricLineOrder;
     std::set<std::string> foundLyricLines;
-    if (const auto lyrics = global().lyrics()) {
+    if (const auto lyrics = document.global().lyrics()) {
         docLyricLines = lyrics->lineOrder().toStdVector();
     }
     // global measures
-    const auto globalMeasures = global().measures();
+    const auto globalMeasures = document.global().measures();
     std::vector<FractionValue> measureDurations(globalMeasures.size(), FractionValue(1, 1));
     for (const auto globalMeasure : globalMeasures) {
         FractionValue duration(1, 1);
@@ -191,7 +203,7 @@ void Document::buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPoli
         measureDurations[globalMeasure.calcArrayIndex()] = duration;
     }
     // parts: ottava spans, event positions, lyric lines, and beams
-    for (const auto part : parts()) {
+    for (const auto part : document.parts()) {
         struct OttavaSpan
         {
             int staff{ 1 };
@@ -230,7 +242,7 @@ void Document::buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPoli
         };
         for (const auto measure : part.measures()) {
             const auto measureIndex = measure.calcArrayIndex();
-            if (measureIndex >= global().measures().size()) {
+            if (measureIndex >= document.global().measures().size()) {
                 // do not let mapping fail if global.measures has too few measures.
                 // semantic validation flags this if it happens.
                 break;
@@ -369,7 +381,7 @@ void Document::buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPoli
             docLyricLines.emplace_back(std::move(line));
         }
     }
-    m_entityMapping = std::move(mapping);
+    return mapping;
 }
 
 std::optional<Layout> Document::findFullScoreLayout() const

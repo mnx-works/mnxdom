@@ -1,7 +1,7 @@
 var classmnx_1_1score_1_1StaffChange =
 [
     [ "Required", "structmnx_1_1score_1_1StaffChange_1_1Required.html", "structmnx_1_1score_1_1StaffChange_1_1Required" ],
-    [ "StaffChange", "classmnx_1_1score_1_1StaffChange.html#a4da7a5fa87bdcca17a18b0e04e285274", null ],
+    [ "StaffChange", "classmnx_1_1score_1_1StaffChange.html#a8dbe23e447a0fce94497a9467a634216", null ],
     [ "StaffChange", "classmnx_1_1score_1_1StaffChange.html#ac47c94a084bd656743a9d7c24cc2c92b", null ],
     [ "MNX_OPTIONAL_CHILD", "classmnx_1_1score_1_1StaffChange.html#ab4aa99ba2a0eb0c09c7bdf2084e02c72", null ],
     [ "MNX_REQUIRED_CHILD", "classmnx_1_1score_1_1StaffChange.html#a66e5f17d2c0a0dcbaa6ece4638bc1dc5", null ],

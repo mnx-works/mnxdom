@@ -227,6 +227,7 @@ var hierarchy =
       [ "mnx::detail::DictionaryAppendOverloads< Derived, T, std::void_t< decltype(&T::make)> >", "structmnx_1_1detail_1_1DictionaryAppendOverloads_3_01Derived_00_01T_00_01std_1_1void__t_3_01decltype_07_6T_1_1make_08_4_01_4.html", null ]
     ] ],
     [ "mnx::detail::DictionaryAppendFromMake&lt; T, MakeFunc &gt;", "structmnx_1_1detail_1_1DictionaryAppendFromMake_3_01T_00_01MakeFunc_01_4.html", null ],
+    [ "mnx::DocumentData", "structmnx_1_1DocumentData.html", null ],
     [ "mnx::DocumentIdIndex", "classmnx_1_1DocumentIdIndex.html", null ],
     [ "mnx::util::EntityMap", "classmnx_1_1util_1_1EntityMap.html", null ],
     [ "mnx::EntityMapPolicies", "structmnx_1_1EntityMapPolicies.html", null ],

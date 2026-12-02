@@ -10,6 +10,7 @@ var namespacemnx =
     [ "ContentObject", "classmnx_1_1ContentObject.html", "classmnx_1_1ContentObject" ],
     [ "Array", "classmnx_1_1Array.html", "classmnx_1_1Array" ],
     [ "Dictionary", "classmnx_1_1Dictionary.html", "classmnx_1_1Dictionary" ],
+    [ "DocumentData", "structmnx_1_1DocumentData.html", "structmnx_1_1DocumentData" ],
     [ "Base", "classmnx_1_1Base.html", "classmnx_1_1Base" ],
     [ "PlainObject", "classmnx_1_1PlainObject.html", "classmnx_1_1PlainObject" ],
     [ "Object", "classmnx_1_1Object.html", "classmnx_1_1Object" ],
@@ -44,6 +45,7 @@ var namespacemnx =
     [ "Part", "classmnx_1_1Part.html", "classmnx_1_1Part" ],
     [ "Score", "classmnx_1_1Score.html", "classmnx_1_1Score" ],
     [ "Sequence", "classmnx_1_1Sequence.html", "classmnx_1_1Sequence" ],
+    [ "DocumentDataPtr", "namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016", null ],
     [ "ErrorHandler", "namespacemnx.html#a69ef33a2220ead362953724128117eb8", null ],
     [ "json", "namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714", null ],
     [ "json_pointer", "namespacemnx.html#a457dbaf3b64a0013d028909dce89952d", null ],
@@ -262,6 +264,7 @@ var namespacemnx =
     [ "getMnxSchemaId", "namespacemnx.html#a86e00ac3489b813478b7985b491a9ae9", null ],
     [ "getMnxSchemaJson", "namespacemnx.html#ad810823f9325a3e1de219ce424128817", null ],
     [ "getMnxSchemaVersion", "namespacemnx.html#ac7f15615dff0f6cdcb867af398b32e80", null ],
+    [ "makeDocumentData", "namespacemnx.html#ad1eb2e8ebead5a875585ab933d298a66", null ],
     [ "MNX_VERSION", "namespacemnx.html#a7cd0ba846ca3299297f341bc77185832", null ],
     [ "MNXDOM_PROVENANCE_KEY", "namespacemnx.html#abff6c2f8ec2f722e37fed827c9193f2b", null ],
     [ "MNXDOM_PROVENANCE_SCHEMA_VERSION", "namespacemnx.html#a631b49831238b91b69e597c1f467162c", null ]

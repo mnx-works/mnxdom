@@ -1,7 +1,7 @@
 var classmnx_1_1sequence_1_1MultiNoteTremolo =
 [
     [ "Required", "structmnx_1_1sequence_1_1MultiNoteTremolo_1_1Required.html", "structmnx_1_1sequence_1_1MultiNoteTremolo_1_1Required" ],
-    [ "MultiNoteTremolo", "classmnx_1_1sequence_1_1MultiNoteTremolo.html#a02dd550fbad0be5c0a608f863be0fdfe", null ],
+    [ "MultiNoteTremolo", "classmnx_1_1sequence_1_1MultiNoteTremolo.html#a69d8913057cbb6997da7e3a318c4237a", null ],
     [ "MultiNoteTremolo", "classmnx_1_1sequence_1_1MultiNoteTremolo.html#a0d86e26782222bcca96e3bebc3756965", null ],
     [ "MNX_OPTIONAL_CHILD", "classmnx_1_1sequence_1_1MultiNoteTremolo.html#af0a8084d7aa38726237fe6243e6db0cf", null ],
     [ "MNX_REQUIRED_CHILD", "classmnx_1_1sequence_1_1MultiNoteTremolo.html#ac91122447d47b76c088e05ccdf9d320d", null ],

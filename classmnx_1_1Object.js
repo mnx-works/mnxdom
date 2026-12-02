@@ -7,6 +7,6 @@ var classmnx_1_1Object =
     [ "MNX_READ_ONLY_OPTIONAL_PROPERTY", "classmnx_1_1Object.html#a10983894cd288a2f67ef3993bc5671b9", null ],
     [ "PlainObject", "classmnx_1_1Object.html#abe2e63344966ffb964a9e42b96b76bfc", null ],
     [ "PlainObject", "classmnx_1_1Object.html#a899d48452ce6f84f5a168101b35e286d", null ],
-    [ "PlainObject", "classmnx_1_1Object.html#ae4a48fb43462a80207ab672ecbdf9996", null ],
+    [ "PlainObject", "classmnx_1_1Object.html#afa0fd04191af592090f96d98b4ea651e", null ],
     [ "setExtension", "classmnx_1_1Object.html#a4f083c0967954c364a91ee5b748f40cc", null ]
 ];

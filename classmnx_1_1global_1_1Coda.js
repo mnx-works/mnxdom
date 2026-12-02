@@ -1,7 +1,7 @@
 var classmnx_1_1global_1_1Coda =
 [
     [ "Required", "structmnx_1_1global_1_1Coda_1_1Required.html", "structmnx_1_1global_1_1Coda_1_1Required" ],
-    [ "Coda", "classmnx_1_1global_1_1Coda.html#a9ea413b775e054cae432a9d8f00da2af", null ],
+    [ "Coda", "classmnx_1_1global_1_1Coda.html#a77db9386c1017dbc7cd9b5b220b62821", null ],
     [ "Coda", "classmnx_1_1global_1_1Coda.html#a45c693e404b15dfa1765414124d9b229", null ],
     [ "MNX_OPTIONAL_PROPERTY", "classmnx_1_1global_1_1Coda.html#acb0558dc847e096ca10203d256e8d750", null ],
     [ "MNX_OPTIONAL_PROPERTY", "classmnx_1_1global_1_1Coda.html#a38445d41727c7be1afd2ab2df162c349", null ],

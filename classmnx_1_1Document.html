@@ -117,11 +117,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7e258de81c94e5542f89949e2f2853ed" id="r_a7e258de81c94e5542f89949e2f2853ed"><td class="memItemLeft" align="right" valign="top"><a id="a7e258de81c94e5542f89949e2f2853ed" name="a7e258de81c94e5542f89949e2f2853ed"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Document</b> ()</td></tr>
 <tr class="memdesc:a7e258de81c94e5542f89949e2f2853ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs an empty MNX document. The resulting instance contains all required fields and should validate against the schema. <br /></td></tr>
-<tr class="memitem:a7e49faff01e8ac8b4a5abc7332288df1" id="r_a7e49faff01e8ac8b4a5abc7332288df1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e49faff01e8ac8b4a5abc7332288df1">Document</a> (const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;<a class="el" href="#afacc705368b873d604044f3628a74f3c">root</a>)</td></tr>
-<tr class="memdesc:a7e49faff01e8ac8b4a5abc7332288df1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wrap a document around a root element.  <br /></td></tr>
-<tr class="memitem:a6c2fbca65b30cc988fee5f14abab54cf" id="r_a6c2fbca65b30cc988fee5f14abab54cf"><td class="memItemLeft" align="right" valign="top"><a id="a6c2fbca65b30cc988fee5f14abab54cf" name="a6c2fbca65b30cc988fee5f14abab54cf"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Document</b> (const Document &amp;src)</td></tr>
-<tr class="memdesc:a6c2fbca65b30cc988fee5f14abab54cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor that zaps the id mapping, if any. <br /></td></tr>
+<tr class="memitem:a82289ce39954021414ed699c23252762" id="r_a82289ce39954021414ed699c23252762"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82289ce39954021414ed699c23252762">Document</a> (const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;<a class="el" href="#a8d6d9b57a78962ad6a27382d4772aa34">root</a>)</td></tr>
+<tr class="memdesc:a82289ce39954021414ed699c23252762"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wrap a document around existing document data.  <br /></td></tr>
 <tr class="memitem:a9b8e5e026b252e965c8eb5de72198e53" id="r_a9b8e5e026b252e965c8eb5de72198e53"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b8e5e026b252e965c8eb5de72198e53">Document</a> (std::istream &amp;inputStream)</td></tr>
 <tr class="memdesc:a9b8e5e026b252e965c8eb5de72198e53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="classmnx_1_1Document.html" title="Represents an MNX document and provides methods for loading and saving.">Document</a> from an input stream.  <br /></td></tr>
 <tr class="memitem:afb53d74bded17eded39a60ca18b16cec" id="r_afb53d74bded17eded39a60ca18b16cec"><td class="memItemLeft" align="right" valign="top"><a id="afb53d74bded17eded39a60ca18b16cec" name="afb53d74bded17eded39a60ca18b16cec"></a>
@@ -143,9 +140,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a02a5f9228a9083f053f2e12f8aaeaf74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves the MNX document to a file.  <br /></td></tr>
 <tr class="memitem:a8feeb16526d31406a1a76a75546f24f1" id="r_a8feeb16526d31406a1a76a75546f24f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8feeb16526d31406a1a76a75546f24f1">buildEntityMapFromIndex</a> (const <a class="el" href="classmnx_1_1DocumentIdIndex.html">DocumentIdIndex</a> &amp;ids, <a class="el" href="structmnx_1_1EntityMapPolicies.html">EntityMapPolicies</a> policies={}, const std::optional&lt; <a class="el" href="namespacemnx.html#a69ef33a2220ead362953724128117eb8">ErrorHandler</a> &gt; &amp;errorHandler=std::nullopt)</td></tr>
 <tr class="memdesc:a8feeb16526d31406a1a76a75546f24f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds or rebuilds the entity map using IDs already collected by <a class="el" href="namespacemnx_1_1validation.html#a1ec51b3e638a9a6e8ac8f6e51273354c" title="Validates a parsed document and optionally collects its IDs.">validation::schemaValidate</a>.  <br /></td></tr>
-<tr class="memitem:a90f5175ea60f1965a03c1a47ffa2f552" id="r_a90f5175ea60f1965a03c1a47ffa2f552"><td class="memItemLeft" align="right" valign="top"><a id="a90f5175ea60f1965a03c1a47ffa2f552" name="a90f5175ea60f1965a03c1a47ffa2f552"></a>
-const <a class="el" href="classmnx_1_1util_1_1EntityMap.html">util::EntityMap</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>getEntityMap</b> () const</td></tr>
-<tr class="memdesc:a90f5175ea60f1965a03c1a47ffa2f552"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a reference to the entity mapping instance for the document. <br /></td></tr>
+<tr class="memitem:a90f5175ea60f1965a03c1a47ffa2f552" id="r_a90f5175ea60f1965a03c1a47ffa2f552"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classmnx_1_1util_1_1EntityMap.html">util::EntityMap</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90f5175ea60f1965a03c1a47ffa2f552">getEntityMap</a> () const</td></tr>
+<tr class="memdesc:a90f5175ea60f1965a03c1a47ffa2f552"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a reference to the entity mapping instance for the document.  <br /></td></tr>
 <tr class="memitem:aaac7e336390a2f643de194fa12bbd085" id="r_aaac7e336390a2f643de194fa12bbd085"><td class="memItemLeft" align="right" valign="top"><a id="aaac7e336390a2f643de194fa12bbd085" name="aaac7e336390a2f643de194fa12bbd085"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasEntityMap</b> () const</td></tr>
 <tr class="memdesc:aaac7e336390a2f643de194fa12bbd085"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether an entity mapping currently exists. <br /></td></tr>
@@ -154,9 +150,11 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasEntityMap</b> () c
 <tr class="memdesc:a73f83b77d669ca5eee98160364804e5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the id of <code class="param">object</code> and adds it to the entity mapping, creating the mapping if there is none.  <br /></td></tr>
 <tr class="memitem:acc9df934e0a3c244614177bca1078579" id="r_acc9df934e0a3c244614177bca1078579"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classmnx_1_1Layout.html">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc9df934e0a3c244614177bca1078579">findFullScoreLayout</a> () const</td></tr>
 <tr class="memdesc:acc9df934e0a3c244614177bca1078579"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds a layout that matches the canonical full score layout, where each part staff appears in order on a single corresponding layout staff.  <br /></td></tr>
-<tr class="memitem:afacc705368b873d604044f3628a74f3c" id="r_afacc705368b873d604044f3628a74f3c"><td class="memItemLeft" align="right" valign="top"><a id="afacc705368b873d604044f3628a74f3c" name="afacc705368b873d604044f3628a74f3c"></a>
-const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>root</b> () const</td></tr>
-<tr class="memdesc:afacc705368b873d604044f3628a74f3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the root. <br /></td></tr>
+<tr class="memitem:a8d6d9b57a78962ad6a27382d4772aa34" id="r_a8d6d9b57a78962ad6a27382d4772aa34"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d6d9b57a78962ad6a27382d4772aa34">root</a> () const</td></tr>
+<tr class="memdesc:a8d6d9b57a78962ad6a27382d4772aa34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the document's root JSON.  <br /></td></tr>
+<tr class="memitem:ac86183c9e9080ffbdac2dda4439356ae" id="r_ac86183c9e9080ffbdac2dda4439356ae"><td class="memItemLeft" align="right" valign="top"><a id="ac86183c9e9080ffbdac2dda4439356ae" name="ac86183c9e9080ffbdac2dda4439356ae"></a>
+const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>documentData</b> () const</td></tr>
+<tr class="memdesc:ac86183c9e9080ffbdac2dda4439356ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the shared data for the document that contains this node. <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1Object"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1Object')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1Object.html">mnx::Object</a></td></tr>
 <tr class="memitem:a3f532392b8549f4828a54f0d15a77229 inherit pub_methods_classmnx_1_1Object" id="r_a3f532392b8549f4828a54f0d15a77229"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_PROPERTY</b> (std::string, _c)</td></tr>
@@ -179,16 +177,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>clearExtension</b> (c
 <tr class="memitem:abe2e63344966ffb964a9e42b96b76bfc inherit pub_methods_classmnx_1_1Object" id="r_abe2e63344966ffb964a9e42b96b76bfc"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>PlainObject</b> ()</td></tr>
 <tr class="memdesc:abe2e63344966ffb964a9e42b96b76bfc inherit pub_methods_classmnx_1_1Object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor fresh document or detached instance. <br /></td></tr>
-<tr class="memitem:ae4a48fb43462a80207ab672ecbdf9996 inherit pub_methods_classmnx_1_1Object" id="r_ae4a48fb43462a80207ab672ecbdf9996"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Object.html#ae4a48fb43462a80207ab672ecbdf9996">PlainObject</a> (const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;<a class="el" href="classmnx_1_1Base.html#afacc705368b873d604044f3628a74f3c">root</a>, <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d">json_pointer</a> <a class="el" href="classmnx_1_1Base.html#a1ef198706551096c7bbd023a3fae3406">pointer</a>)</td></tr>
-<tr class="memdesc:ae4a48fb43462a80207ab672ecbdf9996 inherit pub_methods_classmnx_1_1Object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps a <a class="el" href="classmnx_1_1PlainObject.html" title="Represents a JSON object without the MNX global attributes.">PlainObject</a> class around an existing JSON object node.  <br /></td></tr>
+<tr class="memitem:afa0fd04191af592090f96d98b4ea651e inherit pub_methods_classmnx_1_1Object" id="r_afa0fd04191af592090f96d98b4ea651e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Object.html#afa0fd04191af592090f96d98b4ea651e">PlainObject</a> (const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;<a class="el" href="classmnx_1_1Base.html#a8d6d9b57a78962ad6a27382d4772aa34">root</a>, <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d">json_pointer</a> <a class="el" href="classmnx_1_1Base.html#a1ef198706551096c7bbd023a3fae3406">pointer</a>)</td></tr>
+<tr class="memdesc:afa0fd04191af592090f96d98b4ea651e inherit pub_methods_classmnx_1_1Object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps a <a class="el" href="classmnx_1_1PlainObject.html" title="Represents a JSON object without the MNX global attributes.">PlainObject</a> class around an existing JSON object node.  <br /></td></tr>
 <tr class="memitem:a899d48452ce6f84f5a168101b35e286d inherit pub_methods_classmnx_1_1Object" id="r_a899d48452ce6f84f5a168101b35e286d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Object.html#a899d48452ce6f84f5a168101b35e286d">PlainObject</a> (<a class="el" href="classmnx_1_1Base.html">Base</a> &amp;<a class="el" href="classmnx_1_1Base.html#a4bbd397a39dc2f5db959ac639d954335">parent</a>, std::string_view key)</td></tr>
 <tr class="memdesc:a899d48452ce6f84f5a168101b35e286d inherit pub_methods_classmnx_1_1Object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a new <a class="el" href="classmnx_1_1PlainObject.html" title="Represents a JSON object without the MNX global attributes.">PlainObject</a> class as a child of a JSON node.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1PlainObject"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1PlainObject')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1PlainObject.html">mnx::PlainObject</a></td></tr>
 <tr class="memitem:abe2e63344966ffb964a9e42b96b76bfc inherit pub_methods_classmnx_1_1PlainObject" id="r_abe2e63344966ffb964a9e42b96b76bfc"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>PlainObject</b> ()</td></tr>
 <tr class="memdesc:abe2e63344966ffb964a9e42b96b76bfc inherit pub_methods_classmnx_1_1PlainObject"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor fresh document or detached instance. <br /></td></tr>
-<tr class="memitem:ae4a48fb43462a80207ab672ecbdf9996 inherit pub_methods_classmnx_1_1PlainObject" id="r_ae4a48fb43462a80207ab672ecbdf9996"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1PlainObject.html#ae4a48fb43462a80207ab672ecbdf9996">PlainObject</a> (const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;<a class="el" href="classmnx_1_1Base.html#afacc705368b873d604044f3628a74f3c">root</a>, <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d">json_pointer</a> <a class="el" href="classmnx_1_1Base.html#a1ef198706551096c7bbd023a3fae3406">pointer</a>)</td></tr>
-<tr class="memdesc:ae4a48fb43462a80207ab672ecbdf9996 inherit pub_methods_classmnx_1_1PlainObject"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps a <a class="el" href="classmnx_1_1PlainObject.html" title="Represents a JSON object without the MNX global attributes.">PlainObject</a> class around an existing JSON object node.  <br /></td></tr>
+<tr class="memitem:afa0fd04191af592090f96d98b4ea651e inherit pub_methods_classmnx_1_1PlainObject" id="r_afa0fd04191af592090f96d98b4ea651e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1PlainObject.html#afa0fd04191af592090f96d98b4ea651e">PlainObject</a> (const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;<a class="el" href="classmnx_1_1Base.html#a8d6d9b57a78962ad6a27382d4772aa34">root</a>, <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d">json_pointer</a> <a class="el" href="classmnx_1_1Base.html#a1ef198706551096c7bbd023a3fae3406">pointer</a>)</td></tr>
+<tr class="memdesc:afa0fd04191af592090f96d98b4ea651e inherit pub_methods_classmnx_1_1PlainObject"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps a <a class="el" href="classmnx_1_1PlainObject.html" title="Represents a JSON object without the MNX global attributes.">PlainObject</a> class around an existing JSON object node.  <br /></td></tr>
 <tr class="memitem:a899d48452ce6f84f5a168101b35e286d inherit pub_methods_classmnx_1_1PlainObject" id="r_a899d48452ce6f84f5a168101b35e286d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1PlainObject.html#a899d48452ce6f84f5a168101b35e286d">PlainObject</a> (<a class="el" href="classmnx_1_1Base.html#aa9fde0d4b169deb16f2ac1ba97c5219f">Base</a> &amp;<a class="el" href="classmnx_1_1Base.html#a4bbd397a39dc2f5db959ac639d954335">parent</a>, std::string_view key)</td></tr>
 <tr class="memdesc:a899d48452ce6f84f5a168101b35e286d inherit pub_methods_classmnx_1_1PlainObject"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a new <a class="el" href="classmnx_1_1PlainObject.html" title="Represents a JSON object without the MNX global attributes.">PlainObject</a> class as a child of a JSON node.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1Base"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1Base')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1Base.html">mnx::Base</a></td></tr>
@@ -243,11 +241,13 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memdesc:af8fa70c8126f921ccb8a3838be2960d8 inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert this node for retrieval.  <br /></td></tr>
 <tr class="memitem:a004935a55973417e197cbddaa7875978 inherit pro_methods_classmnx_1_1Base" id="r_a004935a55973417e197cbddaa7875978"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Base.html#a004935a55973417e197cbddaa7875978">jsonRef</a> ()</td></tr>
 <tr class="memdesc:a004935a55973417e197cbddaa7875978 inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access the JSON node for modification.  <br /></td></tr>
-<tr class="memitem:afacc705368b873d604044f3628a74f3c inherit pro_methods_classmnx_1_1Base" id="r_afacc705368b873d604044f3628a74f3c"><td class="memItemLeft" align="right" valign="top">
-const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>root</b> () const</td></tr>
-<tr class="memdesc:afacc705368b873d604044f3628a74f3c inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the root. <br /></td></tr>
-<tr class="memitem:a473f70457687cdc1f46af66f4368e79b inherit pro_methods_classmnx_1_1Base" id="r_a473f70457687cdc1f46af66f4368e79b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Base.html#a473f70457687cdc1f46af66f4368e79b">Base</a> (const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;<a class="el" href="classmnx_1_1Base.html#afacc705368b873d604044f3628a74f3c">root</a>, <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d">json_pointer</a> <a class="el" href="classmnx_1_1Base.html#a1ef198706551096c7bbd023a3fae3406">pointer</a>)</td></tr>
-<tr class="memdesc:a473f70457687cdc1f46af66f4368e79b inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wrap a <a class="el" href="classmnx_1_1Base.html" title="Base class wrapper for all MNX JSON nodes.">Base</a> instance around a specific JSON reference using a <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d" title="JSON pointer class for MNX.">json_pointer</a>.  <br /></td></tr>
+<tr class="memitem:a8d6d9b57a78962ad6a27382d4772aa34 inherit pro_methods_classmnx_1_1Base" id="r_a8d6d9b57a78962ad6a27382d4772aa34"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Base.html#a8d6d9b57a78962ad6a27382d4772aa34">root</a> () const</td></tr>
+<tr class="memdesc:a8d6d9b57a78962ad6a27382d4772aa34 inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the document's root JSON.  <br /></td></tr>
+<tr class="memitem:ac86183c9e9080ffbdac2dda4439356ae inherit pro_methods_classmnx_1_1Base" id="r_ac86183c9e9080ffbdac2dda4439356ae"><td class="memItemLeft" align="right" valign="top">
+const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>documentData</b> () const</td></tr>
+<tr class="memdesc:ac86183c9e9080ffbdac2dda4439356ae inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the shared data for the document that contains this node. <br /></td></tr>
+<tr class="memitem:a4920d16049c252d2798a9b46e69b925e inherit pro_methods_classmnx_1_1Base" id="r_a4920d16049c252d2798a9b46e69b925e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Base.html#a4920d16049c252d2798a9b46e69b925e">Base</a> (const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;<a class="el" href="classmnx_1_1Base.html#a8d6d9b57a78962ad6a27382d4772aa34">root</a>, <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d">json_pointer</a> <a class="el" href="classmnx_1_1Base.html#a1ef198706551096c7bbd023a3fae3406">pointer</a>)</td></tr>
+<tr class="memdesc:a4920d16049c252d2798a9b46e69b925e inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wrap a <a class="el" href="classmnx_1_1Base.html" title="Base class wrapper for all MNX JSON nodes.">Base</a> instance around a specific JSON reference using a <a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d" title="JSON pointer class for MNX.">json_pointer</a>.  <br /></td></tr>
 <tr class="memitem:aa8d2ff64e2888180d7c012a97d431a01 inherit pro_methods_classmnx_1_1Base" id="r_aa8d2ff64e2888180d7c012a97d431a01"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Base.html#aa8d2ff64e2888180d7c012a97d431a01">Base</a> (<a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &amp;&amp;initialJson, Base &amp;<a class="el" href="classmnx_1_1Base.html#a4bbd397a39dc2f5db959ac639d954335">parent</a>, std::string_view key)</td></tr>
 <tr class="memdesc:aa8d2ff64e2888180d7c012a97d431a01 inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classmnx_1_1Base.html" title="Base class wrapper for all MNX JSON nodes.">Base</a> reference as a child inside a parent node.  <br /></td></tr>
 <tr class="memitem:a716986623a990dc5e8335e8ddfc9b004 inherit pro_methods_classmnx_1_1Base" id="r_a716986623a990dc5e8335e8ddfc9b004"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
@@ -263,8 +263,8 @@ const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca09
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Represents an MNX document and provides methods for loading and saving. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a7e49faff01e8ac8b4a5abc7332288df1" name="a7e49faff01e8ac8b4a5abc7332288df1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7e49faff01e8ac8b4a5abc7332288df1">&#9670;&#160;</a></span>Document() <span class="overload">[1/2]</span></h2>
+<a id="a82289ce39954021414ed699c23252762" name="a82289ce39954021414ed699c23252762"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82289ce39954021414ed699c23252762">&#9670;&#160;</a></span>Document() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -275,7 +275,7 @@ const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca09
         <tr>
           <td class="memname">mnx::Document::Document </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>root</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>root</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -286,10 +286,10 @@ const std::shared_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca09
 </table>
 </div><div class="memdoc">
 
-<p>Wrap a document around a root element. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Wrap a document around existing document data. </p>
+<p>The wrapper shares the data, including its entity map, with every other wrapper for the document. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">root</td><td></td></tr>
+    <tr><td class="paramname">root</td><td>The shared document data. Use <a class="el" href="namespacemnx.html#ad1eb2e8ebead5a875585ab933d298a66" title="Creates the shared data for a new document or detached instance.">makeDocumentData</a> to create it from JSON. </td></tr>
   </table>
   </dd>
 </dl>
@@ -400,11 +400,11 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Builds or rebuilds the entity map using IDs already collected by <a class="el" href="namespacemnx_1_1validation.html#a1ec51b3e638a9a6e8ac8f6e51273354c" title="Validates a parsed document and optionally collects its IDs.">validation::schemaValidate</a>. </p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>The map belongs to the document's shared data, so it is visible from every wrapper for this document, including the one returned by <a class="el" href="classmnx_1_1Base.html#af14d0aec0e1a12a893bc0bd2cc7880a9">Base::document</a> for any object in it. It is a snapshot: rebuild it after structural edits. Rebuilding replaces the map and invalidates references returned by <a class="el" href="#a90f5175ea60f1965a03c1a47ffa2f552" title="Gets a reference to the entity mapping instance for the document.">getEntityMap</a>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ids</td><td>Snapshot from this document, current for its IDs, locations and types. </td></tr>
     <tr><td class="paramname">policies</td><td>Controls construction of supplemental mappings such as ottavas. </td></tr>
-    <tr><td class="paramname">errorHandler</td><td>Optional handler for duplicate keys. </td></tr>
+    <tr><td class="paramname">errorHandler</td><td>Optional handler for duplicate keys. The map keeps it for later lookup errors, so it must not own a <a class="el" href="classmnx_1_1Document.html" title="Represents an MNX document and provides methods for loading and saving.">Document</a> (for example, capture one by value), or the document is never freed. </td></tr>
   </table>
   </dd>
 </dl>
@@ -536,6 +536,62 @@ template&lt;typename Byte, typename = std::enable_if_t&lt;                      
 
 <p>Finds a layout that matches the canonical full score layout, where each part staff appears in order on a single corresponding layout staff. </p>
 <dl class="section return"><dt>Returns</dt><dd>The layout if found or std::nullopt if not. </dd></dl>
+
+</div>
+</div>
+<a id="a90f5175ea60f1965a03c1a47ffa2f552" name="a90f5175ea60f1965a03c1a47ffa2f552"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90f5175ea60f1965a03c1a47ffa2f552">&#9670;&#160;</a></span>getEntityMap()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classmnx_1_1util_1_1EntityMap.html">util::EntityMap</a> &amp; mnx::Document::getEntityMap </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a reference to the entity mapping instance for the document. </p>
+<p>The reference is invalidated when the map is rebuilt. </p>
+
+</div>
+</div>
+<a id="a8d6d9b57a78962ad6a27382d4772aa34" name="a8d6d9b57a78962ad6a27382d4772aa34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d6d9b57a78962ad6a27382d4772aa34">&#9670;&#160;</a></span>root()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &amp; <a class="el" href="classmnx_1_1Base.html#a8d6d9b57a78962ad6a27382d4772aa34">mnx::Base::root</a> </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the document's root JSON. </p>
+<p>The reference is valid while any wrapper (or <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016" title="shared pointer to a document&#39;s data">DocumentDataPtr</a>) for the document is alive. </p>
 
 </div>
 </div>

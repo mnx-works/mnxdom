@@ -99,7 +99,7 @@ $(function(){initNavTree('index.html','',''); });
 <p>The MNX Document Model is a <b>C++ class framework</b> around the MNX music interchange format, which uses JSON files. It requires C++20 or newer. The default CMake build uses C++23.</p>
 <p>Features include:</p><ul>
 <li>Implemented with an underlying nlohmann JSON document. No class-level serializing to/from JSON is required.</li>
-<li>Lightweight class definitions contain only the shared JSON document and a json_pointer to the object. (See <a class="el" href="classmnx_1_1Base.html">mnx::Base</a>.)</li>
+<li>Lightweight class definitions contain only the shared document data (the JSON plus derived indexes such as the entity map) and a json_pointer to the object. (See <a class="el" href="classmnx_1_1Base.html">mnx::Base</a> and <a class="el" href="structmnx_1_1DocumentData.html">mnx::DocumentData</a>.)</li>
 <li>Validation routines for both the MNX JSON schema and semantic validation.</li>
 </ul>
 <p>Member functions for each MNX entity are defined using macros that create the boilerplate for the definitions. For example, <span class="tt">MNX_REQUIRED_PROPERTY</span> creates a getter (equal to the property name) and a setter (<span class="tt">set_</span> followed by the property name). The boilerplate macros are defined in <span class="tt"><a class="el" href="BaseTypes_8h_source.html">BaseTypes.h</a></span> and have extensive documentation in the comments.</p>

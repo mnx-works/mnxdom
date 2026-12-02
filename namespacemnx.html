@@ -123,6 +123,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents an MNX array, encapsulating property access.  <a href="classmnx_1_1Array.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Dictionary" id="r_Dictionary"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Dictionary.html">Dictionary</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents an MNX dictionary, where each key is a user-defined string.  <a href="classmnx_1_1Dictionary.html#details">More...</a><br /></td></tr>
+<tr class="memitem:DocumentData" id="r_DocumentData"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmnx_1_1DocumentData.html">DocumentData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared state for one MNX document: its JSON and the indexes derived from it.  <a href="structmnx_1_1DocumentData.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Base" id="r_Base"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1Base.html">Base</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classmnx_1_1Base.html" title="Base class wrapper for all MNX JSON nodes.">Base</a> class wrapper for all MNX JSON nodes.  <a href="classmnx_1_1Base.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PlainObject" id="r_PlainObject"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmnx_1_1PlainObject.html">PlainObject</a></td></tr>
@@ -199,6 +201,9 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>json</b> = nlohmann:
 <tr class="memitem:a457dbaf3b64a0013d028909dce89952d" id="r_a457dbaf3b64a0013d028909dce89952d"><td class="memItemLeft" align="right" valign="top"><a id="a457dbaf3b64a0013d028909dce89952d" name="a457dbaf3b64a0013d028909dce89952d"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>json_pointer</b> = json::json_pointer</td></tr>
 <tr class="memdesc:a457dbaf3b64a0013d028909dce89952d"><td class="mdescLeft">&#160;</td><td class="mdescRight">JSON pointer class for MNX. <br /></td></tr>
+<tr class="memitem:a3180b0ad40ee560ebd7c965aedd1f016" id="r_a3180b0ad40ee560ebd7c965aedd1f016"><td class="memItemLeft" align="right" valign="top"><a id="a3180b0ad40ee560ebd7c965aedd1f016" name="a3180b0ad40ee560ebd7c965aedd1f016"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>DocumentDataPtr</b> = std::shared_ptr&lt;<a class="el" href="structmnx_1_1DocumentData.html">DocumentData</a>&gt;</td></tr>
+<tr class="memdesc:a3180b0ad40ee560ebd7c965aedd1f016"><td class="mdescLeft">&#160;</td><td class="mdescRight">shared pointer to a document's data <br /></td></tr>
 <tr class="memitem:a69ef33a2220ead362953724128117eb8" id="r_a69ef33a2220ead362953724128117eb8"><td class="memItemLeft" align="right" valign="top"><a id="a69ef33a2220ead362953724128117eb8" name="a69ef33a2220ead362953724128117eb8"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>ErrorHandler</b> = std::function&lt;void(const std::string&amp; message, const <a class="el" href="classmnx_1_1Base.html">Base</a>&amp; location)&gt;</td></tr>
 <tr class="memdesc:a69ef33a2220ead362953724128117eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Error handler type for reporting errors. <br /></td></tr>
@@ -536,6 +541,8 @@ const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ge
 <tr class="memitem:ac7f15615dff0f6cdcb867af398b32e80" id="r_ac7f15615dff0f6cdcb867af398b32e80"><td class="memItemLeft" align="right" valign="top"><a id="ac7f15615dff0f6cdcb867af398b32e80" name="ac7f15615dff0f6cdcb867af398b32e80"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>getMnxSchemaVersion</b> ()</td></tr>
 <tr class="memdesc:ac7f15615dff0f6cdcb867af398b32e80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the MNX version extracted from the trailing segment of schema <span class="tt">$id</span>. <br /></td></tr>
+<tr class="memitem:ad1eb2e8ebead5a875585ab933d298a66" id="r_ad1eb2e8ebead5a875585ab933d298a66"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1eb2e8ebead5a875585ab933d298a66">makeDocumentData</a> (<a class="el" href="#afb51b93e20cca098a1db80a77d8e0714">json</a> content=json::object())</td></tr>
+<tr class="memdesc:ad1eb2e8ebead5a875585ab933d298a66"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the shared data for a new document or detached instance.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -1714,6 +1721,40 @@ constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>MNXDOM_PROVE
 <tr><td class="fieldname"><a id="a135331c929c8b377e5866fdbe1b28cc4aeb334dca00e390e0d3ebf52d205807d7" name="a135331c929c8b377e5866fdbe1b28cc4aeb334dca00e390e0d3ebf52d205807d7"></a>Cut&#160;</td><td class="fielddoc"><p>Use cut time glyph instead of numbers. </p>
 </td></tr>
 </table>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ad1eb2e8ebead5a875585ab933d298a66" name="ad1eb2e8ebead5a875585ab933d298a66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1eb2e8ebead5a875585ab933d298a66">&#9670;&#160;</a></span>makeDocumentData()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> mnx::makeDocumentData </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#afb51b93e20cca098a1db80a77d8e0714">json</a></td>          <td class="paramname"><span class="paramname"><em>content</em></span><span class="paramdefsep"> = </span><span class="paramdefval">json::object()</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates the shared data for a new document or detached instance. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">content</td><td>The initial JSON content. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

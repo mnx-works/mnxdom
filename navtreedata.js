@@ -57,15 +57,15 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BaseTypes_8h_source.html",
-"classmnx_1_1IdPair.html#affcfb7add976b9a91681112e4e0c6c79",
-"classmnx_1_1StaffConfig.html#ab7402796eff82d2783542bf3997771b6",
-"classmnx_1_1layout_1_1Staff.html#a44f1cfd148e7cecad2fe3ae0712e694d",
-"classmnx_1_1part_1_1Ottava.html",
-"classmnx_1_1sequence_1_1EventLyricLine.html#a5c2f7677d4491667ea06483e9ac268bb",
-"classmnx_1_1sequence_1_1Space.html#a6b1c3495d72891f8284d6c7cbfb76421",
-"namespacemnx.html#a20eecc3eed798a3f30f6c488465deca8a84a0766095250293ba65138e20a28cc4",
-"structmnx_1_1FractionValue.html#ab4c6120073156d2b7896bba8939dac53",
-"structmnx_1_1sequence_1_1Pitch_1_1Required.html#a7fc9ddf70f78850782a3301f31afb02b"
+"classmnx_1_1IdPair.html#af76575a6dfcc28c9ec93f0977ac34800",
+"classmnx_1_1StaffConfig.html",
+"classmnx_1_1layout_1_1Staff.html#a1b8a3d09c6c6ded0280ea949b1b4ae1e",
+"classmnx_1_1part_1_1NonArpeggio.html#a7903a7dac531a68cddb23a67339e132f",
+"classmnx_1_1sequence_1_1EventLyricLine.html",
+"classmnx_1_1sequence_1_1Space.html",
+"namespacemnx.html#a20eecc3eed798a3f30f6c488465deca8a32abe17880f303bea4930ed270e0181e",
+"structmnx_1_1FractionValue.html#a513f0073f45175e862a905dd176bd1c2",
+"structmnx_1_1sequence_1_1Notehead_1_1Required.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

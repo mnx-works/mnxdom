@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['errorhandler_0',['ErrorHandler',['../namespacemnx.html#a69ef33a2220ead362953724128117eb8',1,'mnx']]]
+  ['documentdataptr_0',['DocumentDataPtr',['../namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016',1,'mnx']]]
 ];

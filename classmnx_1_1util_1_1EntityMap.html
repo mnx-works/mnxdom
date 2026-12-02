@@ -111,8 +111,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a8cffd129d5aa66223dd307a2cc4496c8" id="r_a8cffd129d5aa66223dd307a2cc4496c8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cffd129d5aa66223dd307a2cc4496c8">EntityMap</a> (std::weak_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt; documentRoot, const std::optional&lt; <a class="el" href="namespacemnx.html#a69ef33a2220ead362953724128117eb8">ErrorHandler</a> &gt; &amp;errorHandler=std::nullopt)</td></tr>
-<tr class="memdesc:a8cffd129d5aa66223dd307a2cc4496c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the index for a given document.  <br /></td></tr>
+<tr class="memitem:ad07be9b12d3f2ecc075f2a74fe81bf7f" id="r_ad07be9b12d3f2ecc075f2a74fe81bf7f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad07be9b12d3f2ecc075f2a74fe81bf7f">EntityMap</a> (const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;documentData, const std::optional&lt; <a class="el" href="namespacemnx.html#a69ef33a2220ead362953724128117eb8">ErrorHandler</a> &gt; &amp;errorHandler=std::nullopt)</td></tr>
+<tr class="memdesc:ad07be9b12d3f2ecc075f2a74fe81bf7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the index for a given document.  <br /></td></tr>
 <tr class="memitem:a580eb4ae0c0702ca261d330ac8ca1d50" id="r_a580eb4ae0c0702ca261d330ac8ca1d50"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a580eb4ae0c0702ca261d330ac8ca1d50 template"><td class="memItemLeft" align="right" valign="top">std::optional&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a580eb4ae0c0702ca261d330ac8ca1d50">tryGet</a> (const std::string &amp;id) const</td></tr>
 <tr class="memdesc:a580eb4ae0c0702ca261d330ac8ca1d50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attempts to look up an object by string ID.  <br /></td></tr>
@@ -188,13 +188,15 @@ static constexpr std::string_view&#160;</td><td class="memItemRight" valign="bot
 Friends</h2></td></tr>
 <tr class="memitem:a19e85372fe4600a755442235664e3e9d" id="r_a19e85372fe4600a755442235664e3e9d"><td class="memItemLeft" align="right" valign="top"><a id="a19e85372fe4600a755442235664e3e9d" name="a19e85372fe4600a755442235664e3e9d"></a>
 class&#160;</td><td class="memItemRight" valign="bottom"><b>mnx::Document</b></td></tr>
+<tr class="memitem:a4c1fe50f96bcb54095e748859a64f741" id="r_a4c1fe50f96bcb54095e748859a64f741"><td class="memItemLeft" align="right" valign="top"><a id="a4c1fe50f96bcb54095e748859a64f741" name="a4c1fe50f96bcb54095e748859a64f741"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>mnx::validation::SemanticValidator</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Provides type-safe ID-based lookup for elements in an MNX document. </p>
 <p>Uses the document's ID snapshot for typed lookup via each DOM class's <span class="tt">JsonSchemaTypeName</span> and for untyped lookup of any ID in the snapshot. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a8cffd129d5aa66223dd307a2cc4496c8" name="a8cffd129d5aa66223dd307a2cc4496c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8cffd129d5aa66223dd307a2cc4496c8">&#9670;&#160;</a></span>EntityMap()</h2>
+<a id="ad07be9b12d3f2ecc075f2a74fe81bf7f" name="ad07be9b12d3f2ecc075f2a74fe81bf7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad07be9b12d3f2ecc075f2a74fe81bf7f">&#9670;&#160;</a></span>EntityMap()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -205,7 +207,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>mnx::Document</b></t
         <tr>
           <td class="memname">mnx::util::EntityMap::EntityMap </td>
           <td>(</td>
-          <td class="paramtype">std::weak_ptr&lt; <a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>documentRoot</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">DocumentDataPtr</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>documentData</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -223,7 +225,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>mnx::Document</b></t
 <p>Constructs the index for a given document. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">documentRoot</td><td>Shared pointer to the document's JSON root. </td></tr>
+    <tr><td class="paramname">documentData</td><td>The document's shared data. The map holds it weakly. </td></tr>
     <tr><td class="paramname">errorHandler</td><td>A optional callback function for handling errors. </td></tr>
   </table>
   </dd>

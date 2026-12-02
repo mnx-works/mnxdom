@@ -5,6 +5,7 @@ var searchData=
   ['endindex_2',['endIndex',['../structmnx_1_1util_1_1LayoutSpan.html#ac1bf0dd789bab3ee669a6862311b3d05',1,'mnx::util::LayoutSpan']]],
   ['endmeasureid_3',['endMeasureId',['../structmnx_1_1part_1_1DynamicGradual_1_1Required.html#a01315a362273a066b984420d98d43c35',1,'mnx::part::DynamicGradual::Required::endMeasureId'],['../structmnx_1_1part_1_1Ottava_1_1Required.html#a1fcdcb9bc465992dfab3f1630ef135c7',1,'mnx::part::Ottava::Required::endMeasureId']]],
   ['endposition_4',['endPosition',['../structmnx_1_1part_1_1DynamicGradual_1_1Required.html#a6afbe691780d2bc3ce7f94bc711a925c',1,'mnx::part::DynamicGradual::Required::endPosition'],['../structmnx_1_1part_1_1Ottava_1_1Required.html#a2a01a1ee6e9416f9807c53af8a0a4373',1,'mnx::part::Ottava::Required::endPosition']]],
-  ['errors_5',['errors',['../structmnx_1_1validation_1_1ValidationResult.html#a589dcec319d6577d2168768d2f90e73d',1,'mnx::validation::ValidationResult']]],
-  ['event_6',['event',['../structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a0726b10d9af18609455e3de4a31479ca',1,'mnx::util::EntityMap::EventInfo']]]
+  ['entitymap_5',['entityMap',['../structmnx_1_1DocumentData.html#a4749f8d2b50a329f9b2c5ec56ea1243c',1,'mnx::DocumentData']]],
+  ['errors_6',['errors',['../structmnx_1_1validation_1_1ValidationResult.html#a589dcec319d6577d2168768d2f90e73d',1,'mnx::validation::ValidationResult']]],
+  ['event_7',['event',['../structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a0726b10d9af18609455e3de4a31479ca',1,'mnx::util::EntityMap::EventInfo']]]
 ];

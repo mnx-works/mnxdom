@@ -91,6 +91,16 @@ var annotated_dup =
         [ "SchemaValidationOptions", "structmnx_1_1validation_1_1SchemaValidationOptions.html", "structmnx_1_1validation_1_1SchemaValidationOptions" ],
         [ "SchemaValidationResult", "structmnx_1_1validation_1_1SchemaValidationResult.html", "structmnx_1_1validation_1_1SchemaValidationResult" ]
       ] ],
+      [ "util", null, [
+        [ "mapping_error", "classmnx_1_1util_1_1mapping__error.html", null ],
+        [ "EntityMap", "classmnx_1_1util_1_1EntityMap.html", "classmnx_1_1util_1_1EntityMap" ],
+        [ "StaffKey", "structmnx_1_1util_1_1StaffKey.html", "structmnx_1_1util_1_1StaffKey" ],
+        [ "StaffKeyHash", "structmnx_1_1util_1_1StaffKeyHash.html", "structmnx_1_1util_1_1StaffKeyHash" ],
+        [ "LayoutSpanLabelRef", "structmnx_1_1util_1_1LayoutSpanLabelRef.html", "structmnx_1_1util_1_1LayoutSpanLabelRef" ],
+        [ "LayoutSpan", "structmnx_1_1util_1_1LayoutSpan.html", "structmnx_1_1util_1_1LayoutSpan" ],
+        [ "SequenceWalkContext", "structmnx_1_1util_1_1SequenceWalkContext.html", "structmnx_1_1util_1_1SequenceWalkContext" ],
+        [ "SequenceWalkHooks", "structmnx_1_1util_1_1SequenceWalkHooks.html", "structmnx_1_1util_1_1SequenceWalkHooks" ]
+      ] ],
       [ "scope", null, [
         [ "Default", "structmnx_1_1scope_1_1Default.html", null ],
         [ "SequenceContent", "structmnx_1_1scope_1_1SequenceContent.html", null ],
@@ -107,16 +117,6 @@ var annotated_dup =
         [ "DictionaryAppendBase", "structmnx_1_1detail_1_1DictionaryAppendBase.html", "structmnx_1_1detail_1_1DictionaryAppendBase" ],
         [ "DictionaryAppendOverloads", "structmnx_1_1detail_1_1DictionaryAppendOverloads.html", null ],
         [ "DictionaryAppendOverloads&lt; Derived, T, std::void_t&lt; decltype(&amp;T::make)&gt; &gt;", "structmnx_1_1detail_1_1DictionaryAppendOverloads_3_01Derived_00_01T_00_01std_1_1void__t_3_01decltype_07_6T_1_1make_08_4_01_4.html", null ]
-      ] ],
-      [ "util", null, [
-        [ "mapping_error", "classmnx_1_1util_1_1mapping__error.html", null ],
-        [ "EntityMap", "classmnx_1_1util_1_1EntityMap.html", "classmnx_1_1util_1_1EntityMap" ],
-        [ "StaffKey", "structmnx_1_1util_1_1StaffKey.html", "structmnx_1_1util_1_1StaffKey" ],
-        [ "StaffKeyHash", "structmnx_1_1util_1_1StaffKeyHash.html", "structmnx_1_1util_1_1StaffKeyHash" ],
-        [ "LayoutSpanLabelRef", "structmnx_1_1util_1_1LayoutSpanLabelRef.html", "structmnx_1_1util_1_1LayoutSpanLabelRef" ],
-        [ "LayoutSpan", "structmnx_1_1util_1_1LayoutSpan.html", "structmnx_1_1util_1_1LayoutSpan" ],
-        [ "SequenceWalkContext", "structmnx_1_1util_1_1SequenceWalkContext.html", "structmnx_1_1util_1_1SequenceWalkContext" ],
-        [ "SequenceWalkHooks", "structmnx_1_1util_1_1SequenceWalkHooks.html", "structmnx_1_1util_1_1SequenceWalkHooks" ]
       ] ],
       [ "global", "namespacemnx_1_1global.html", [
         [ "Barline", "classmnx_1_1global_1_1Barline.html", "classmnx_1_1global_1_1Barline" ],
@@ -142,6 +142,7 @@ var annotated_dup =
       [ "ContentObject", "classmnx_1_1ContentObject.html", "classmnx_1_1ContentObject" ],
       [ "Array", "classmnx_1_1Array.html", "classmnx_1_1Array" ],
       [ "Dictionary", "classmnx_1_1Dictionary.html", "classmnx_1_1Dictionary" ],
+      [ "DocumentData", "structmnx_1_1DocumentData.html", "structmnx_1_1DocumentData" ],
       [ "Base", "classmnx_1_1Base.html", "classmnx_1_1Base" ],
       [ "PlainObject", "classmnx_1_1PlainObject.html", "classmnx_1_1PlainObject" ],
       [ "Object", "classmnx_1_1Object.html", "classmnx_1_1Object" ],

@@ -1,7 +1,7 @@
 var classmnx_1_1sequence_1_1Pitch =
 [
     [ "Required", "structmnx_1_1sequence_1_1Pitch_1_1Required.html", "structmnx_1_1sequence_1_1Pitch_1_1Required" ],
-    [ "Pitch", "classmnx_1_1sequence_1_1Pitch.html#a63326a8d5722241688f82320a3f095a7", null ],
+    [ "Pitch", "classmnx_1_1sequence_1_1Pitch.html#a5580065023708eb819ef7bbf663b407b", null ],
     [ "Pitch", "classmnx_1_1sequence_1_1Pitch.html#aba386eecd6448acbad785c60b947e820", null ],
     [ "calcTransposed", "classmnx_1_1sequence_1_1Pitch.html#a6e455dc213f8643723953631dc87c539", null ],
     [ "isSamePitch", "classmnx_1_1sequence_1_1Pitch.html#af9f727626f8ba58b01a375f4f2977bf8", null ],

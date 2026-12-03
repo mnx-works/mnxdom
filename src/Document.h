@@ -240,6 +240,7 @@ public:
     /// The map belongs to the document's shared data, so it is visible from every wrapper for this document,
     /// including the one returned by @ref Base::document for any object in it. It is a snapshot: rebuild it
     /// after structural edits. Rebuilding replaces the map and invalidates references returned by #getEntityMap.
+    /// This function also rebuilds the state index (see #buildStateIndex), which the map uses for measure durations.
     /// @param ids Snapshot from this document, current for its IDs, locations and types.
     /// @param policies Controls construction of supplemental mappings such as ottavas.
     /// @param errorHandler Optional handler for duplicate keys. The map keeps it for later lookup errors,
@@ -260,6 +261,31 @@ public:
 
     /// @brief Returns whether an entity mapping currently exists
     [[nodiscard]] bool hasEntityMap() const { return static_cast<bool>(documentData()->entityMap); }
+
+    /// @brief Builds or rebuilds the state index: time, key, clef, staff config and string config
+    /// as they stand at any position in the document.
+    ///
+    /// The index belongs to the document's shared data, so it is visible from every wrapper for this document.
+    /// It needs no ids or entity map. It is a snapshot, accurate only for the document as it was when built:
+    /// build it once the document is complete, and rebuild it after edits. The library never builds it implicitly;
+    /// sequence::Pitch::calcTransposed and util::walkSequenceContent (for full-measure rests) require it.
+    /// Rebuilding replaces the index and invalidates references returned by #getStateIndex.
+    /// #buildEntityMapFromIndex also rebuilds it.
+    void buildStateIndex();
+
+    /// @brief Gets a reference to the state index for the document.
+    /// @details The reference is invalidated when the index is rebuilt.
+    /// @throws std::logic_error if no index has been built.
+    [[nodiscard]] const util::StateIndex& getStateIndex() const
+    {
+        MNX_ASSERT_IF(!documentData()->stateIndex) {
+            throw std::logic_error("Call buildStateIndex or buildEntityMapFromIndex before calling getStateIndex.");
+        }
+        return *documentData()->stateIndex;
+    }
+
+    /// @brief Returns whether a state index currently exists.
+    [[nodiscard]] bool hasStateIndex() const { return static_cast<bool>(documentData()->stateIndex); }
 
     /// @brief Sets the id of @p object and adds it to the entity mapping, creating the mapping if there is none.
     ///

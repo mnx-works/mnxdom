@@ -242,7 +242,10 @@ public:
     /// for the part that contains this pitch.
     /// @details Works for any pitch within a part measure, including note pitches and the
     /// sounding pitches of string configs (for which it yields the written pitch of the string).
-    /// @throws std::logic_error if the pitch is not contained in a part measure.
+    /// For a transposed part, the key comes from the document's state index, which must be built and current
+    /// (see Document::buildStateIndex).
+    /// @throws std::logic_error if the pitch is not contained in a part measure, or the part is transposed and
+    ///         the document has no state index.
     [[nodiscard]] Required calcTransposed() const;
 
     inline static constexpr std::string_view JsonSchemaTypeName = "pitch";     ///< required for mapping

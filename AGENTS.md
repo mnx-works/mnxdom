@@ -68,10 +68,22 @@ that JSON Schema cannot express.
   `global-attrs`, such as `id-pair` and dictionaries, from `PlainObject`.
 - Preserve the lightweight-wrapper model. Return DOM objects by value; do not
   introduce references to temporary wrapper objects.
-- Every wrapper shares one `DocumentData` (the JSON plus derived indexes such
-  as the entity map). Caches stored there must hold `json_pointer`s, not DOM
-  wrappers: a wrapper owns its `DocumentData`, so storing one creates an
-  ownership cycle and the document is never freed.
+- Every wrapper shares one `DocumentData` (the JSON plus derived indices such
+  as the entity map and the state index). Caches stored there must hold
+  `json_pointer`s, not DOM wrappers: a wrapper owns its `DocumentData`, so
+  storing one creates an ownership cycle and the document is never freed.
+- State that stays in effect until it changes (time, key, clef, staff config,
+  string config) is looked up through `util::StateIndex`, which keeps one
+  `std::map<TimelinePosition, json_pointer>` of changes per kind (per staff or
+  part where it applies). Sequence walks expose each event's position as
+  `SequenceWalkContext::position()` for lookups. Do not add backwards-searching
+  "current state" helpers. To track a new kind, add a map, fill it in
+  `StateIndex::build`'s single pass, and add named accessors; keep templates private.
+- The library never builds the state index implicitly: its values are only
+  correct for a complete document, so callers build it (or the entity map)
+  when the document is complete. Code that needs it and finds none uses
+  `MNX_ASSERT_IF` + throw. `MNX_ASSERT_IF` asserts in debug builds before
+  throwing, so tests cannot check those paths with `EXPECT_THROW`.
 - Use `MNX_OPTIONAL_PROPERTY_WITH_DEFAULT` when the MNX specification defines a
   default. This supplies an accessor default while leaving an omitted property
   omitted from serialized JSON unless explicitly set.

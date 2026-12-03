@@ -39,6 +39,7 @@ add_executable(mnxdom_tests
     test_parts.cpp
     test_scores.cpp
     test_sequences.cpp
+    test_state_index.cpp
     test_ottavas.cpp
     validation/test_event_timing.cpp
     validation/test_validate_and_index.cpp

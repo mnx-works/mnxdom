@@ -109,13 +109,14 @@ class SemanticValidator;
 
 namespace util {
 class EntityMap;
+class StateIndex;
 } // namespace util
 
 /**
- * @brief Shared state for one MNX document: its JSON and the indexes derived from it.
+ * @brief Shared state for one MNX document: its JSON and the indices derived from it.
  *
  * Every DOM wrapper for a document holds the same instance, so anything stored here (such as the
- * entity map) is visible from every object, including the one returned by @ref Base::document.
+ * entity map and the state index) is visible from every object, including the one returned by @ref Base::document.
  * Caches stored here must hold `json_pointer` values rather than DOM wrappers, because a wrapper
  * owns its DocumentData and would keep the document alive in an ownership cycle.
  */
@@ -123,6 +124,7 @@ struct DocumentData
 {
     json content;                                   ///< the document's JSON
     std::shared_ptr<util::EntityMap> entityMap;     ///< the entity map, if one has been built or created by assignId
+    std::shared_ptr<util::StateIndex> stateIndex;   ///< the state index, if one has been built
 };
 
 using DocumentDataPtr = std::shared_ptr<DocumentData>; ///< shared pointer to a document's data
@@ -131,7 +133,7 @@ using DocumentDataPtr = std::shared_ptr<DocumentData>; ///< shared pointer to a 
 /// @param content The initial JSON content.
 [[nodiscard]] inline DocumentDataPtr makeDocumentData(json content = json::object())
 {
-    return std::make_shared<DocumentData>(DocumentData{ std::move(content), nullptr });
+    return std::make_shared<DocumentData>(DocumentData{ std::move(content), nullptr, nullptr });
 }
 
 #ifndef DOXYGEN_SHOULD_IGNOR_THIS
@@ -453,7 +455,7 @@ private:
         return m_data->content.at(m_pointer);  // Throws if invalid
     }
 
-    const DocumentDataPtr m_data;    ///< Shared data (JSON and derived indexes) of the containing document.
+    const DocumentDataPtr m_data;    ///< Shared data (JSON and derived indices) of the containing document.
     json_pointer m_pointer;          ///< JSON pointer to the specific node.
 
     friend class validation::SemanticValidator;

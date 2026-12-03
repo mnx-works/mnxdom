@@ -23,7 +23,9 @@
 
 #include <functional>
 
+#include "../Document.h"
 #include "../Part.h"
+#include "StateIndex.h"
 
 namespace mnx::util {
 
@@ -33,6 +35,16 @@ struct SequenceWalkContext
     FractionValue elapsedTime { 0 };    ///< current elapsed time.
     FractionValue timeRatio { 1 };      ///< accumulated tuplet time ratio.
     bool inGrace { false };             ///< true while descending through grace note content
+    unsigned graceIndex { 0 };          ///< grace index of the current event within its grace item (0 for primary events)
+    /// @brief The state index to read. If null, the walker uses the document's index during the walk, if there is
+    /// one, and restores null when the walk ends, so a context never keeps a pointer to an index that may be rebuilt.
+    /// The walker never builds an index; it needs one only for full-measure rests (to get the measure's duration).
+    const StateIndex* stateIndex { nullptr };
+    size_t measureIndex { 0 };          ///< global measure index of the sequence being walked
+
+    /// @brief The current position, for state lookups such as `ctx.stateIndex->clefAt(partIndex, staff, ctx.position())`.
+    /// In onEvent and onFullMeasure it is the position of that event or rest.
+    [[nodiscard]] TimelinePosition position() const { return TimelinePosition{ measureIndex, elapsedTime, graceIndex }; }
 };
 
 /// @brief Control flow returned by hooks invoked during walkSequenceContent.
@@ -80,12 +92,29 @@ inline bool walkSequenceContent(Sequence sequence,
     SequenceWalkContext localCtx;
     SequenceWalkContext& c = ctx ? *ctx : localCtx;
 
+    // Restore the caller's index on every return, so the document's index is only borrowed for this walk.
+    struct RestoreStateIndex
+    {
+        SequenceWalkContext* context; // a pointer, not a reference, so the struct stays assignable (MSVC /W4)
+        const StateIndex* callerStateIndex;
+        ~RestoreStateIndex() { context->stateIndex = callerStateIndex; }
+    } restoreStateIndex{ &c, c.stateIndex };
+
+    const auto measure = sequence.getEnclosingElement<part::Measure>();
+    c.measureIndex = measure ? measure->calcArrayIndex() : 0;
+    if (measure && !c.stateIndex) {
+        if (const auto document = sequence.document(); document.hasStateIndex()) {
+            c.stateIndex = &document.getStateIndex();
+        }
+    }
+
     if (const auto fullMeasure = sequence.fullMeasure()) {
-        FractionValue fullMeasureDuration { 0 };
-        if (const auto measure = sequence.getEnclosingElement<part::Measure>()) {
-            if (const auto time = measure->calcCurrentTime()) {
-                fullMeasureDuration = static_cast<FractionValue>(*time);
+        FractionValue fullMeasureDuration { 1, 1 };
+        if (measure) {
+            MNX_ASSERT_IF(!c.stateIndex) {
+                throw std::logic_error("A full-measure rest requires a state index. Call Document::buildStateIndex or pass SequenceWalkContext::stateIndex.");
             }
+            fullMeasureDuration = c.stateIndex->calcMeasureDuration(c.measureIndex);
         }
         const auto start = c.elapsedTime;
         if (hooks.onFullMeasure) {
@@ -100,7 +129,9 @@ inline bool walkSequenceContent(Sequence sequence,
                         SequenceWalkContext& ctxRef,
                         auto&& self) -> bool
     {
-        for (const auto item : current) {
+        unsigned graceRunRemaining = 0; // grace events left in the current run of adjacent grace items
+        for (size_t itemIndex = 0; itemIndex < current.size(); ++itemIndex) {
+            const auto item = current[itemIndex];
             bool allowChildren = true;
 
             if (hooks.onItem) {
@@ -123,17 +154,30 @@ inline bool walkSequenceContent(Sequence sequence,
                     }
                 }
                 ctxRef.elapsedTime += actualDuration;
+                if (ctxRef.graceIndex > 0) {
+                    --ctxRef.graceIndex;
+                }
             } else if (item.type() == sequence::Grace::ContentTypeValue) {
+                const auto grace = item.get<sequence::Grace>();
+                if (graceRunRemaining == 0) {
+                    // MNX numbers every grace note before the primary event, so adjacent grace items form one run.
+                    for (size_t runIndex = itemIndex; runIndex < current.size()
+                         && current[runIndex].type() == sequence::Grace::ContentTypeValue; ++runIndex) {
+                        graceRunRemaining += static_cast<unsigned>(current[runIndex].get<sequence::Grace>().content().size());
+                    }
+                }
+                const auto graceEventCount = static_cast<unsigned>(grace.content().size()); // grace content holds only events
                 if (allowChildren) {
-                    const auto grace = item.get<sequence::Grace>();
                     SequenceWalkContext child = ctxRef;
                     child.timeRatio = 0;
                     child.inGrace = true;
+                    child.graceIndex = graceRunRemaining;
                     if (!self(grace.content(), child, self)) {
                         return false;
                     }
                     // Grace is time-neutral: elapsedTime does not change.
                 }
+                graceRunRemaining -= graceEventCount;
             } else if (item.type() == sequence::Tuplet::ContentTypeValue) {
                 const auto tuplet = item.get<sequence::Tuplet>();
                 if (allowChildren) {

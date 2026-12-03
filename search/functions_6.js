@@ -18,8 +18,9 @@ var searchData=
   ['getottavashift_15',['getOttavaShift',['../classmnx_1_1util_1_1EntityMap.html#abbbc9e36b74a1cb998782def2fd70295',1,'mnx::util::EntityMap']]],
   ['getsequence_16',['getSequence',['../classmnx_1_1sequence_1_1Event.html#a620b9ae602e819af5e752cb94f4c4dc4',1,'mnx::sequence::Event']]],
   ['getsequenceindex_17',['getSequenceIndex',['../classmnx_1_1sequence_1_1Event.html#a8f9eb9b91448c54ebb066c19291591fa',1,'mnx::sequence::Event']]],
-  ['gettypedobject_18',['getTypedObject',['../classmnx_1_1ContentArray.html#a68b3dbf590d5cf889816b625f59bf95a',1,'mnx::ContentArray']]],
-  ['global_19',['Global',['../classmnx_1_1Global.html#aaeb1b6a1c49ce86aa3a9c3a66b44db61',1,'mnx::Global']]],
-  ['grace_20',['Grace',['../classmnx_1_1sequence_1_1Grace.html#a5ca52231c3d8b4ef8695d794f69f12d7',1,'mnx::sequence::Grace::Grace(const DocumentDataPtr &amp;root, json_pointer pointer)'],['../classmnx_1_1sequence_1_1Grace.html#a72c92cc9dbfa2bac7ddfd1db78934c37',1,'mnx::sequence::Grace::Grace(Base &amp;parent, std::string_view key)']]],
-  ['group_21',['Group',['../classmnx_1_1layout_1_1Group.html#a84d843a885173fd0c6a42a849f373d36',1,'mnx::layout::Group']]]
+  ['getstateindex_18',['getStateIndex',['../classmnx_1_1Document.html#a88f013b2cb07db6a5f37d5808780a47d',1,'mnx::Document']]],
+  ['gettypedobject_19',['getTypedObject',['../classmnx_1_1ContentArray.html#a68b3dbf590d5cf889816b625f59bf95a',1,'mnx::ContentArray']]],
+  ['global_20',['Global',['../classmnx_1_1Global.html#aaeb1b6a1c49ce86aa3a9c3a66b44db61',1,'mnx::Global']]],
+  ['grace_21',['Grace',['../classmnx_1_1sequence_1_1Grace.html#a5ca52231c3d8b4ef8695d794f69f12d7',1,'mnx::sequence::Grace::Grace(const DocumentDataPtr &amp;root, json_pointer pointer)'],['../classmnx_1_1sequence_1_1Grace.html#a72c92cc9dbfa2bac7ddfd1db78934c37',1,'mnx::sequence::Grace::Grace(Base &amp;parent, std::string_view key)']]],
+  ['group_22',['Group',['../classmnx_1_1layout_1_1Group.html#a84d843a885173fd0c6a42a849f373d36',1,'mnx::layout::Group']]]
 ];

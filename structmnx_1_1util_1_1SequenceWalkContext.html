@@ -100,6 +100,12 @@ $(function(){initNavTree('structmnx_1_1util_1_1SequenceWalkContext.html','','str
 
 <p><code>#include &lt;<a class="el" href="WalkSequenceContent_8h_source.html">WalkSequenceContent.h</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:ae2252fe7acfa43dc9915e5045c25d721" id="r_ae2252fe7acfa43dc9915e5045c25d721"><td class="memItemLeft" align="right" valign="top"><a id="ae2252fe7acfa43dc9915e5045c25d721" name="ae2252fe7acfa43dc9915e5045c25d721"></a>
+<a class="el" href="structmnx_1_1TimelinePosition.html">TimelinePosition</a>&#160;</td><td class="memItemRight" valign="bottom"><b>position</b> () const</td></tr>
+<tr class="memdesc:ae2252fe7acfa43dc9915e5045c25d721"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current position, for state lookups such as <span class="tt">ctx.stateIndex-&gt;clefAt(partIndex, staff, ctx.position())</span>. In onEvent and onFullMeasure it is the position of that event or rest. <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a5a6599d4bdf33b65314c5d56972ad33c" id="r_a5a6599d4bdf33b65314c5d56972ad33c"><td class="memItemLeft" align="right" valign="top"><a id="a5a6599d4bdf33b65314c5d56972ad33c" name="a5a6599d4bdf33b65314c5d56972ad33c"></a>
@@ -111,10 +117,33 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a2358fc756b68494638f70274435ad718" id="r_a2358fc756b68494638f70274435ad718"><td class="memItemLeft" align="right" valign="top"><a id="a2358fc756b68494638f70274435ad718" name="a2358fc756b68494638f70274435ad718"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>inGrace</b> { false }</td></tr>
 <tr class="memdesc:a2358fc756b68494638f70274435ad718"><td class="mdescLeft">&#160;</td><td class="mdescRight">true while descending through grace note content <br /></td></tr>
+<tr class="memitem:a2806b48a6fd578d98afbfcb236154717" id="r_a2806b48a6fd578d98afbfcb236154717"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2806b48a6fd578d98afbfcb236154717">graceIndex</a> { 0 }</td></tr>
+<tr class="memitem:a4b0439a4826bb51c23db1aefff67f729" id="r_a4b0439a4826bb51c23db1aefff67f729"><td class="memItemLeft" align="right" valign="top"><a id="a4b0439a4826bb51c23db1aefff67f729" name="a4b0439a4826bb51c23db1aefff67f729"></a>
+const <a class="el" href="classmnx_1_1util_1_1StateIndex.html">StateIndex</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>stateIndex</b> { nullptr }</td></tr>
+<tr class="memdesc:a4b0439a4826bb51c23db1aefff67f729"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state index to read. If null, the walker uses the document's index during the walk, if there is one, and restores null when the walk ends, so a context never keeps a pointer to an index that may be rebuilt. The walker never builds an index; it needs one only for full-measure rests (to get the measure's duration). <br /></td></tr>
+<tr class="memitem:ab7f53eee7e4f19fe9942f937ca423c16" id="r_ab7f53eee7e4f19fe9942f937ca423c16"><td class="memItemLeft" align="right" valign="top"><a id="ab7f53eee7e4f19fe9942f937ca423c16" name="ab7f53eee7e4f19fe9942f937ca423c16"></a>
+size_t&#160;</td><td class="memItemRight" valign="bottom"><b>measureIndex</b> { 0 }</td></tr>
+<tr class="memdesc:ab7f53eee7e4f19fe9942f937ca423c16"><td class="mdescLeft">&#160;</td><td class="mdescRight">global measure index of the sequence being walked <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Traversal context passed through walkSequenceContent. </p>
-</div></div><!-- contents -->
+</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a2806b48a6fd578d98afbfcb236154717" name="a2806b48a6fd578d98afbfcb236154717"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2806b48a6fd578d98afbfcb236154717">&#9670;&#160;</a></span>graceIndex</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned mnx::util::SequenceWalkContext::graceIndex { 0 }</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>grace index of the current event within its grace item (0 for primary events) </p>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

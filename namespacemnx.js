@@ -24,6 +24,7 @@ var namespacemnx =
     [ "Fraction", "classmnx_1_1Fraction.html", "classmnx_1_1Fraction" ],
     [ "IdPair", "classmnx_1_1IdPair.html", "classmnx_1_1IdPair" ],
     [ "RhythmicPosition", "classmnx_1_1RhythmicPosition.html", "classmnx_1_1RhythmicPosition" ],
+    [ "TimelinePosition", "structmnx_1_1TimelinePosition.html", "structmnx_1_1TimelinePosition" ],
     [ "MeasureRhythmicPosition", "classmnx_1_1MeasureRhythmicPosition.html", "classmnx_1_1MeasureRhythmicPosition" ],
     [ "Interval", "classmnx_1_1Interval.html", "classmnx_1_1Interval" ],
     [ "KeySignature", "classmnx_1_1KeySignature.html", "classmnx_1_1KeySignature" ],

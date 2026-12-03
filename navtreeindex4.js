@@ -1,6 +1,5 @@
 var NAVTREEINDEX4 =
 {
-"classmnx_1_1part_1_1NonArpeggio.html#a7903a7dac531a68cddb23a67339e132f":[1,0,0,3,8,0],
 "classmnx_1_1part_1_1NonArpeggio.html#a7903a7dac531a68cddb23a67339e132f":[2,0,0,3,8,0],
 "classmnx_1_1part_1_1Ottava.html":[1,0,0,3,11],
 "classmnx_1_1part_1_1Ottava.html":[2,0,0,3,11],
@@ -249,5 +248,6 @@ var NAVTREEINDEX4 =
 "classmnx_1_1sequence_1_1Event.html#aec2746e705767cdc8486c66e4633c925":[1,0,0,0,38,19],
 "classmnx_1_1sequence_1_1Event.html#aec2746e705767cdc8486c66e4633c925":[2,0,0,0,38,19],
 "classmnx_1_1sequence_1_1Event.html#affe69e7696d92a46edb2f2502b865868":[1,0,0,0,38,8],
-"classmnx_1_1sequence_1_1Event.html#affe69e7696d92a46edb2f2502b865868":[2,0,0,0,38,8]
+"classmnx_1_1sequence_1_1Event.html#affe69e7696d92a46edb2f2502b865868":[2,0,0,0,38,8],
+"classmnx_1_1sequence_1_1EventLyricLine.html":[1,0,0,0,36]
 };

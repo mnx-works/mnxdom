@@ -28,10 +28,11 @@ var searchData=
   ['staffkey_25',['StaffKey',['../structmnx_1_1util_1_1StaffKey.html',1,'mnx::util']]],
   ['staffkeyhash_26',['StaffKeyHash',['../structmnx_1_1util_1_1StaffKeyHash.html',1,'mnx::util']]],
   ['staffsource_27',['StaffSource',['../classmnx_1_1layout_1_1StaffSource.html',1,'mnx::layout']]],
-  ['stress_28',['Stress',['../classmnx_1_1sequence_1_1Stress.html',1,'mnx::sequence']]],
-  ['stringconfig_29',['StringConfig',['../classmnx_1_1part_1_1StringConfig.html',1,'mnx::part']]],
-  ['stringinfo_30',['StringInfo',['../classmnx_1_1part_1_1StringInfo.html',1,'mnx::part']]],
-  ['strongaccent_31',['StrongAccent',['../classmnx_1_1sequence_1_1StrongAccent.html',1,'mnx::sequence']]],
-  ['support_32',['Support',['../classmnx_1_1MnxMetaData_1_1Support.html',1,'mnx::MnxMetaData']]],
-  ['system_33',['System',['../classmnx_1_1score_1_1System.html',1,'mnx::score']]]
+  ['stateindex_28',['StateIndex',['../classmnx_1_1util_1_1StateIndex.html',1,'mnx::util']]],
+  ['stress_29',['Stress',['../classmnx_1_1sequence_1_1Stress.html',1,'mnx::sequence']]],
+  ['stringconfig_30',['StringConfig',['../classmnx_1_1part_1_1StringConfig.html',1,'mnx::part']]],
+  ['stringinfo_31',['StringInfo',['../classmnx_1_1part_1_1StringInfo.html',1,'mnx::part']]],
+  ['strongaccent_32',['StrongAccent',['../classmnx_1_1sequence_1_1StrongAccent.html',1,'mnx::sequence']]],
+  ['support_33',['Support',['../classmnx_1_1MnxMetaData_1_1Support.html',1,'mnx::MnxMetaData']]],
+  ['system_34',['System',['../classmnx_1_1score_1_1System.html',1,'mnx::score']]]
 ];

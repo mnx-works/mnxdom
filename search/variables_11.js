@@ -15,8 +15,9 @@ var searchData=
   ['startid_12',['startId',['../structmnx_1_1IdPair_1_1Required.html#a403f6ecf7d28b7ad98b20082fc792772',1,'mnx::IdPair::Required']]],
   ['startindex_13',['startIndex',['../structmnx_1_1util_1_1LayoutSpan.html#a488e6f47db64d53b45f9980b665d3200',1,'mnx::util::LayoutSpan']]],
   ['startmeasure_14',['startMeasure',['../structmnx_1_1score_1_1MultimeasureRest_1_1Required.html#a9ec6f2aebe9a3912f1f22dc576ce0772',1,'mnx::score::MultimeasureRest::Required::startMeasure'],['../structmnx_1_1score_1_1System_1_1Required.html#a65291c3ae91e8979ed34658d6fc9420f',1,'mnx::score::System::Required::startMeasure']]],
-  ['step_15',['step',['../structmnx_1_1sequence_1_1Pitch_1_1Required.html#a1ec809463a7728ce2dc260d9fe7fcd29',1,'mnx::sequence::Pitch::Required']]],
-  ['string_16',['string',['../structmnx_1_1sequence_1_1NoteTablature_1_1Required.html#a793bac30cae4bd50c7aa7f46f5d686ab',1,'mnx::sequence::NoteTablature::Required']]],
-  ['syllabletext_17',['syllableText',['../structmnx_1_1sequence_1_1EventLyricLine_1_1Required.html#a3c848acb704f0daff8c474968851857a',1,'mnx::sequence::EventLyricLine::Required']]],
-  ['symbol_18',['symbol',['../structmnx_1_1sequence_1_1BracketEnclosure_1_1Required.html#ac3a22baf62d44f1203f5d8daa15b10f0',1,'mnx::sequence::BracketEnclosure::Required::symbol'],['../structmnx_1_1util_1_1LayoutSpan.html#a46bd3ffb9bb468f29dbc27c06280d01f',1,'mnx::util::LayoutSpan::symbol']]]
+  ['stateindex_15',['stateIndex',['../structmnx_1_1DocumentData.html#af760f3b3f61c1a3f6789a6b729de2909',1,'mnx::DocumentData::stateIndex'],['../structmnx_1_1util_1_1SequenceWalkContext.html#a4b0439a4826bb51c23db1aefff67f729',1,'mnx::util::SequenceWalkContext::stateIndex']]],
+  ['step_16',['step',['../structmnx_1_1sequence_1_1Pitch_1_1Required.html#a1ec809463a7728ce2dc260d9fe7fcd29',1,'mnx::sequence::Pitch::Required']]],
+  ['string_17',['string',['../structmnx_1_1sequence_1_1NoteTablature_1_1Required.html#a793bac30cae4bd50c7aa7f46f5d686ab',1,'mnx::sequence::NoteTablature::Required']]],
+  ['syllabletext_18',['syllableText',['../structmnx_1_1sequence_1_1EventLyricLine_1_1Required.html#a3c848acb704f0daff8c474968851857a',1,'mnx::sequence::EventLyricLine::Required']]],
+  ['symbol_19',['symbol',['../structmnx_1_1sequence_1_1BracketEnclosure_1_1Required.html#ac3a22baf62d44f1203f5d8daa15b10f0',1,'mnx::sequence::BracketEnclosure::Required::symbol'],['../structmnx_1_1util_1_1LayoutSpan.html#a46bd3ffb9bb468f29dbc27c06280d01f',1,'mnx::util::LayoutSpan::symbol']]]
 ];

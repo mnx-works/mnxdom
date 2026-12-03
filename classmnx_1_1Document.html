@@ -145,6 +145,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aaac7e336390a2f643de194fa12bbd085" id="r_aaac7e336390a2f643de194fa12bbd085"><td class="memItemLeft" align="right" valign="top"><a id="aaac7e336390a2f643de194fa12bbd085" name="aaac7e336390a2f643de194fa12bbd085"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasEntityMap</b> () const</td></tr>
 <tr class="memdesc:aaac7e336390a2f643de194fa12bbd085"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether an entity mapping currently exists. <br /></td></tr>
+<tr class="memitem:a23d8ae583bce5863c04fde9c6262de03" id="r_a23d8ae583bce5863c04fde9c6262de03"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23d8ae583bce5863c04fde9c6262de03">buildStateIndex</a> ()</td></tr>
+<tr class="memdesc:a23d8ae583bce5863c04fde9c6262de03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds or rebuilds the state index: time, key, clef, staff config and string config as they stand at any position in the document.  <br /></td></tr>
+<tr class="memitem:a88f013b2cb07db6a5f37d5808780a47d" id="r_a88f013b2cb07db6a5f37d5808780a47d"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classmnx_1_1util_1_1StateIndex.html">util::StateIndex</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88f013b2cb07db6a5f37d5808780a47d">getStateIndex</a> () const</td></tr>
+<tr class="memdesc:a88f013b2cb07db6a5f37d5808780a47d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a reference to the state index for the document.  <br /></td></tr>
+<tr class="memitem:ac1c9357b836dcf2f8942166f01cb01ff" id="r_ac1c9357b836dcf2f8942166f01cb01ff"><td class="memItemLeft" align="right" valign="top"><a id="ac1c9357b836dcf2f8942166f01cb01ff" name="ac1c9357b836dcf2f8942166f01cb01ff"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasStateIndex</b> () const</td></tr>
+<tr class="memdesc:ac1c9357b836dcf2f8942166f01cb01ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether a state index currently exists. <br /></td></tr>
 <tr class="memitem:a73f83b77d669ca5eee98160364804e5a" id="r_a73f83b77d669ca5eee98160364804e5a"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a73f83b77d669ca5eee98160364804e5a template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73f83b77d669ca5eee98160364804e5a">assignId</a> (T &amp;object, const std::string &amp;id)</td></tr>
 <tr class="memdesc:a73f83b77d669ca5eee98160364804e5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the id of <code class="param">object</code> and adds it to the entity mapping, creating the mapping if there is none.  <br /></td></tr>
@@ -400,7 +407,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Builds or rebuilds the entity map using IDs already collected by <a class="el" href="namespacemnx_1_1validation.html#a1ec51b3e638a9a6e8ac8f6e51273354c" title="Validates a parsed document and optionally collects its IDs.">validation::schemaValidate</a>. </p>
-<p>The map belongs to the document's shared data, so it is visible from every wrapper for this document, including the one returned by <a class="el" href="classmnx_1_1Base.html#af14d0aec0e1a12a893bc0bd2cc7880a9">Base::document</a> for any object in it. It is a snapshot: rebuild it after structural edits. Rebuilding replaces the map and invalidates references returned by <a class="el" href="#a90f5175ea60f1965a03c1a47ffa2f552" title="Gets a reference to the entity mapping instance for the document.">getEntityMap</a>. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The map belongs to the document's shared data, so it is visible from every wrapper for this document, including the one returned by <a class="el" href="classmnx_1_1Base.html#af14d0aec0e1a12a893bc0bd2cc7880a9">Base::document</a> for any object in it. It is a snapshot: rebuild it after structural edits. Rebuilding replaces the map and invalidates references returned by <a class="el" href="#a90f5175ea60f1965a03c1a47ffa2f552" title="Gets a reference to the entity mapping instance for the document.">getEntityMap</a>. This function also rebuilds the state index (see <a class="el" href="#a23d8ae583bce5863c04fde9c6262de03" title="Builds or rebuilds the state index: time, key, clef, staff config and string config as they stand at ...">buildStateIndex</a>), which the map uses for measure durations. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ids</td><td>Snapshot from this document, current for its IDs, locations and types. </td></tr>
     <tr><td class="paramname">policies</td><td>Controls construction of supplemental mappings such as ottavas. </td></tr>
@@ -414,6 +421,26 @@ template&lt;typename T&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a23d8ae583bce5863c04fde9c6262de03" name="a23d8ae583bce5863c04fde9c6262de03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23d8ae583bce5863c04fde9c6262de03">&#9670;&#160;</a></span>buildStateIndex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void mnx::Document::buildStateIndex </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Builds or rebuilds the state index: time, key, clef, staff config and string config as they stand at any position in the document. </p>
+<p>The index belongs to the document's shared data, so it is visible from every wrapper for this document. It needs no ids or entity map. It is a snapshot, accurate only for the document as it was when built: build it once the document is complete, and rebuild it after edits. The library never builds it implicitly; <a class="el" href="classmnx_1_1sequence_1_1Pitch.html#a6e455dc213f8643723953631dc87c539" title="Calculates the transposed version of this pitch, taking into account the part transposition for the p...">sequence::Pitch::calcTransposed</a> and util::walkSequenceContent (for full-measure rests) require it. Rebuilding replaces the index and invalidates references returned by <a class="el" href="#a88f013b2cb07db6a5f37d5808780a47d" title="Gets a reference to the state index for the document.">getStateIndex</a>. <a class="el" href="#a8feeb16526d31406a1a76a75546f24f1" title="Builds or rebuilds the entity map using IDs already collected by validation::schemaValidate.">buildEntityMapFromIndex</a> also rebuilds it. </p>
 
 </div>
 </div>
@@ -564,6 +591,39 @@ template&lt;typename Byte, typename = std::enable_if_t&lt;                      
 
 <p>Gets a reference to the entity mapping instance for the document. </p>
 <p>The reference is invalidated when the map is rebuilt. </p>
+
+</div>
+</div>
+<a id="a88f013b2cb07db6a5f37d5808780a47d" name="a88f013b2cb07db6a5f37d5808780a47d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88f013b2cb07db6a5f37d5808780a47d">&#9670;&#160;</a></span>getStateIndex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classmnx_1_1util_1_1StateIndex.html">util::StateIndex</a> &amp; mnx::Document::getStateIndex </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a reference to the state index for the document. </p>
+<p>The reference is invalidated when the index is rebuilt. </p><dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::logic_error</td><td>if no index has been built. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

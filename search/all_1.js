@@ -23,5 +23,7 @@ var searchData=
   ['brackets_20',['Brackets',['../namespacemnx.html#ad87d232993ca0466ba25263953d89626a16e127072878e35f572b8f19bdb4b686',1,'mnx']]],
   ['breathmark_21',['BreathMark',['../classmnx_1_1sequence_1_1BreathMark.html',1,'mnx::sequence']]],
   ['breathmarksymbol_22',['BreathMarkSymbol',['../namespacemnx.html#a987a8a31243b5d666217aa67e56fdc26',1,'mnx']]],
-  ['buildentitymapfromindex_23',['buildEntityMapFromIndex',['../classmnx_1_1Document.html#a8feeb16526d31406a1a76a75546f24f1',1,'mnx::Document']]]
+  ['build_23',['build',['../classmnx_1_1util_1_1StateIndex.html#abc48b5abab019693ece8c5b2cd7e7d93',1,'mnx::util::StateIndex']]],
+  ['buildentitymapfromindex_24',['buildEntityMapFromIndex',['../classmnx_1_1Document.html#a8feeb16526d31406a1a76a75546f24f1',1,'mnx::Document']]],
+  ['buildstateindex_25',['buildStateIndex',['../classmnx_1_1Document.html#a23d8ae583bce5863c04fde9c6262de03',1,'mnx::Document']]]
 ];

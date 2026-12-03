@@ -98,6 +98,7 @@ var annotated_dup =
         [ "StaffKeyHash", "structmnx_1_1util_1_1StaffKeyHash.html", "structmnx_1_1util_1_1StaffKeyHash" ],
         [ "LayoutSpanLabelRef", "structmnx_1_1util_1_1LayoutSpanLabelRef.html", "structmnx_1_1util_1_1LayoutSpanLabelRef" ],
         [ "LayoutSpan", "structmnx_1_1util_1_1LayoutSpan.html", "structmnx_1_1util_1_1LayoutSpan" ],
+        [ "StateIndex", "classmnx_1_1util_1_1StateIndex.html", "classmnx_1_1util_1_1StateIndex" ],
         [ "SequenceWalkContext", "structmnx_1_1util_1_1SequenceWalkContext.html", "structmnx_1_1util_1_1SequenceWalkContext" ],
         [ "SequenceWalkHooks", "structmnx_1_1util_1_1SequenceWalkHooks.html", "structmnx_1_1util_1_1SequenceWalkHooks" ]
       ] ],
@@ -156,6 +157,7 @@ var annotated_dup =
       [ "Fraction", "classmnx_1_1Fraction.html", "classmnx_1_1Fraction" ],
       [ "IdPair", "classmnx_1_1IdPair.html", "classmnx_1_1IdPair" ],
       [ "RhythmicPosition", "classmnx_1_1RhythmicPosition.html", "classmnx_1_1RhythmicPosition" ],
+      [ "TimelinePosition", "structmnx_1_1TimelinePosition.html", "structmnx_1_1TimelinePosition" ],
       [ "MeasureRhythmicPosition", "classmnx_1_1MeasureRhythmicPosition.html", "classmnx_1_1MeasureRhythmicPosition" ],
       [ "Interval", "classmnx_1_1Interval.html", "classmnx_1_1Interval" ],
       [ "KeySignature", "classmnx_1_1KeySignature.html", "classmnx_1_1KeySignature" ],

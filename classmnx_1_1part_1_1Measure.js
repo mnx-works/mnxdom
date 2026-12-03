@@ -1,7 +1,6 @@
 var classmnx_1_1part_1_1Measure =
 [
     [ "Measure", "classmnx_1_1part_1_1Measure.html#a1951c77305b8edb84b99411ae1d08e3a", null ],
-    [ "calcCurrentTime", "classmnx_1_1part_1_1Measure.html#ab3854c5c635345751c873b0429c12f87", null ],
     [ "getGlobalMeasure", "classmnx_1_1part_1_1Measure.html#ac53cd066f613f01c7a5d914a221022fc", null ],
     [ "MNX_OPTIONAL_CHILD", "classmnx_1_1part_1_1Measure.html#abc66ede69a7a34781ec4754fe7332f13", null ],
     [ "MNX_OPTIONAL_CHILD", "classmnx_1_1part_1_1Measure.html#abbf45cdd255052b39ece754a9243dd7b", null ],

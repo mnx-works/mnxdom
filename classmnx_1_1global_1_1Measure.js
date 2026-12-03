@@ -1,9 +1,6 @@
 var classmnx_1_1global_1_1Measure =
 [
     [ "calcBarlineType", "classmnx_1_1global_1_1Measure.html#acaf57dd54e79125d1daeff29ba450ab1", null ],
-    [ "calcCurrentKey", "classmnx_1_1global_1_1Measure.html#ac1b8e0959c5aafd0a23a23c663e2af6c", null ],
-    [ "calcCurrentKeyFields", "classmnx_1_1global_1_1Measure.html#a397f6b72c24cf4840ed9d79771b03037", null ],
-    [ "calcCurrentTime", "classmnx_1_1global_1_1Measure.html#a1bd736b2c877a7365956670ff363e302", null ],
     [ "calcVisibleNumber", "classmnx_1_1global_1_1Measure.html#a8aed2c5f9b7690e13b425e2640df7188", null ],
     [ "MNX_OPTIONAL_CHILD", "classmnx_1_1global_1_1Measure.html#a021e53c7e09b74563649864f56dacdb9", null ],
     [ "MNX_OPTIONAL_CHILD", "classmnx_1_1global_1_1Measure.html#ab467c8ef2da8ddf130c282be5b93f6c0", null ],

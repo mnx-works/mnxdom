@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['elapsedtime_0',['elapsedTime',['../structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a61970cddea0d7192cf8f35241cb49308',1,'mnx::util::EntityMap::EventInfo::elapsedTime'],['../structmnx_1_1util_1_1SequenceWalkContext.html#a5a6599d4bdf33b65314c5d56972ad33c',1,'mnx::util::SequenceWalkContext::elapsedTime']]],
+  ['elapsedtime_0',['elapsedTime',['../structmnx_1_1TimelinePosition.html#aa51ffde5c1573fddd85db6adc246dbc1',1,'mnx::TimelinePosition::elapsedTime'],['../structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a61970cddea0d7192cf8f35241cb49308',1,'mnx::util::EntityMap::EventInfo::elapsedTime'],['../structmnx_1_1util_1_1SequenceWalkContext.html#a5a6599d4bdf33b65314c5d56972ad33c',1,'mnx::util::SequenceWalkContext::elapsedTime']]],
   ['emplace_1',['emplace',['../classmnx_1_1Dictionary.html#a535c793d19a0c7df06b6513cf2e535f0',1,'mnx::Dictionary']]],
   ['empty_2',['empty',['../classmnx_1_1Base.html#aa4fe0451f9bf7d306870cae014eeffa1',1,'mnx::Base::empty()'],['../classmnx_1_1Array.html#a17fefed726b64971bf7c3ccc81a342c3',1,'mnx::Array::empty()'],['../classmnx_1_1Dictionary.html#a9ccc9de2e6826b8f9996bf520c646b2b',1,'mnx::Dictionary::empty()'],['../classmnx_1_1UniqueArray.html#a17fefed726b64971bf7c3ccc81a342c3',1,'mnx::UniqueArray::empty()']]],
   ['end_3',['End',['../namespacemnx.html#a55805e9c21a5eb737c16ba29e01f3afca87557f11575c0ad78e4e28abedc13b6e',1,'mnx']]],

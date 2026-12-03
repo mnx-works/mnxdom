@@ -327,9 +327,9 @@ const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">D
 </div><div class="memdoc">
 
 <p>Calculates the transposed version of this pitch, taking into account the part transposition for the part that contains this pitch. </p>
-<p>Works for any pitch within a part measure, including note pitches and the sounding pitches of string configs (for which it yields the written pitch of the string). </p><dl class="exception"><dt>Exceptions</dt><dd>
+<p>Works for any pitch within a part measure, including note pitches and the sounding pitches of string configs (for which it yields the written pitch of the string). For a transposed part, the key comes from the document's state index, which must be built and current (see <a class="el" href="classmnx_1_1Document.html#a23d8ae583bce5863c04fde9c6262de03" title="Builds or rebuilds the state index: time, key, clef, staff config and string config as they stand at ...">Document::buildStateIndex</a>). </p><dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
-    <tr><td class="paramname">std::logic_error</td><td>if the pitch is not contained in a part measure. </td></tr>
+    <tr><td class="paramname">std::logic_error</td><td>if the pitch is not contained in a part measure, or the part is transposed and the document has no state index. </td></tr>
   </table>
   </dd>
 </dl>

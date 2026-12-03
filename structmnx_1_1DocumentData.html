@@ -95,7 +95,7 @@ $(function(){initNavTree('structmnx_1_1DocumentData.html','','structmnx_1_1Docum
 </div><!--header-->
 <div class="contents">
 
-<p>Shared state for one MNX document: its JSON and the indexes derived from it.  
+<p>Shared state for one MNX document: its JSON and the indices derived from it.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="BaseTypes_8h_source.html">BaseTypes.h</a>&gt;</code></p>
@@ -108,10 +108,13 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4749f8d2b50a329f9b2c5ec56ea1243c" id="r_a4749f8d2b50a329f9b2c5ec56ea1243c"><td class="memItemLeft" align="right" valign="top"><a id="a4749f8d2b50a329f9b2c5ec56ea1243c" name="a4749f8d2b50a329f9b2c5ec56ea1243c"></a>
 std::shared_ptr&lt; <a class="el" href="classmnx_1_1util_1_1EntityMap.html">util::EntityMap</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>entityMap</b></td></tr>
 <tr class="memdesc:a4749f8d2b50a329f9b2c5ec56ea1243c"><td class="mdescLeft">&#160;</td><td class="mdescRight">the entity map, if one has been built or created by assignId <br /></td></tr>
+<tr class="memitem:af760f3b3f61c1a3f6789a6b729de2909" id="r_af760f3b3f61c1a3f6789a6b729de2909"><td class="memItemLeft" align="right" valign="top"><a id="af760f3b3f61c1a3f6789a6b729de2909" name="af760f3b3f61c1a3f6789a6b729de2909"></a>
+std::shared_ptr&lt; <a class="el" href="classmnx_1_1util_1_1StateIndex.html">util::StateIndex</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>stateIndex</b></td></tr>
+<tr class="memdesc:af760f3b3f61c1a3f6789a6b729de2909"><td class="mdescLeft">&#160;</td><td class="mdescRight">the state index, if one has been built <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Shared state for one MNX document: its JSON and the indexes derived from it. </p>
-<p>Every DOM wrapper for a document holds the same instance, so anything stored here (such as the entity map) is visible from every object, including the one returned by <a class="el" href="classmnx_1_1Base.html#af14d0aec0e1a12a893bc0bd2cc7880a9">Base::document</a>. Caches stored here must hold <span class="tt"><a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d" title="JSON pointer class for MNX.">json_pointer</a></span> values rather than DOM wrappers, because a wrapper owns its <a class="el" href="structmnx_1_1DocumentData.html" title="Shared state for one MNX document: its JSON and the indexes derived from it.">DocumentData</a> and would keep the document alive in an ownership cycle. </p>
+<div class="textblock"><p>Shared state for one MNX document: its JSON and the indices derived from it. </p>
+<p>Every DOM wrapper for a document holds the same instance, so anything stored here (such as the entity map and the state index) is visible from every object, including the one returned by <a class="el" href="classmnx_1_1Base.html#af14d0aec0e1a12a893bc0bd2cc7880a9">Base::document</a>. Caches stored here must hold <span class="tt"><a class="el" href="namespacemnx.html#a457dbaf3b64a0013d028909dce89952d" title="JSON pointer class for MNX.">json_pointer</a></span> values rather than DOM wrappers, because a wrapper owns its <a class="el" href="structmnx_1_1DocumentData.html" title="Shared state for one MNX document: its JSON and the indices derived from it.">DocumentData</a> and would keep the document alive in an ownership cycle. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

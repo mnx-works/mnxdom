@@ -302,6 +302,8 @@ var hierarchy =
     [ "mnx::util::SequenceWalkHooks", "structmnx_1_1util_1_1SequenceWalkHooks.html", null ],
     [ "mnx::util::StaffKey", "structmnx_1_1util_1_1StaffKey.html", null ],
     [ "mnx::util::StaffKeyHash", "structmnx_1_1util_1_1StaffKeyHash.html", null ],
+    [ "mnx::util::StateIndex", "classmnx_1_1util_1_1StateIndex.html", null ],
+    [ "mnx::TimelinePosition", "structmnx_1_1TimelinePosition.html", null ],
     [ "music_theory::Transposer", "classmusic__theory_1_1Transposer.html", null ],
     [ "mnx::validation::ValidationResult", "structmnx_1_1validation_1_1ValidationResult.html", [
       [ "mnx::validation::SchemaValidationResult", "structmnx_1_1validation_1_1SchemaValidationResult.html", null ],

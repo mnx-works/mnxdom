@@ -45,7 +45,8 @@ var NAVTREE =
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Typedefs", "functions_type.html", null ],
-        [ "Enumerations", "functions_enum.html", null ]
+        [ "Enumerations", "functions_enum.html", null ],
+        [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -57,15 +58,15 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BaseTypes_8h_source.html",
-"classmnx_1_1IdPair.html#af76575a6dfcc28c9ec93f0977ac34800",
-"classmnx_1_1StaffConfig.html",
-"classmnx_1_1layout_1_1Staff.html#a1b8a3d09c6c6ded0280ea949b1b4ae1e",
+"classmnx_1_1IdPair.html",
+"classmnx_1_1SimpleType.html#a29b6644f123c75ff721f501ce18486e4",
+"classmnx_1_1layout_1_1Staff.html",
 "classmnx_1_1part_1_1NonArpeggio.html#a7903a7dac531a68cddb23a67339e132f",
 "classmnx_1_1sequence_1_1EventLyricLine.html",
 "classmnx_1_1sequence_1_1Space.html",
-"namespacemnx.html#a20eecc3eed798a3f30f6c488465deca8a32abe17880f303bea4930ed270e0181e",
-"structmnx_1_1FractionValue.html#a513f0073f45175e862a905dd176bd1c2",
-"structmnx_1_1sequence_1_1Notehead_1_1Required.html"
+"namespacemnx.html#a135331c929c8b377e5866fdbe1b28cc4",
+"structmnx_1_1EntityMapPolicies.html#a585bbaf2efe5eaed4afe405a8d90d1e9",
+"structmnx_1_1sequence_1_1BracketEnclosure_1_1Required.html#ac3a22baf62d44f1203f5d8daa15b10f0"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

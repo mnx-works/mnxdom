@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['elapsedtime_0',['elapsedTime',['../structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a61970cddea0d7192cf8f35241cb49308',1,'mnx::util::EntityMap::EventInfo::elapsedTime'],['../structmnx_1_1util_1_1SequenceWalkContext.html#a5a6599d4bdf33b65314c5d56972ad33c',1,'mnx::util::SequenceWalkContext::elapsedTime']]],
+  ['elapsedtime_0',['elapsedTime',['../structmnx_1_1TimelinePosition.html#aa51ffde5c1573fddd85db6adc246dbc1',1,'mnx::TimelinePosition::elapsedTime'],['../structmnx_1_1util_1_1EntityMap_1_1EventInfo.html#a61970cddea0d7192cf8f35241cb49308',1,'mnx::util::EntityMap::EventInfo::elapsedTime'],['../structmnx_1_1util_1_1SequenceWalkContext.html#a5a6599d4bdf33b65314c5d56972ad33c',1,'mnx::util::SequenceWalkContext::elapsedTime']]],
   ['endid_1',['endId',['../structmnx_1_1IdPair_1_1Required.html#af97a978fd7e078f6722aea50e53bbe0e',1,'mnx::IdPair::Required']]],
   ['endindex_2',['endIndex',['../structmnx_1_1util_1_1LayoutSpan.html#ac1bf0dd789bab3ee669a6862311b3d05',1,'mnx::util::LayoutSpan']]],
   ['endmeasureid_3',['endMeasureId',['../structmnx_1_1part_1_1DynamicGradual_1_1Required.html#a01315a362273a066b984420d98d43c35',1,'mnx::part::DynamicGradual::Required::endMeasureId'],['../structmnx_1_1part_1_1Ottava_1_1Required.html#a1fcdcb9bc465992dfab3f1630ef135c7',1,'mnx::part::Ottava::Required::endMeasureId']]],

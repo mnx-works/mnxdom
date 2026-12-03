@@ -1,6 +1,5 @@
 var NAVTREEINDEX5 =
 {
-"classmnx_1_1sequence_1_1EventLyricLine.html":[1,0,0,0,36],
 "classmnx_1_1sequence_1_1EventLyricLine.html":[2,0,0,0,36],
 "classmnx_1_1sequence_1_1EventLyricLine.html#a5c2f7677d4491667ea06483e9ac268bb":[1,0,0,0,36,5],
 "classmnx_1_1sequence_1_1EventLyricLine.html#a5c2f7677d4491667ea06483e9ac268bb":[2,0,0,0,36,5],
@@ -249,5 +248,6 @@ var NAVTREEINDEX5 =
 "classmnx_1_1sequence_1_1Slur.html#aedf00ae81ad9f4070e60e3fe6841ae3b":[1,0,0,0,23,1],
 "classmnx_1_1sequence_1_1Slur.html#aedf00ae81ad9f4070e60e3fe6841ae3b":[2,0,0,0,23,1],
 "classmnx_1_1sequence_1_1SoftAccent.html":[1,0,0,0,5],
-"classmnx_1_1sequence_1_1SoftAccent.html":[2,0,0,0,5]
+"classmnx_1_1sequence_1_1SoftAccent.html":[2,0,0,0,5],
+"classmnx_1_1sequence_1_1Space.html":[1,0,0,0,39]
 };

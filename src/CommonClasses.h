@@ -25,6 +25,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <limits>
+#include <optional>
 #include <type_traits>
 
 #include "BaseTypes.h"
@@ -544,6 +545,58 @@ public:
                                                         ///< (0 is the primary, and then count to the left.)
 
     inline static constexpr std::string_view JsonSchemaTypeName = "rhythmic-position";     ///< required for mapping
+};
+
+/**
+ * @brief An index-based position on the score's timeline: a global measure index, an elapsed time
+ * within that measure and a grace index. It orders positions, for example as a map key.
+ *
+ * Positions use the global measure index rather than the measure id, so they work for documents without ids.
+ * Within a measure they are ordered by elapsed time, then by grace index, as in RhythmicPosition. Grace indices
+ * count backwards from the primary event (0), so at the same elapsed time a higher grace index comes first. A
+ * position with no grace index is the first grace position at its elapsed time, or the primary event if there
+ * are no grace notes, so it comes before every grace index.
+ */
+struct TimelinePosition
+{
+    size_t measureIndex{};                  ///< Global measure index.
+    FractionValue elapsedTime{ 0 };         ///< Metric position within the measure (elapsed time since its start).
+    std::optional<unsigned> graceIndex;     ///< Grace index: 0 is the primary event, higher values are earlier grace notes.
+
+    /// @brief Returns the position at the start of a measure.
+    [[nodiscard]] static TimelinePosition measureStart(size_t measureIndex)
+    { return TimelinePosition{ measureIndex, FractionValue(0), std::nullopt }; }
+
+    /// @brief Returns the position of an MNX rhythmic position in a measure, or the start of the measure if there is none.
+    [[nodiscard]] static TimelinePosition fromRhythmicPosition(size_t measureIndex, const std::optional<RhythmicPosition>& position)
+    {
+        if (!position) {
+            return measureStart(measureIndex);
+        }
+        return TimelinePosition{ measureIndex, position->fraction(), position->graceIndex() };
+    }
+
+    /// @brief Orders positions, for use as a map key.
+    [[nodiscard]] friend bool operator<(const TimelinePosition& lhs, const TimelinePosition& rhs)
+    {
+        if (lhs.measureIndex != rhs.measureIndex) {
+            return lhs.measureIndex < rhs.measureIndex;
+        }
+        if (lhs.elapsedTime != rhs.elapsedTime) {
+            return lhs.elapsedTime < rhs.elapsedTime;
+        }
+        if (lhs.graceIndex == rhs.graceIndex) {
+            return false;
+        }
+        if (!lhs.graceIndex || !rhs.graceIndex) {
+            return !lhs.graceIndex; // no grace index comes first
+        }
+        return lhs.graceIndex.value() > rhs.graceIndex.value();
+    }
+
+    /// @brief Returns whether two positions are the same.
+    [[nodiscard]] friend bool operator==(const TimelinePosition& lhs, const TimelinePosition& rhs)
+    { return lhs.measureIndex == rhs.measureIndex && lhs.elapsedTime == rhs.elapsedTime && lhs.graceIndex == rhs.graceIndex; }
 };
 
 /**

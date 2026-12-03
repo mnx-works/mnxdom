@@ -417,18 +417,6 @@ public:
     /// @return The visible measure number. MNX currenty does not provide a mechanism to exclude a measure from numbering.
     [[nodiscard]] int calcVisibleNumber() const;
 
-    /// @brief Calculates the current time signature by searching backwards.
-    /// @return The current time signature or std::nullopt if none found.
-    [[nodiscard]] std::optional<TimeSignature> calcCurrentTime() const;
-
-    /// @brief Calculates the current key signature by searching backwards.
-    /// @return The current key signature or or std::nullopt if none found.
-    [[nodiscard]] std::optional<KeySignature> calcCurrentKey() const;
-
-    /// @brief Get the fields of the current key signature.
-    /// @return The current key fields if found, otherwise the fields for key with no accidentals.
-    [[nodiscard]] KeySignature::Required calcCurrentKeyFields() const;
-
     inline static constexpr std::string_view JsonSchemaTypeName = "measure-global";     ///< required for mapping
 };
 

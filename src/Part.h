@@ -659,10 +659,6 @@ public:
     /// @throws std::logic_error if the global measure does not exist.
     [[nodiscard]] mnx::global::Measure getGlobalMeasure() const;
 
-    /// @brief Calculates the time signature at this measure.
-    /// @return The time signagure or std::nullopt if none.
-    [[nodiscard]] std::optional<TimeSignature> calcCurrentTime() const;
-
     inline static constexpr std::string_view JsonSchemaTypeName = "part-measure";     ///< required for mapping
 };
 

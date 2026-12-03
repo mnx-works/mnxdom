@@ -110,11 +110,14 @@ TEST(Global, TimeSigFraction)
 
     auto measures = doc.global().measures();
     ASSERT_FALSE(measures.empty());
-    auto measureTime = measures[0].calcCurrentTime();
+    doc.buildStateIndex();
+    const auto& states = doc.getStateIndex();
+    auto measureTime = states.timeAt(0);
     ASSERT_TRUE(measureTime);
     auto measureDura = mnx::FractionValue(measureTime.value());
     EXPECT_EQ(measureDura.numerator(), 6);
     EXPECT_EQ(measureDura.denominator(), 8);
+    EXPECT_EQ(states.calcMeasureDuration(0), measureDura);
 }
 
 TEST(Global, DuplicateLyricLineOrder)

@@ -32,7 +32,7 @@
  * 
  * Features include:
  * - Implemented with an underlying nlohmann JSON document. No class-level serializing to/from JSON is required.
- * - Lightweight class definitions contain only the shared document data (the JSON plus derived indexes such as the entity map)
+ * - Lightweight class definitions contain only the shared document data (the JSON plus derived indices such as the entity map)
  *   and a json_pointer to the object. (See @ref mnx::Base and @ref mnx::DocumentData.)
  * - Validation routines for both the MNX JSON schema and semantic validation.
  *
@@ -67,6 +67,7 @@
 #include "Score.h"
 #include "Document.h"
 #include "validation/Validation.h"
+#include "util/StateIndex.h"
 #include "util/EntityMap.h"
 #include "util/LayoutHelpers.h"
 #include "util/WalkSequenceContent.h"

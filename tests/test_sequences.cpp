@@ -163,14 +163,14 @@ void checkSequence(const part::Measure& measure, size_t contentIdx, int expected
     EXPECT_EQ(firstTransPitch.octave, expected1stTransPitch.octave) << "transposed pitch octave does not match expected value";
     EXPECT_EQ(firstTransPitch.alter, expected1stTransPitch.alter) << "transposed pitch alter does not match expected value";
 
-    auto globalMeasure = measure.getGlobalMeasure();
     auto part = measure.getEnclosingElement<Part>();
     ASSERT_TRUE(part);
+    const auto concertKey = measure.document().getStateIndex().calcKeyFields(measure.calcArrayIndex());
     auto expectedTranKeySig = KeySignature::make(expectedTranKeyFifths);
     if (auto partTran = part->transposition()) {
-        EXPECT_EQ(partTran->calcTransposedKey(globalMeasure.calcCurrentKeyFields()).fifths, expectedTranKeySig.fifths) << "transposed key does not match expected value";
+        EXPECT_EQ(partTran->calcTransposedKey(concertKey).fifths, expectedTranKeySig.fifths) << "transposed key does not match expected value";
     } else {
-        EXPECT_EQ(globalMeasure.calcCurrentKeyFields().fifths, expectedTranKeySig.fifths) << "concert key does not match expected value";
+        EXPECT_EQ(concertKey.fifths, expectedTranKeySig.fifths) << "concert key does not match expected value";
     }
 }
 
@@ -180,6 +180,7 @@ TEST(TestSequences, TransposedPitches)
     std::filesystem::path inputPath = getInputPath() / "test_cases" / "key7-7-wrapped.json";
     auto doc = mnx::Document::create(inputPath);
     fullValidate(doc, inputPath);
+    doc.buildStateIndex();
 
     ASSERT_GE(doc.parts().size(), 4);
     ASSERT_GE(doc.global().measures().size(), 2);
@@ -212,6 +213,7 @@ TEST(TestSequences, TransposedPitchesNoWrap)
     std::filesystem::path inputPath = getInputPath() / "test_cases" / "key7-7.json";
     auto doc = mnx::Document::create(inputPath);
     fullValidate(doc, inputPath);
+    doc.buildStateIndex();
 
     ASSERT_GE(doc.parts().size(), 4);
     ASSERT_GE(doc.global().measures().size(), 2);
@@ -244,6 +246,7 @@ TEST(TestSequences, TransposedPitchesEnharmonics)
     const auto inputPath = getInputPath() / "test_cases" / "enharmonics.mnx";
     auto doc = mnx::Document::create(inputPath);
     fullValidate(doc, inputPath);
+    doc.buildStateIndex();
 
     ASSERT_EQ(doc.parts().size(), 1);
     const auto part = doc.parts()[0];
@@ -345,6 +348,7 @@ TEST(TestSequences, StringConfigs)
     auto event = sequence.content().appendEvent(NoteValueBase::Whole);
     auto note = event.ensure_notes().append(sequence::Pitch::make(NoteStep::A, 2));
     EXPECT_TRUE(validation::schemaValidate(doc));
+    doc.buildStateIndex(); // the document is complete; calcTransposed reads the key from the index
 
     // String pitches are transposed exactly like note pitches in the same part measure.
     EXPECT_TRUE(strings[4].pitch().isSamePitch(note.pitch().calcTransposed()));
@@ -402,6 +406,7 @@ TEST(TestSequences, WalkFullMeasureRest)
         return true;
     };
 
+    doc.buildStateIndex(); // a full-measure rest takes its duration from the index
     const bool walked = util::walkSequenceContent(sequence, hooks, &ctx);
     ASSERT_TRUE(walked);
     EXPECT_EQ(fullMeasureCalls, 1);

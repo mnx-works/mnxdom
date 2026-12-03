@@ -40,6 +40,8 @@
 
 namespace mnx::util {
 
+class StateIndex;
+
 namespace detail {
 #ifndef DOXYGEN_SHOULD_IGNORE_THIS
 
@@ -188,6 +190,10 @@ public:
         FractionValue elapsedTime;           ///< Elapsed metric time within the measure
         FractionValue actualDuration;        ///< Duration after tuplet and tremolo scaling; zero for grace notes
         std::optional<unsigned> graceIndex;  ///< Canonical grace position
+
+        /// @brief The event's position, for lookups in the document's StateIndex. An event that is not a grace
+        /// note is the primary event, grace index 0 (no grace index in a TimelinePosition means its first grace position).
+        [[nodiscard]] TimelinePosition position() const { return TimelinePosition{ measureIndex, elapsedTime, graceIndex.value_or(0) }; }
     };
 
     /// @brief Where an id lives in the document and what kind of object carries it.
@@ -269,10 +275,12 @@ private:
     /// @brief Builds a complete entity map for a document without installing it in the document.
     /// @param document The document to map.
     /// @param ids Snapshot from this document, current for its IDs, locations and types.
+    /// @param states State index for this document, current with it. It supplies measure durations.
     /// @param policies Controls construction of supplemental mappings such as ottavas.
     /// @param errorHandler Optional handler for mapping errors. It is kept by the map for later lookups.
     /// @throws mapping_error on duplicate keys when no handler is supplied.
     [[nodiscard]] static std::shared_ptr<EntityMap> build(const Document& document, const DocumentIdIndex& ids,
+                                                          const std::shared_ptr<const StateIndex>& states,
                                                           EntityMapPolicies policies,
                                                           const std::optional<ErrorHandler>& errorHandler);
 

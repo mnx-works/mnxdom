@@ -98,12 +98,16 @@ public:
     /// The validator's own entity map. It is never installed in the document, so validation does not replace
     /// a map the caller built. Validation code must use this rather than `document().getEntityMap()`.
     std::shared_ptr<const util::EntityMap> entities;
+    /// The validator's own state index, built fresh for the same reason. Sequence walks are given it,
+    /// so validation never builds or reads a state index installed in the document.
+    std::shared_ptr<const util::StateIndex> states;
     bool hasGlobalLyrics{}; ///< set by validateGlobal
 
     /// Builds the validator's private entity map. Mapping errors are reported as validation errors.
     void buildEntities(const DocumentIdIndex& ids)
     {
-        entities = util::EntityMap::build(document, ids, {}, [this](const std::string& message, const Base& location) {
+        states = util::StateIndex::build(document);
+        entities = util::EntityMap::build(document, ids, states, {}, [this](const std::string& message, const Base& location) {
             addError(message, location);
         });
     }
@@ -129,7 +133,9 @@ private:
     void validateNonArpeggios(const mnx::part::Measure& measure, const mnx::Array<mnx::part::NonArpeggio>& nonArpeggios);
     void validateBeams(const mnx::Array<mnx::part::Beam>& beams, unsigned depth);
     void validateMeasureRepeats(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
-    void validateTablature(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
+    void validateStringConfigs(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
+    void validateNoteTab(const mnx::sequence::Note& note, const mnx::sequence::NoteTablature& tab,
+        const mnx::sequence::Event& event, const mnx::Part& part);
     void validateOttavas(const mnx::part::Measure& measure, const mnx::Array<mnx::part::Ottava>& ottavas);
     void validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef);
     void validateStaffSources(const mnx::Array<mnx::layout::StaffSource>& sources, const Base& owner,
@@ -202,7 +208,7 @@ void SemanticValidator::validateNavigation()
         codas += measure.coda().has_value();
     }
     for (const auto measure : measures) {
-        const auto time = measure.calcCurrentTime();
+        const auto time = states->timeAt(measure.calcArrayIndex());
         const auto checkLocation = [&](const auto& object) {
             const auto onset = object.location().fraction();
             // Fractions are unsigned; nonnegative encoding is checked by schema validation.
@@ -451,6 +457,9 @@ void SemanticValidator::validateSequenceContent(const mnx::sequence::SequenceCon
                     }
                     if (const auto ties = note.ties()) {
                         validateTies(ties.value(), note);
+                    }
+                    if (const auto tab = note.tab()) {
+                        validateNoteTab(note, tab.value(), event, part.value());
                     }
                 }
             }
@@ -750,28 +759,12 @@ void SemanticValidator::validateParts()
         const int staffCount = part.staves();
         if (numPartMeasures > 0) {
             const auto firstMeasure = measures[0];
-            std::vector<bool> staffHasInitialClef(static_cast<size_t>(staffCount) + 1, false);
-            if (auto clefs = firstMeasure.clefs()) {
-                for (const auto clef : clefs.value()) {
-                    const int staffNumber = clef.staff();
-                    if (staffNumber < 1 || staffNumber > staffCount) {
-                        continue;
-                    }
-                    bool atMeasureStart = true;
-                    if (const auto position = clef.position()) {
-                        const FractionValue offset = position->fraction();
-                        if (offset != FractionValue(0, 1)) {
-                            atMeasureStart = false;
-                        }
-                    }
-                    if (atMeasureStart) {
-                        staffHasInitialClef[static_cast<size_t>(staffNumber)] = true;
-                    }
-                }
-            }
+            // A clef at the start of the first measure, at any grace index, is in effect at its primary position.
+            const TimelinePosition firstPrimary{ 0, FractionValue(0), 0u };
             for (int staffNumber = 1; staffNumber <= staffCount; ++staffNumber) {
+                const bool hasInitialClef = states->clefAt(part.calcArrayIndex(), staffNumber, firstPrimary).has_value();
                 /// @todo eventually we should not skip part.kit, but mnx currently has no percussion clef.
-                if (!part.kit() && !staffHasInitialClef[static_cast<size_t>(staffNumber)]) {
+                if (!part.kit() && !hasInitialClef) {
                     addError("Missing clef at the beginning of staff " + std::to_string(staffNumber) +
                                  " in part " + part.id_or("<no-id>") + " (first measure).",
                              firstMeasure);
@@ -779,7 +772,7 @@ void SemanticValidator::validateParts()
             }
         }
         validateMeasureRepeats(part, measures);
-        validateTablature(part, measures);
+        validateStringConfigs(part, measures);
         // first pass: validateSequenceContent creates the eventList and the noteList
         for (const auto measure : measures) {
             std::unordered_map<std::string, std::string> measureVoices;
@@ -817,12 +810,7 @@ void SemanticValidator::validateParts()
                     }
                 }
             }
-            auto measureTime = [&]() -> FractionValue {
-                if (auto time = measure.calcCurrentTime()) {
-                    return time.value();
-                }
-                return FractionValue(4, 4);
-            }();
+            const FractionValue measureTime = states->calcMeasureDuration(measure.calcArrayIndex());
             for (const auto sequence : measure.sequences()) {
                 if (sequence.staff() > part.staves()) {
                     addError("Sequence references non-existent part staff for part " + part.id_or("<no-id>") + ".", sequence);
@@ -859,91 +847,52 @@ void SemanticValidator::validateParts()
     }
 }
 
-void SemanticValidator::validateTablature(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures)
+void SemanticValidator::validateStringConfigs(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures)
 {
-    struct ActiveStringConfig
-    {
-        size_t measureIndex;
-        FractionValue position;
-        std::vector<int> stringMidiKeys; ///< sounding pitch of each open string, top string first
-    };
-    std::vector<ActiveStringConfig> configs;
-    const auto measureLength = [](const mnx::part::Measure& measure) -> FractionValue {
-        if (const auto time = measure.calcCurrentTime()) {
-            return static_cast<FractionValue>(time.value());
-        }
-        return FractionValue(4, 4);
-    };
     for (const auto measure : measures) {
         if (const auto stringConfigs = measure.stringConfigs()) {
+            const FractionValue measureLength = states->calcMeasureDuration(measure.calcArrayIndex());
             for (const auto stringConfig : stringConfigs.value()) {
                 const FractionValue position = stringConfig.position() ? stringConfig.position()->fraction() : FractionValue(0);
-                if (position >= measureLength(measure)) {
+                if (position >= measureLength) {
                     addError("String config is positioned at or past the end of the measure in part "
                         + part.id_or("<no-id>") + ".", stringConfig);
                 }
-                std::vector<int> stringMidiKeys;
-                for (const auto stringInfo : stringConfig.config().strings()) {
-                    stringMidiKeys.push_back(music_theory::calcMidiKey(util::toMusicTheoryPitch(stringInfo.pitch())));
-                }
-                configs.push_back({ measure.calcArrayIndex(), position, std::move(stringMidiKeys) });
             }
         }
     }
-    // Configs are already in measure order; sort by position within each measure.
-    std::stable_sort(configs.begin(), configs.end(), [](const ActiveStringConfig& a, const ActiveStringConfig& b) {
-        return a.measureIndex < b.measureIndex || (a.measureIndex == b.measureIndex && a.position < b.position);
-    });
+}
 
-    const auto findActiveConfig = [&](size_t measureIndex, const FractionValue& position) -> std::optional<ActiveStringConfig> {
-        std::optional<ActiveStringConfig> result;
-        for (const auto& config : configs) {
-            if (config.measureIndex > measureIndex || (config.measureIndex == measureIndex && config.position > position)) {
-                break;
-            }
-            result = config;
-        }
-        return result;
-    };
-
-    for (const auto measure : measures) {
-        const size_t measureIndex = measure.calcArrayIndex();
-        for (const auto sequence : measure.sequences()) {
-            util::SequenceWalkHooks hooks;
-            hooks.onEvent = [&](const sequence::Event& event, const FractionValue& startDuration,
-                                const FractionValue&, util::SequenceWalkContext&) -> bool {
-                const auto notes = event.notes();
-                if (!notes) {
-                    return true;
-                }
-                for (const auto note : notes.value()) {
-                    const auto tab = note.tab();
-                    if (!tab) {
-                        continue;
-                    }
-                    const auto active = findActiveConfig(measureIndex, startDuration);
-                    if (!active) {
-                        addError("Note \"" + note.id_or("<no-id>") + "\" has tablature but no string config is active in part "
-                            + part.id_or("<no-id>") + ".", tab.value());
-                    } else if (tab->string() > 0 && static_cast<size_t>(tab->string()) > active->stringMidiKeys.size()) {
-                        addError("Note \"" + note.id_or("<no-id>") + "\" has tablature on string "
-                            + std::to_string(tab->string()) + ", but the active string config in part "
-                            + part.id_or("<no-id>") + " has only " + std::to_string(active->stringMidiKeys.size()) + " strings.", tab.value());
-                    } else if (const auto fret = tab->fret(); fret && tab->string() > 0) {
-                        // String pitches and note pitches are both sounding pitches.
-                        const int openString = active->stringMidiKeys[static_cast<size_t>(tab->string() - 1)];
-                        const int fretted = openString + static_cast<int>(fret.value());
-                        const int notePitch = music_theory::calcMidiKey(util::toMusicTheoryPitch(note.pitch()));
-                        if (fretted != notePitch) {
-                            addError("Note \"" + note.id_or("<no-id>") + "\" has tablature string " + std::to_string(tab->string())
-                                + ", fret " + std::to_string(fret.value()) + " (MIDI " + std::to_string(fretted)
-                                + "), which does not match its pitch (MIDI " + std::to_string(notePitch) + ").", tab.value());
-                        }
-                    }
-                }
-                return true;
-            };
-            util::walkSequenceContent(sequence, hooks);
+void SemanticValidator::validateNoteTab(const mnx::sequence::Note& note, const mnx::sequence::NoteTablature& tab,
+    const mnx::sequence::Event& event, const mnx::Part& part)
+{
+    // The entity map has no timing for events it could not place, such as those in part measures past the last
+    // global measure; validateParts reports those.
+    const auto eventInfo = entities->tryGetEventInfo(event);
+    if (!eventInfo) {
+        return;
+    }
+    const auto activeStringConfig = states->stringConfigAt(part.calcArrayIndex(), eventInfo->position());
+    if (!activeStringConfig) {
+        addError("Note \"" + note.id_or("<no-id>") + "\" has tablature but no string config is active in part "
+            + part.id_or("<no-id>") + ".", tab);
+        return;
+    }
+    const auto strings = activeStringConfig->strings();
+    if (tab.string() > 0 && static_cast<size_t>(tab.string()) > strings.size()) {
+        addError("Note \"" + note.id_or("<no-id>") + "\" has tablature on string "
+            + std::to_string(tab.string()) + ", but the active string config in part "
+            + part.id_or("<no-id>") + " has only " + std::to_string(strings.size()) + " strings.", tab);
+    } else if (const auto fret = tab.fret(); fret && tab.string() > 0) {
+        // String pitches and note pitches are both sounding pitches.
+        const auto stringPitch = strings[static_cast<size_t>(tab.string() - 1)].pitch();
+        const int openString = music_theory::calcMidiKey(util::toMusicTheoryPitch(stringPitch));
+        const int fretted = openString + static_cast<int>(fret.value());
+        const int notePitch = music_theory::calcMidiKey(util::toMusicTheoryPitch(note.pitch()));
+        if (fretted != notePitch) {
+            addError("Note \"" + note.id_or("<no-id>") + "\" has tablature string " + std::to_string(tab.string())
+                + ", fret " + std::to_string(fret.value()) + " (MIDI " + std::to_string(fretted)
+                + "), which does not match its pitch (MIDI " + std::to_string(notePitch) + ").", tab);
         }
     }
 }
@@ -1042,8 +991,7 @@ void SemanticValidator::validateStaffChange(const mnx::score::StaffChange& staff
         }
         const size_t measureIndex = globalMeasure->calcArrayIndex();
         const FractionValue position = location.position().fraction();
-        const auto time = globalMeasure->calcCurrentTime();
-        const FractionValue measureLength = time ? static_cast<FractionValue>(time.value()) : FractionValue(4, 4);
+        const FractionValue measureLength = states->calcMeasureDuration(measureIndex);
         if (isExclusiveEnd ? position > measureLength : position >= measureLength) {
             addError(description + " " + std::string(name) + " is past the end of measure \"" + location.measure() + "\".", staffChange);
         }

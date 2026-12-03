@@ -19,6 +19,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+#include <algorithm>
 #include <cassert>
 #include <utility>
 #include <set>
@@ -159,229 +160,13 @@ util::EntityMap& Document::ensureEntityMap()
 void Document::buildEntityMapFromIndex(const DocumentIdIndex& ids, EntityMapPolicies policies,
                                        const std::optional<ErrorHandler>& errorHandler)
 {
-    documentData()->entityMap = util::EntityMap::build(*this, ids, policies, errorHandler);
+    buildStateIndex();
+    documentData()->entityMap = util::EntityMap::build(*this, ids, documentData()->stateIndex, policies, errorHandler);
 }
 
-// ***************************
-// ***** util::EntityMap *****
-// ***************************
-
-std::shared_ptr<util::EntityMap> util::EntityMap::build(const Document& document, const DocumentIdIndex& ids,
-                                                        EntityMapPolicies policies,
-                                                        const std::optional<ErrorHandler>& errorHandler)
+void Document::buildStateIndex()
 {
-    auto mapping = std::make_shared<util::EntityMap>(document.documentData(), errorHandler);
-    for (const auto& item : ids) {
-        mapping->add(item.id, item.location, item.typeName);
-    }
-    auto adaptGraceIndex = [&](std::optional<unsigned> value) -> std::optional<unsigned> {
-        if (!policies.ottavasRespectGraceTargets) {
-            return std::nullopt;
-        }
-        return value;
-    };
-    auto adaptVoiceTarget = [&](const std::optional<std::string>& voice) -> std::optional<std::string> {
-        if (!policies.ottavasRespectVoiceTargets) {
-            return std::nullopt;
-        }
-        return voice;
-    };
-    // global settings
-    std::vector<std::string>& docLyricLines = mapping->m_lyricLineOrder;
-    std::set<std::string> foundLyricLines;
-    if (const auto lyrics = document.global().lyrics()) {
-        docLyricLines = lyrics->lineOrder().toStdVector();
-    }
-    // global measures
-    const auto globalMeasures = document.global().measures();
-    std::vector<FractionValue> measureDurations(globalMeasures.size(), FractionValue(1, 1));
-    for (const auto globalMeasure : globalMeasures) {
-        FractionValue duration(1, 1);
-        if (const auto time = globalMeasure.calcCurrentTime()) {
-            duration = static_cast<FractionValue>(*time);
-        }
-        measureDurations[globalMeasure.calcArrayIndex()] = duration;
-    }
-    // parts: ottava spans, event positions, lyric lines, and beams
-    for (const auto part : document.parts()) {
-        struct OttavaSpan
-        {
-            int staff{ 1 };
-            std::optional<std::string> voice;
-            std::optional<util::EntityMap::MappedPosition> start;
-            std::optional<util::EntityMap::MappedPosition> end;
-            int value{};
-            bool endsAtMeasureEnd{ false };
-        };
-        std::vector<OttavaSpan> ottavaSpans;
-        const auto makeMappedPosition = [&](const global::Measure& globalMeasure,
-                                            const FractionValue& fraction,
-                                            std::optional<unsigned> graceIndex) {
-            return util::EntityMap::MappedPosition(globalMeasure.id_or(""), fraction, graceIndex);
-        };
-        const auto calcOttavaShift = [&](int staff,
-                                         const std::optional<std::string>& voice,
-                                         const util::EntityMap::MappedPosition& position) {
-            int total = 0;
-            for (const auto& span : ottavaSpans) {
-                if (staff != span.staff) {
-                    continue;
-                }
-                if (span.voice && (!voice || *voice != *span.voice)) {
-                    continue;
-                }
-                if (!span.start || mapping->comparePositions(position, span.start.value(), false) < 0) {
-                    continue;
-                }
-                if (!span.end || mapping->comparePositions(position, span.end.value(), span.endsAtMeasureEnd) > 0) {
-                    continue;
-                }
-                total += span.value;
-            }
-            return total;
-        };
-        for (const auto measure : part.measures()) {
-            const auto measureIndex = measure.calcArrayIndex();
-            if (measureIndex >= document.global().measures().size()) {
-                // do not let mapping fail if global.measures has too few measures.
-                // semantic validation flags this if it happens.
-                break;
-            }
-            const auto globalMeasure = measure.getGlobalMeasure();
-            if (const auto& ottavas = measure.ottavas()) {
-                for (const auto& ottava : ottavas.value()) {
-                    OttavaSpan span;
-                    span.staff = ottava.staff();
-                    span.voice = adaptVoiceTarget(ottava.voice());
-                    span.start.emplace(makeMappedPosition(globalMeasure, ottava.position().fraction(),
-                        adaptGraceIndex(ottava.position().graceIndex())));
-                    const auto endMeasure = mapping->get<mnx::global::Measure>(ottava.end().measure(), ottava);
-                    span.end.emplace(makeMappedPosition(endMeasure, ottava.end().position().fraction(),
-                        adaptGraceIndex(ottava.end().position().graceIndex())));
-                    span.value = static_cast<int>(ottava.value());
-                    const auto measureIdx = endMeasure.calcArrayIndex();
-                    if (measureIdx < measureDurations.size()) {
-                        span.endsAtMeasureEnd = span.end->fraction == measureDurations[measureIdx];
-                    }
-                    ottavaSpans.push_back(std::move(span));
-                }
-            }
-            for (const auto sequence : measure.sequences()) {
-                struct PendingGraceEvent
-                {
-                    sequence::Event event;
-                    FractionValue startTime;
-                    FractionValue actualDuration;
-                    int staff;
-                    std::optional<std::string> voice;
-                };
-
-                std::vector<PendingGraceEvent> pendingGraceEvents;
-                const auto sequenceVoice = sequence.voice();
-                const int sequenceStaff = sequence.staff();
-
-                auto storeEventMapping = [&](const sequence::Event& event,
-                                             const FractionValue& start,
-                                             const FractionValue& actualDuration,
-                                             std::optional<unsigned> graceIndex,
-                                             int staffNumber,
-                                             const std::optional<std::string>& voiceLabel) {
-                    util::EntityMap::MappedPosition position = makeMappedPosition(globalMeasure, start,
-                        adaptGraceIndex(graceIndex));
-                    mapping->setEventInfo({event, measureIndex, start, actualDuration, graceIndex});
-                    const int shift = calcOttavaShift(staffNumber, voiceLabel, position);
-                    mapping->setEventOttavaShift(event.pointer().to_string(), shift);
-                };
-
-                auto flushPendingGraceEvents = [&]() {
-                    if (pendingGraceEvents.empty()) {
-                        return false;
-                    }
-                    unsigned graceIndex = 1;
-                    for (auto it = pendingGraceEvents.rbegin(); it != pendingGraceEvents.rend(); ++it) {
-                        storeEventMapping(it->event,
-                                          it->startTime,
-                                          it->actualDuration,
-                                          std::optional<unsigned>(graceIndex),
-                                          it->staff,
-                                          it->voice);
-                        ++graceIndex;
-                    }
-                    pendingGraceEvents.clear();
-                    return true;
-                };
-
-                util::SequenceWalkHooks hooks;
-                hooks.onEvent = [&](const sequence::Event& event,
-                                    const FractionValue& startTime,
-                                    const FractionValue& actualDuration,
-                                    util::SequenceWalkContext& ctx) -> bool {
-                    if (docLyricLines.empty()) {
-                        if (const auto lyrics = event.lyrics()) {
-                            if (const auto lines = lyrics->lines()) {
-                                for (const auto& line : lines.value()) {
-                                    foundLyricLines.emplace(line.first);
-                                }
-                            }
-                        }
-                    }
-                    const int eventStaff = event.staff().value_or(sequenceStaff);
-                    if (ctx.inGrace) {
-                        pendingGraceEvents.push_back(PendingGraceEvent{
-                            event,
-                            startTime,
-                            actualDuration,
-                            eventStaff,
-                            sequenceVoice
-                        });
-                        return true;
-                    }
-                    flushPendingGraceEvents();
-                    storeEventMapping(event,
-                                      startTime,
-                                      actualDuration,
-                                      std::optional<unsigned>(0),
-                                      eventStaff,
-                                      sequenceVoice);
-                    return true;
-                };
-
-                const bool walked = util::walkSequenceContent(sequence, hooks);
-                MNX_ASSERT_IF(!walked) {
-                    throw std::logic_error("Sequence walk aborted unexpectedly while building ID mapping.");
-                }
-                flushPendingGraceEvents();
-            }
-            if (const auto& beams = measure.beams()) {
-                auto walkBeamLevels = [&](const part::Beam& beam,
-                                          int level,
-                                          const auto& selfRef) -> void {
-                    const auto events = beam.events();
-                    if (!events.empty()) {
-                        mapping->setEventBeamStartLevel(events[0], level);
-                    }
-                    if (const auto childBeams = beam.beams()) {
-                        for (const auto& child : childBeams.value()) {
-                            selfRef(child, level + 1, selfRef);
-                        }
-                    }
-                };
-                for (const auto& beam : beams.value()) {
-                    for (const auto& eventId : beam.events()) {
-                        mapping->addEventToBeam(eventId, beam);
-                    }
-                    walkBeamLevels(beam, 1, walkBeamLevels);
-                }
-            }
-        }
-    }
-    // lyric lines
-    if (docLyricLines.empty()) {
-        for (const auto& line : foundLyricLines) {
-            docLyricLines.emplace_back(std::move(line));
-        }
-    }
-    return mapping;
+    documentData()->stateIndex = util::StateIndex::build(*this);
 }
 
 std::optional<Layout> Document::findFullScoreLayout() const
@@ -571,42 +356,6 @@ int global::Measure::calcVisibleNumber() const
     return number_or(static_cast<int>(calcArrayIndex()) + 1);
 }
 
-std::optional<TimeSignature> global::Measure::calcCurrentTime() const
-{
-    auto measures = parent<Array<global::Measure>>();
-    global::Measure next = *this;
-    size_t currentIndex = next.calcArrayIndex();
-    while (!next.time()) {
-        if (currentIndex == 0) {
-            return std::nullopt;
-        }
-        next = measures[--currentIndex];
-    }
-    return next.time();
-}
-
-std::optional<KeySignature> global::Measure::calcCurrentKey() const
-{
-    auto measures = parent<Array<global::Measure>>();
-    global::Measure next = *this;
-    size_t currentIndex = next.calcArrayIndex();
-    while (!next.key()) {
-        if (currentIndex == 0) {
-            return std::nullopt;
-        }
-        next = measures[--currentIndex];
-    }
-    return next.key();
-}
-
-KeySignature::Required global::Measure::calcCurrentKeyFields() const
-{
-    if (auto currentKey = calcCurrentKey()) {
-        return currentKey.value();
-    }
-    return KeySignature::make(0);
-}
-
 // **************************
 // ***** layout::Group ******
 // **************************
@@ -648,11 +397,6 @@ global::Measure part::Measure::getGlobalMeasure() const
         throw std::logic_error("Part measure has higher index than global measure at " + dump());
     }
     return globalMeasures[measureIndex];
-}
-
-std::optional<TimeSignature> part::Measure::calcCurrentTime() const
-{
-    return getGlobalMeasure().calcCurrentTime();
 }
 
 StaffGroupBarlineOverride layout::Group::calcBarlineOverride() const
@@ -759,7 +503,7 @@ FractionValue sequence::Event::calcStartTime() const
 
     auto retval = std::optional<FractionValue>();
     auto thisPtr = pointer();
-    util::iterateSequenceEvents(sequence.value(), [&](const sequence::Event& event, 
+    util::iterateSequenceEvents(sequence.value(), [&](const sequence::Event& event,
                                                       const FractionValue& startDuration,
                                                       const FractionValue& /*actualDuration*/) -> bool {
         if (event.pointer() == thisPtr) {
@@ -798,7 +542,7 @@ sequence::Pitch::Required sequence::Pitch::calcTransposed() const
     MNX_ASSERT_IF(!partMeasure) {
         throw std::logic_error("unable to find enclosing part measure for pitch.");
     }
-    auto globalMeasure = partMeasure->getGlobalMeasure();
+    const size_t measureIndex = partMeasure->calcArrayIndex();
     auto part = partMeasure->getEnclosingElement<Part>();
     MNX_ASSERT_IF(!part) {
         throw std::logic_error("unable to find enclosing part for pitch.");
@@ -810,9 +554,14 @@ sequence::Pitch::Required sequence::Pitch::calcTransposed() const
         const int intervalDisp = interval.staffDistance();
         const int intervalAlt = music_theory::calcAlterationFrom12EdoHalfsteps(intervalDisp, interval.halfSteps());
         t.chromaticTranspose(intervalDisp, intervalAlt);
+        const auto doc = document();
+        MNX_ASSERT_IF(!doc.hasStateIndex()) {
+            throw std::logic_error("calcTransposed requires a state index. Call Document::buildStateIndex or buildEntityMapFromIndex first.");
+        }
+        const auto concertKey = doc.getStateIndex().calcKeyFields(measureIndex);
         int expectedKeyFifths = music_theory::calcKeySigChangeFromInterval(intervalDisp, intervalAlt)
-                                    + globalMeasure.calcCurrentKeyFields().fifths;
-        auto actualTransKey = partTrans->calcTransposedKey(globalMeasure.calcCurrentKeyFields());
+                                    + concertKey.fifths;
+        auto actualTransKey = partTrans->calcTransposedKey(concertKey);
         const int fifthsDiff = expectedKeyFifths - actualTransKey.fifths;
         const int wraps = fifthsDiff / 12;          // trunc toward zero
         if (wraps != 0) {
@@ -836,6 +585,220 @@ sequence::Pitch::Required sequence::Pitch::calcTransposed() const
 // ***** util::EntityMap *****
 // ***************************
 
+std::shared_ptr<util::EntityMap> util::EntityMap::build(const Document& document, const DocumentIdIndex& ids,
+                                                        const std::shared_ptr<const StateIndex>& states,
+                                                        EntityMapPolicies policies,
+                                                        const std::optional<ErrorHandler>& errorHandler)
+{
+    MNX_ASSERT_IF(!states) {
+        throw std::invalid_argument("EntityMap::build requires a state index.");
+    }
+    auto mapping = std::make_shared<util::EntityMap>(document.documentData(), errorHandler);
+    for (const auto& item : ids) {
+        mapping->add(item.id, item.location, item.typeName);
+    }
+    auto adaptGraceIndex = [&](std::optional<unsigned> value) -> std::optional<unsigned> {
+        if (!policies.ottavasRespectGraceTargets) {
+            return std::nullopt;
+        }
+        return value;
+    };
+    auto adaptVoiceTarget = [&](const std::optional<std::string>& voice) -> std::optional<std::string> {
+        if (!policies.ottavasRespectVoiceTargets) {
+            return std::nullopt;
+        }
+        return voice;
+    };
+    // global settings
+    std::vector<std::string>& docLyricLines = mapping->m_lyricLineOrder;
+    std::set<std::string> foundLyricLines;
+    if (const auto lyrics = document.global().lyrics()) {
+        docLyricLines = lyrics->lineOrder().toStdVector();
+    }
+    // parts: ottava spans, event positions, lyric lines, and beams
+    for (const auto part : document.parts()) {
+        struct OttavaSpan
+        {
+            int staff{ 1 };
+            std::optional<std::string> voice;
+            std::optional<util::EntityMap::MappedPosition> start;
+            std::optional<util::EntityMap::MappedPosition> end;
+            int value{};
+            bool endsAtMeasureEnd{ false };
+        };
+        std::vector<OttavaSpan> ottavaSpans;
+        const auto makeMappedPosition = [&](const global::Measure& globalMeasure,
+                                            const FractionValue& fraction,
+                                            std::optional<unsigned> graceIndex) {
+            return util::EntityMap::MappedPosition(globalMeasure.id_or(""), fraction, graceIndex);
+        };
+        const auto calcOttavaShift = [&](int staff,
+                                         const std::optional<std::string>& voice,
+                                         const util::EntityMap::MappedPosition& position) {
+            int total = 0;
+            for (const auto& span : ottavaSpans) {
+                if (staff != span.staff) {
+                    continue;
+                }
+                if (span.voice && (!voice || *voice != *span.voice)) {
+                    continue;
+                }
+                if (!span.start || mapping->comparePositions(position, span.start.value(), false) < 0) {
+                    continue;
+                }
+                if (!span.end || mapping->comparePositions(position, span.end.value(), span.endsAtMeasureEnd) > 0) {
+                    continue;
+                }
+                total += span.value;
+            }
+            return total;
+        };
+        for (const auto measure : part.measures()) {
+            const auto measureIndex = measure.calcArrayIndex();
+            if (measureIndex >= document.global().measures().size()) {
+                // do not let mapping fail if global.measures has too few measures.
+                // semantic validation flags this if it happens.
+                break;
+            }
+            const auto globalMeasure = measure.getGlobalMeasure();
+            if (const auto& ottavas = measure.ottavas()) {
+                for (const auto& ottava : ottavas.value()) {
+                    OttavaSpan span;
+                    span.staff = ottava.staff();
+                    span.voice = adaptVoiceTarget(ottava.voice());
+                    span.start.emplace(makeMappedPosition(globalMeasure, ottava.position().fraction(),
+                        adaptGraceIndex(ottava.position().graceIndex())));
+                    const auto endMeasure = mapping->get<mnx::global::Measure>(ottava.end().measure(), ottava);
+                    span.end.emplace(makeMappedPosition(endMeasure, ottava.end().position().fraction(),
+                        adaptGraceIndex(ottava.end().position().graceIndex())));
+                    span.value = static_cast<int>(ottava.value());
+                    const auto measureIdx = endMeasure.calcArrayIndex();
+                    if (measureIdx < states->measureCount()) {
+                        span.endsAtMeasureEnd = span.end->fraction == states->calcMeasureDuration(measureIdx);
+                    }
+                    ottavaSpans.push_back(std::move(span));
+                }
+            }
+            for (const auto sequence : measure.sequences()) {
+                struct PendingGraceEvent
+                {
+                    sequence::Event event;
+                    FractionValue startTime;
+                    FractionValue actualDuration;
+                    int staff;
+                    std::optional<std::string> voice;
+                };
+
+                std::vector<PendingGraceEvent> pendingGraceEvents;
+                const auto sequenceVoice = sequence.voice();
+                const int sequenceStaff = sequence.staff();
+
+                auto storeEventMapping = [&](const sequence::Event& event,
+                                             const FractionValue& start,
+                                             const FractionValue& actualDuration,
+                                             std::optional<unsigned> graceIndex,
+                                             int staffNumber,
+                                             const std::optional<std::string>& voiceLabel) {
+                    util::EntityMap::MappedPosition position = makeMappedPosition(globalMeasure, start,
+                        adaptGraceIndex(graceIndex));
+                    mapping->setEventInfo({event, measureIndex, start, actualDuration, graceIndex});
+                    const int shift = calcOttavaShift(staffNumber, voiceLabel, position);
+                    mapping->setEventOttavaShift(event.pointer().to_string(), shift);
+                };
+
+                auto flushPendingGraceEvents = [&]() {
+                    if (pendingGraceEvents.empty()) {
+                        return false;
+                    }
+                    unsigned graceIndex = 1;
+                    for (auto it = pendingGraceEvents.rbegin(); it != pendingGraceEvents.rend(); ++it) {
+                        storeEventMapping(it->event,
+                                          it->startTime,
+                                          it->actualDuration,
+                                          std::optional<unsigned>(graceIndex),
+                                          it->staff,
+                                          it->voice);
+                        ++graceIndex;
+                    }
+                    pendingGraceEvents.clear();
+                    return true;
+                };
+
+                util::SequenceWalkHooks hooks;
+                hooks.onEvent = [&](const sequence::Event& event,
+                                    const FractionValue& startTime,
+                                    const FractionValue& actualDuration,
+                                    util::SequenceWalkContext& ctx) -> bool {
+                    if (docLyricLines.empty()) {
+                        if (const auto lyrics = event.lyrics()) {
+                            if (const auto lines = lyrics->lines()) {
+                                for (const auto& line : lines.value()) {
+                                    foundLyricLines.emplace(line.first);
+                                }
+                            }
+                        }
+                    }
+                    const int eventStaff = event.staff().value_or(sequenceStaff);
+                    if (ctx.inGrace) {
+                        pendingGraceEvents.push_back(PendingGraceEvent{
+                            event,
+                            startTime,
+                            actualDuration,
+                            eventStaff,
+                            sequenceVoice
+                        });
+                        return true;
+                    }
+                    flushPendingGraceEvents();
+                    storeEventMapping(event,
+                                      startTime,
+                                      actualDuration,
+                                      std::optional<unsigned>(0),
+                                      eventStaff,
+                                      sequenceVoice);
+                    return true;
+                };
+
+                util::SequenceWalkContext walkContext;
+                walkContext.stateIndex = states.get();
+                const bool walked = util::walkSequenceContent(sequence, hooks, &walkContext);
+                MNX_ASSERT_IF(!walked) {
+                    throw std::logic_error("Sequence walk aborted unexpectedly while building ID mapping.");
+                }
+                flushPendingGraceEvents();
+            }
+            if (const auto& beams = measure.beams()) {
+                auto walkBeamLevels = [&](const part::Beam& beam,
+                                          int level,
+                                          const auto& selfRef) -> void {
+                    const auto events = beam.events();
+                    if (!events.empty()) {
+                        mapping->setEventBeamStartLevel(events[0], level);
+                    }
+                    if (const auto childBeams = beam.beams()) {
+                        for (const auto& child : childBeams.value()) {
+                            selfRef(child, level + 1, selfRef);
+                        }
+                    }
+                };
+                for (const auto& beam : beams.value()) {
+                    for (const auto& eventId : beam.events()) {
+                        mapping->addEventToBeam(eventId, beam);
+                    }
+                    walkBeamLevels(beam, 1, walkBeamLevels);
+                }
+            }
+        }
+    }
+    // lyric lines
+    if (docLyricLines.empty()) {
+        for (const auto& line : foundLyricLines) {
+            docLyricLines.emplace_back(std::move(line));
+        }
+    }
+    return mapping;
+}
+
 int util::EntityMap::comparePositions(const MappedPosition& lhs,
                                       const MappedPosition& rhs,
                                       bool rhsIncludesTrailingGrace) const
@@ -856,5 +819,67 @@ int util::EntityMap::comparePositions(const MappedPosition& lhs,
         rhsPosition.set_graceIndex(*rhs.graceIndex);
     }
     return RhythmicPosition::compare(lhsPosition, rhsPosition, rhsIncludesTrailingGrace);
+}
+
+// ****************************
+// ***** util::StateIndex *****
+// ****************************
+
+std::shared_ptr<util::StateIndex> util::StateIndex::build(const Document& document)
+{
+    std::shared_ptr<StateIndex> result(new StateIndex(document.documentData())); // the constructor is private
+    StateIndex& index = *result;
+
+    // Changes are visited in array order, so at equal positions insert_or_assign keeps the later one.
+    const auto globalMeasures = document.global().measures();
+    index.m_measureCount = globalMeasures.size();
+    for (size_t measureIndex = 0; measureIndex < index.m_measureCount; ++measureIndex) {
+        const auto measure = globalMeasures[measureIndex];
+        if (const auto time = measure.time()) {
+            index.m_times.insert_or_assign(TimelinePosition::measureStart(measureIndex), time->pointer());
+        }
+        if (const auto key = measure.key()) {
+            index.m_keys.insert_or_assign(TimelinePosition::measureStart(measureIndex), key->pointer());
+        }
+    }
+
+    const auto parts = document.parts();
+    index.m_parts.resize(parts.size());
+    for (size_t partIndex = 0; partIndex < parts.size(); ++partIndex) {
+        const auto part = parts[partIndex];
+        PartChanges& changes = index.m_parts[partIndex];
+        const auto staves = static_cast<size_t>((std::max)(part.staves(), 0));
+        changes.clefs.resize(staves);
+        changes.staffConfigs.resize(staves);
+        const auto staffChanges = [staves](std::vector<Changes>& kind, int staff) -> Changes* {
+            return staff >= 1 && static_cast<size_t>(staff) <= staves ? &kind[static_cast<size_t>(staff - 1)] : nullptr;
+        };
+
+        const auto measures = part.measures();
+        const size_t count = (std::min)(measures.size(), index.m_measureCount);
+        for (size_t measureIndex = 0; measureIndex < count; ++measureIndex) {
+            const auto measure = measures[measureIndex];
+            if (const auto clefs = measure.clefs()) {
+                for (const auto clef : clefs.value()) {
+                    if (const auto target = staffChanges(changes.clefs, clef.staff())) {
+                        target->insert_or_assign(TimelinePosition::fromRhythmicPosition(measureIndex, clef.position()), clef.clef().pointer());
+                    }
+                }
+            }
+            if (const auto configs = measure.staffConfigs()) {
+                for (const auto config : configs.value()) {
+                    if (const auto target = staffChanges(changes.staffConfigs, config.staff())) {
+                        target->insert_or_assign(TimelinePosition::fromRhythmicPosition(measureIndex, config.position()), config.config().pointer());
+                    }
+                }
+            }
+            if (const auto configs = measure.stringConfigs()) {
+                for (const auto config : configs.value()) {
+                    changes.stringConfigs.insert_or_assign(TimelinePosition::fromRhythmicPosition(measureIndex, config.position()), config.config().pointer());
+                }
+            }
+        }
+    }
+    return result;
 }
 } // namespace mnx

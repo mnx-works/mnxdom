@@ -78,6 +78,24 @@ struct ArpeggioSpanEndpoints
     return lhs.graceIndex() == rhs.graceIndex;
 }
 
+/// End-inclusive items (allowEnd) may sit at the barline; state changes and onsets may not, except before
+/// trailing grace notes: a position at the measure length with a nonzero grace index is inside the measure.
+[[nodiscard]] bool isPositionInMeasure(const RhythmicPosition& position, FractionValue measureLength, bool allowEnd)
+{
+    const FractionValue fraction = position.fraction();
+    if (fraction == measureLength) {
+        return allowEnd || position.graceIndex().value_or(0) > 0;
+    }
+    return fraction < measureLength;
+}
+
+/// Tracks the multi-measure block covered by the most recent measure repeat in a part.
+struct MeasureRepeatBlock
+{
+    size_t start{};     ///< index of the measure declaring the block
+    size_t end{};       ///< one past the last measure the block covers
+};
+
 [[nodiscard]] int calcSoundedPitchSemitones(const sequence::Note& note)
 {
     const auto pitch = note.pitch();
@@ -132,10 +150,11 @@ private:
     void validateArpeggios(const mnx::part::Measure& measure, const mnx::Array<mnx::part::Arpeggio>& arpeggios);
     void validateNonArpeggios(const mnx::part::Measure& measure, const mnx::Array<mnx::part::NonArpeggio>& nonArpeggios);
     void validateBeams(const mnx::Array<mnx::part::Beam>& beams, unsigned depth);
-    void validateMeasureRepeats(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
-    void validateStringConfigs(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures);
+    void validateMeasureRepeat(const mnx::Part& part, const mnx::part::Measure& measure, size_t numMeasures, MeasureRepeatBlock& block);
+    void checkPartPosition(std::string_view what, const RhythmicPosition& position, FractionValue measureLength,
+        bool allowEnd, const mnx::Part& part, const Base& location);
     void validateNoteTab(const mnx::sequence::Note& note, const mnx::sequence::NoteTablature& tab,
-        const mnx::sequence::Event& event, const mnx::Part& part);
+        const std::optional<mnx::part::StringConfig>& activeStringConfig, const mnx::Part& part);
     void validateOttavas(const mnx::part::Measure& measure, const mnx::Array<mnx::part::Ottava>& ottavas);
     void validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef);
     void validateStaffSources(const mnx::Array<mnx::layout::StaffSource>& sources, const Base& owner,
@@ -201,59 +220,70 @@ void SemanticValidator::validateNavigation()
     size_t segnos = 0;
     size_t fines = 0;
     size_t codas = 0;
-    const auto measures = document.global().measures();
-    for (const auto measure : measures) {
-        segnos += measure.segno().has_value();
-        fines += measure.fine().has_value();
-        codas += measure.coda().has_value();
-    }
-    for (const auto measure : measures) {
-        const auto time = states->timeAt(measure.calcArrayIndex());
-        const auto checkLocation = [&](const auto& object) {
-            const auto onset = object.location().fraction();
+    std::vector<global::Jump> jumps;
+    for (const auto measure : document.global().measures()) {
+        const FractionValue measureTime = states->calcMeasureDuration(measure.calcArrayIndex());
+        const auto checkLocation = [&](const auto& object, const RhythmicPosition& location, bool allowEnd) {
+            using T = std::decay_t<decltype(object)>;
             // Fractions are unsigned; nonnegative encoding is checked by schema validation.
-            if (time && onset > static_cast<FractionValue>(*time)) {
-                addError("Navigation location is outside its containing measure.", object);
+            if (!isPositionInMeasure(location, measureTime, allowEnd)) {
+                addError("Location of " + std::string(T::JsonSchemaTypeName) + (allowEnd ? " is past" : " is at or past")
+                    + " the end of its measure.", object);
             }
         };
+        // Navigation markings may sit at the barline.
         if (const auto coda = measure.coda()) {
-            checkLocation(*coda);
+            codas++;
+            checkLocation(*coda, coda->location(), true);
         }
         if (const auto segno = measure.segno()) {
-            checkLocation(*segno);
+            segnos++;
+            checkLocation(*segno, segno->location(), true);
         }
         if (const auto fine = measure.fine()) {
-            checkLocation(*fine);
+            fines++;
+            checkLocation(*fine, fine->location(), true);
         }
         if (const auto jump = measure.jump()) {
-            checkLocation(*jump);
-            const auto requireDestination = [&](size_t count, const std::string& name) {
-                if (count != 1) {
-                    addError("Jump requires exactly one " + name + " destination; found " + std::to_string(count) + ".", *jump);
+            checkLocation(*jump, jump->location(), true);
+            jumps.push_back(*jump);
+        }
+        if (const auto tempos = measure.tempos()) {
+            for (const auto tempo : tempos.value()) {
+                if (const auto location = tempo.location()) {
+                    checkLocation(tempo, location.value(), false);
                 }
-            };
-            switch (jump->type()) {
-            case JumpType::Dc:
-                break;
-            case JumpType::Segno:
-                requireDestination(segnos, "segno");
-                break;
-            case JumpType::DcAlFine:
-                requireDestination(fines, "fine");
-                break;
-            case JumpType::DsAlFine:
-                requireDestination(segnos, "segno");
-                requireDestination(fines, "fine");
-                break;
-            case JumpType::DcAlCoda:
-            case JumpType::ToCoda:
-                requireDestination(codas, "coda");
-                break;
-            case JumpType::DsAlCoda:
-                requireDestination(segnos, "segno");
-                requireDestination(codas, "coda");
-                break;
             }
+        }
+    }
+    // A jump's destination may be anywhere in the piece, so destination counts are checked after the loop.
+    for (const auto& jump : jumps) {
+        const auto requireDestination = [&](size_t count, const std::string& name) {
+            if (count != 1) {
+                addError("Jump requires exactly one " + name + " destination; found " + std::to_string(count) + ".", jump);
+            }
+        };
+        switch (jump.type()) {
+        case JumpType::Dc:
+            break;
+        case JumpType::Segno:
+            requireDestination(segnos, "segno");
+            break;
+        case JumpType::DcAlFine:
+            requireDestination(fines, "fine");
+            break;
+        case JumpType::DsAlFine:
+            requireDestination(segnos, "segno");
+            requireDestination(fines, "fine");
+            break;
+        case JumpType::DcAlCoda:
+        case JumpType::ToCoda:
+            requireDestination(codas, "coda");
+            break;
+        case JumpType::DsAlCoda:
+            requireDestination(segnos, "segno");
+            requireDestination(codas, "coda");
+            break;
         }
     }
 }
@@ -450,6 +480,11 @@ void SemanticValidator::validateSequenceContent(const mnx::sequence::SequenceCon
                 }
             }
             if (const auto notes = event.notes()) {
+                // Looked up once per event, on its first note with tablature. The entity map has no timing for events
+                // it could not place, such as those in part measures past the last global measure; validateParts
+                // reports those, so their tablature is not checked.
+                std::optional<std::optional<mnx::part::StringConfig>> activeStringConfig;
+                bool eventPlaced = true;
                 for (const auto note : notes.value()) {
                     const int noteAlter = note.pitch().alter();
                     if (std::abs(noteAlter) > 3) {
@@ -459,7 +494,16 @@ void SemanticValidator::validateSequenceContent(const mnx::sequence::SequenceCon
                         validateTies(ties.value(), note);
                     }
                     if (const auto tab = note.tab()) {
-                        validateNoteTab(note, tab.value(), event, part.value());
+                        if (!activeStringConfig && eventPlaced) {
+                            if (const auto eventInfo = entities->tryGetEventInfo(event)) {
+                                activeStringConfig = states->stringConfigAt(part->calcArrayIndex(), eventInfo->position());
+                            } else {
+                                eventPlaced = false;
+                            }
+                        }
+                        if (activeStringConfig) {
+                            validateNoteTab(note, tab.value(), activeStringConfig.value(), part.value());
+                        }
                     }
                 }
             }
@@ -673,43 +717,50 @@ void SemanticValidator::validateNonArpeggios(const mnx::part::Measure& measure, 
     }
 }
 
-void SemanticValidator::validateMeasureRepeats(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures)
+void SemanticValidator::validateMeasureRepeat(const mnx::Part& part, const mnx::part::Measure& measure, size_t numMeasures,
+    MeasureRepeatBlock& block)
 {
     // A measure repeat of N measures occupies the N measures beginning with the one that carries it,
     // so only that first measure may declare it. The measures it covers are continuations.
-    size_t blockStart = 0;      // index of the measure declaring the enclosing multi-measure block
-    size_t blockEnd = 0;        // one past the last measure that block covers
-    for (size_t index = 0; index < measures.size(); index++) {
-        const auto measureRepeat = measures[index].measureRepeat();
-        if (!measureRepeat) {
-            continue;
-        }
-        if (index < blockEnd) {
-            addError("Measure repeat in part " + part.id_or("<no-id>") + " occurs at measure index "
-                + std::to_string(index) + ", which is already covered by the measure repeat at index "
-                + std::to_string(blockStart) + ". Only the first measure of a repeated group may declare one.",
-                measureRepeat.value());
-            continue;
-        }
-        const int number = measureRepeat.value().number();
-        if (number < 1) {
-            // Enforcing positivity belongs in the schema, which does not yet bound any integer type.
-            // Treat a non-positive count as covering nothing rather than duplicating that check here.
-            continue;
-        }
-        blockStart = index;
-        blockEnd = index + static_cast<size_t>(number);
-        if (static_cast<size_t>(number) > index) {
-            addError("Measure repeat in part " + part.id_or("<no-id>") + " at measure index "
-                + std::to_string(index) + " has a repeat count of " + std::to_string(number)
-                + ", which reaches back before the start of the part.", measureRepeat.value());
-        }
-        if (blockEnd > measures.size()) {
-            addError("Measure repeat in part " + part.id_or("<no-id>") + " at measure index "
-                + std::to_string(index) + " spans " + std::to_string(number)
-                + " measures, which extends past the end of the part (" + std::to_string(measures.size())
-                + " measures).", measureRepeat.value());
-        }
+    const auto measureRepeat = measure.measureRepeat();
+    if (!measureRepeat) {
+        return;
+    }
+    const size_t index = measure.calcArrayIndex();
+    if (index < block.end) {
+        addError("Measure repeat in part " + part.id_or("<no-id>") + " occurs at measure index "
+            + std::to_string(index) + ", which is already covered by the measure repeat at index "
+            + std::to_string(block.start) + ". Only the first measure of a repeated group may declare one.",
+            measureRepeat.value());
+        return;
+    }
+    const int number = measureRepeat.value().number();
+    if (number < 1) {
+        // Enforcing positivity belongs in the schema, which does not yet bound any integer type.
+        // Treat a non-positive count as covering nothing rather than duplicating that check here.
+        return;
+    }
+    block.start = index;
+    block.end = index + static_cast<size_t>(number);
+    if (static_cast<size_t>(number) > index) {
+        addError("Measure repeat in part " + part.id_or("<no-id>") + " at measure index "
+            + std::to_string(index) + " has a repeat count of " + std::to_string(number)
+            + ", which reaches back before the start of the part.", measureRepeat.value());
+    }
+    if (block.end > numMeasures) {
+        addError("Measure repeat in part " + part.id_or("<no-id>") + " at measure index "
+            + std::to_string(index) + " spans " + std::to_string(number)
+            + " measures, which extends past the end of the part (" + std::to_string(numMeasures)
+            + " measures).", measureRepeat.value());
+    }
+}
+
+void SemanticValidator::checkPartPosition(std::string_view what, const RhythmicPosition& position, FractionValue measureLength,
+    bool allowEnd, const mnx::Part& part, const Base& location)
+{
+    if (!isPositionInMeasure(position, measureLength, allowEnd)) {
+        addError(std::string(what) + (allowEnd ? " is positioned past" : " is positioned at or past")
+            + " the end of the measure in part " + part.id_or("<no-id>") + ".", location);
     }
 }
 
@@ -723,6 +774,9 @@ void SemanticValidator::validateOttavas(const mnx::part::Measure& measure, const
                 addError("Ottava ends before it begins", ottava);
             } else if (thisMeasureIndex == endMeasureIndex && ottava.position().fraction() > ottava.end().position().fraction()) {
                 addError("Ottava ends before it begins (in the same measure)", ottava);
+            }
+            if (!isPositionInMeasure(ottava.end().position(), states->calcMeasureDuration(endMeasureIndex), true)) {
+                addError("Ottava end is positioned past the end of measure \"" + ottava.end().measure() + "\".", ottava);
             }
         }
     }
@@ -740,7 +794,7 @@ void SemanticValidator::validateParts()
             addError("Part" + partName + " contains a different number of measures (" + std::to_string(numPartMeasures)
                 + ") than are defined globally (" + std::to_string(numGlobalMeasures) + ")", part);
             if (numGlobalMeasures < numPartMeasures) {
-                return; // cannot continue because can't get current time for part measures greater than global measures
+                continue; // skip this part: its measures past the global measures have no time
             }
         }
         if (part.staves() < 1) {
@@ -771,11 +825,12 @@ void SemanticValidator::validateParts()
                 }
             }
         }
-        validateMeasureRepeats(part, measures);
-        validateStringConfigs(part, measures);
-        // first pass: validateSequenceContent creates the eventList and the noteList
+        // The entity map and state index are built before validation, so every check that depends on them
+        // (beams, arpeggios, ottavas, tablature) runs here as its measure comes up.
+        MeasureRepeatBlock repeatBlock;
         for (const auto measure : measures) {
-            std::unordered_map<std::string, std::string> measureVoices;
+            const FractionValue measureTime = states->calcMeasureDuration(measure.calcArrayIndex());
+            validateMeasureRepeat(part, measure, numPartMeasures, repeatBlock);
             if (auto clefs = measure.clefs()) {
                 for (const auto clef : clefs.value()) {
                     const int staffNumber = clef.staff();
@@ -783,6 +838,9 @@ void SemanticValidator::validateParts()
                         addError("Clef references non-existent staff " + std::to_string(staffNumber) +
                                      " in part " + part.id_or("<no-id>") + ".",
                                  clef);
+                    }
+                    if (const auto position = clef.position()) {
+                        checkPartPosition("Clef", position.value(), measureTime, false, part, clef);
                     }
                 }
             }
@@ -794,10 +852,23 @@ void SemanticValidator::validateParts()
                                      " in part " + part.id_or("<no-id>") + ".",
                                  staffConfig);
                     }
+                    if (const auto position = staffConfig.position()) {
+                        checkPartPosition("Staff config", position.value(), measureTime, false, part, staffConfig);
+                    }
+                }
+            }
+            if (auto stringConfigs = measure.stringConfigs()) {
+                for (const auto stringConfig : stringConfigs.value()) {
+                    if (const auto position = stringConfig.position()) {
+                        checkPartPosition("String config", position.value(), measureTime, false, part, stringConfig);
+                    }
                 }
             }
             if (auto texts = measure.text()) {
                 for (const auto text : texts.value()) {
+                    if (const auto position = text.position()) {
+                        checkPartPosition("Text", position.value(), measureTime, true, part, text);
+                    }
                     const auto staff = text.staff();
                     if (!staff) {
                         continue;
@@ -810,7 +881,18 @@ void SemanticValidator::validateParts()
                     }
                 }
             }
-            const FractionValue measureTime = states->calcMeasureDuration(measure.calcArrayIndex());
+            if (auto dynamics = measure.dynamics()) {
+                for (const auto dynamic : dynamics.value()) {
+                    checkPartPosition("Dynamic", dynamic.position(), measureTime, false, part, dynamic);
+                }
+            }
+            if (auto ottavas = measure.ottavas()) {
+                for (const auto ottava : ottavas.value()) {
+                    checkPartPosition("Ottava", ottava.position(), measureTime, false, part, ottava);
+                }
+                validateOttavas(measure, ottavas.value());
+            }
+            std::unordered_map<std::string, std::string> measureVoices;
             for (const auto sequence : measure.sequences()) {
                 if (sequence.staff() > part.staves()) {
                     addError("Sequence references non-existent part staff for part " + part.id_or("<no-id>") + ".", sequence);
@@ -828,9 +910,6 @@ void SemanticValidator::validateParts()
                 }
                 validateSequenceContent(sequence.content(), sequence, measureTime);
             }
-        }
-        // second pass: validate other items that need a complete list of events and notes
-        for (const auto measure : measures) {
             if (auto beams = measure.beams()) {
                 validateBeams(beams.value(), 1);
             }
@@ -840,39 +919,13 @@ void SemanticValidator::validateParts()
             if (auto nonArpeggios = measure.nonArpeggios()) {
                 validateNonArpeggios(measure, nonArpeggios.value());
             }
-            if (auto ottavas = measure.ottavas()) {
-                validateOttavas(measure, ottavas.value());
-            }
-        }
-    }
-}
-
-void SemanticValidator::validateStringConfigs(const mnx::Part& part, const mnx::Array<mnx::part::Measure>& measures)
-{
-    for (const auto measure : measures) {
-        if (const auto stringConfigs = measure.stringConfigs()) {
-            const FractionValue measureLength = states->calcMeasureDuration(measure.calcArrayIndex());
-            for (const auto stringConfig : stringConfigs.value()) {
-                const FractionValue position = stringConfig.position() ? stringConfig.position()->fraction() : FractionValue(0);
-                if (position >= measureLength) {
-                    addError("String config is positioned at or past the end of the measure in part "
-                        + part.id_or("<no-id>") + ".", stringConfig);
-                }
-            }
         }
     }
 }
 
 void SemanticValidator::validateNoteTab(const mnx::sequence::Note& note, const mnx::sequence::NoteTablature& tab,
-    const mnx::sequence::Event& event, const mnx::Part& part)
+    const std::optional<mnx::part::StringConfig>& activeStringConfig, const mnx::Part& part)
 {
-    // The entity map has no timing for events it could not place, such as those in part measures past the last
-    // global measure; validateParts reports those.
-    const auto eventInfo = entities->tryGetEventInfo(event);
-    if (!eventInfo) {
-        return;
-    }
-    const auto activeStringConfig = states->stringConfigAt(part.calcArrayIndex(), eventInfo->position());
     if (!activeStringConfig) {
         addError("Note \"" + note.id_or("<no-id>") + "\" has tablature but no string config is active in part "
             + part.id_or("<no-id>") + ".", tab);
@@ -889,10 +942,13 @@ void SemanticValidator::validateNoteTab(const mnx::sequence::Note& note, const m
         const int openString = music_theory::calcMidiKey(util::toMusicTheoryPitch(stringPitch));
         const int fretted = openString + static_cast<int>(fret.value());
         const int notePitch = music_theory::calcMidiKey(util::toMusicTheoryPitch(note.pitch()));
+        // MNX does not specify fret spacing, so this assumes semitone frets. Instruments with other spacing
+        // (such as a diatonic dulcimer) could describe it only in vendor data, so a mismatch is a warning.
         if (fretted != notePitch) {
-            addError("Note \"" + note.id_or("<no-id>") + "\" has tablature string " + std::to_string(tab.string())
+            result.warnings.emplace_back(tab.pointer(), tab.jsonRef(),
+                "Note \"" + note.id_or("<no-id>") + "\" has tablature string " + std::to_string(tab.string())
                 + ", fret " + std::to_string(fret.value()) + " (MIDI " + std::to_string(fretted)
-                + "), which does not match its pitch (MIDI " + std::to_string(notePitch) + ").", tab);
+                + "), which does not match its pitch (MIDI " + std::to_string(notePitch) + ") with semitone frets.");
         }
     }
 }
@@ -992,7 +1048,7 @@ void SemanticValidator::validateStaffChange(const mnx::score::StaffChange& staff
         const size_t measureIndex = globalMeasure->calcArrayIndex();
         const FractionValue position = location.position().fraction();
         const FractionValue measureLength = states->calcMeasureDuration(measureIndex);
-        if (isExclusiveEnd ? position > measureLength : position >= measureLength) {
+        if (!isPositionInMeasure(location.position(), measureLength, isExclusiveEnd)) {
             addError(description + " " + std::string(name) + " is past the end of measure \"" + location.measure() + "\".", staffChange);
         }
         if (measureIndex < systemStartIndex || measureIndex >= systemEndIndex) {

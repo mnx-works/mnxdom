@@ -37,16 +37,22 @@ downstroke. MusicXML writes these as `<technical><arrow>`. MNX needs a strum or
 arrow marking, with the direction the arrow points, before `mnxdom` can expose
 one.
 
-## Tablature example pitches
+## Tablature fret spacing and example pitches
 
 Both `string-info.pitch` ("the sounded pitch of this string") and note pitches
-are sounding pitches, so semantic validation requires an explicit `tab.fret`
-to produce the note's pitch: the open string's pitch plus `fret` semitones must
+are sounding pitches. Semantic validation checks that an explicit `tab.fret`
+produces the note's pitch: the open string's pitch plus `fret` semitones should
 be enharmonically equal to the note's pitch.
 
-The upstream `tablature.json` example does not satisfy this. Its strings use
-standard guitar tuning (E4 down to E2), but its notes are an octave higher than
-their string and fret produce. For example, a C4 note sits on string 5 (A2) at
-fret 3, which sounds C3. The example appears to encode written guitar pitches
-rather than sounding pitches. Until upstream corrects it, `tablature.json` is
-schema-only in `tests/validation/test_examples.cpp`.
+MNX does not specify fret spacing, so this check assumes semitone frets. Some
+instruments have other spacing (for example, the Appalachian dulcimer has
+diatonic frets), which a document could describe only in vendor (`_x`) data.
+A mismatch is therefore reported as a warning, not an error. If MNX adds a way
+to specify fret spacing, the check could use it and become an error again.
+
+The upstream `tablature.json` example does not match semitone frets. Its
+strings use standard guitar tuning (E4 down to E2), but its notes are an
+octave higher than their string and fret produce. For example, a C4 note sits
+on string 5 (A2) at fret 3, which sounds C3. The example appears to encode
+written guitar pitches rather than sounding pitches. It passes semantic
+validation with warnings until upstream corrects it.

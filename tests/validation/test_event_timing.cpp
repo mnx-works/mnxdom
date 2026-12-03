@@ -230,8 +230,8 @@ TEST(Navigation, LocationsAndInheritedMeter)
         const auto input = validation::schemaValidate(doc, withIdCollection);
         const auto result = validation::semanticValidate(doc, input.ids.value());
         EXPECT_EQ(result.errors.size(), onset >= FractionValue(0) && onset <= FractionValue(3, 4) ? 0u : 4u);
-        measures[0].clear_time();
-        EXPECT_TRUE(validation::semanticValidate(doc, input.ids.value()));
+        measures[0].clear_time(); // with no time signature, a measure is 4/4
+        EXPECT_EQ(validation::semanticValidate(doc, input.ids.value()).errors.size(), onset <= FractionValue(1) ? 0u : 4u);
         measure.ensure_time(4, TimeSignatureUnit::Quarter);
         const auto finalResult = validation::semanticValidate(doc, input.ids.value());
         EXPECT_EQ(finalResult.errors.size(), onset <= FractionValue(1) ? 0u : 4u);

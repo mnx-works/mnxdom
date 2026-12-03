@@ -438,8 +438,15 @@ TEST(Parts, TablatureFretMismatch)
     auto doc = mnx::Document::create(inputPath);
     // C4 on string 5 (A2) at fret 3 sounds C3: an octave too low.
     doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/pitch/octave")] = 4;
-    expectSemanticError(doc, inputPath,
-        "Note \"n1\" has tablature string 5, fret 3 (MIDI 48), which does not match its pitch (MIDI 60).");
+    // MNX does not specify fret spacing, so a mismatch is a warning, not an error.
+    const auto input = mnx::validation::schemaValidate(doc, withIdCollection);
+    ASSERT_TRUE(input);
+    const auto result = mnx::validation::semanticValidate(doc, input.ids.value());
+    EXPECT_TRUE(result);
+    ASSERT_EQ(result.warnings.size(), 1u);
+    EXPECT_EQ(result.warnings[0].message,
+        "Note \"n1\" has tablature string 5, fret 3 (MIDI 48), which does not match its pitch (MIDI 60) with semitone frets.");
+    EXPECT_EQ(result.warnings[0].pointer, mnx::json_pointer("/parts/0/measures/0/sequences/0/content/0/notes/0/tab"));
 }
 
 TEST(Parts, TablatureFretEnharmonicAndOmitted)
@@ -453,4 +460,107 @@ TEST(Parts, TablatureFretEnharmonicAndOmitted)
     doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/1/notes/0/tab")].erase("fret");
     doc.root()[mnx::json_pointer("/parts/0/measures/0/sequences/0/content/1/notes/0/pitch/octave")] = 5;
     EXPECT_TRUE(fullValidate(doc, inputPath));
+}
+
+namespace {
+
+std::filesystem::path positionsPath()
+{
+    setupTestDataPaths();
+    return getInputPath() / "validation" / "lyric_extenders.json";
+}
+
+/// Adds one of each positioned measure item to part p0, measure 0 (4/4), and to global measure 0.
+/// Ottava end targets global measure "m2" (also 4/4). A nonzero @p startGraceIndex is added to every start position.
+void addPositionedItems(mnx::Document& doc, mnx::FractionValue start, mnx::FractionValue end, unsigned startGraceIndex = 0)
+{
+    const auto frac = [&](mnx::FractionValue f, bool isStart = true) {
+        auto result = mnx::json{{"fraction", {f.numerator(), f.denominator()}}};
+        if (isStart && startGraceIndex > 0) {
+            result["graceIndex"] = startGraceIndex;
+        }
+        return result;
+    };
+    auto& root = doc.root();
+    // EntityMap::build compares ottava positions by global measure id, so every global measure needs one.
+    for (size_t i = 0; i < root["global"]["measures"].size(); ++i) {
+        root["global"]["measures"][i]["id"] = "m" + std::to_string(i + 1);
+    }
+    root[mnx::json_pointer("/global/measures/0/tempos")] = mnx::json::array({
+        {{"value", {{"base", "quarter"}}}, {"bpm", 120}, {"location", frac(start)}}});
+    auto& measure = root[mnx::json_pointer("/parts/0/measures/0")];
+    measure["clefs"].push_back({{"clef", {{"sign", "F"}, {"staffPosition", 2}}}, {"position", frac(start)}});
+    measure["staffConfigs"] = mnx::json::array({{{"config", {{"lines", 1}}}, {"position", frac(start)}}});
+    measure["text"] = mnx::json::array({{{"text", mnx::json::array({{{"text", "dolce"}}})}, {"position", frac(end, false)}}});
+    measure["dynamics"] = mnx::json::array({{{"position", frac(start)}, {"type", "immediate"}, {"value", "p"}}});
+    measure["ottavas"] = mnx::json::array({{{"position", frac(start)}, {"value", 1},
+        {"end", {{"measure", "m2"}, {"position", frac(end, false)}}}}});
+}
+
+std::vector<std::string> semanticMessages(const mnx::Document& doc)
+{
+    const auto input = mnx::validation::schemaValidate(doc, withIdCollection);
+    EXPECT_TRUE(input) << "schema validation failed";
+    std::vector<std::string> messages;
+    if (input.ids) {
+        for (const auto& error : mnx::validation::semanticValidate(doc, input.ids.value()).errors) {
+            messages.push_back(error.message);
+        }
+    }
+    return messages;
+}
+
+} // namespace
+
+TEST(Parts, PositionsPastMeasureEnd)
+{
+    const auto inputPath = positionsPath();
+    auto doc = mnx::Document::create(inputPath);
+    addPositionedItems(doc, mnx::FractionValue(5, 4), mnx::FractionValue(5, 4));
+    expectSemanticErrors(doc, inputPath, {
+        "Clef is positioned at or past the end of the measure in part p0.",
+        "Staff config is positioned at or past the end of the measure in part p0.",
+        "Text is positioned past the end of the measure in part p0.",
+        "Dynamic is positioned at or past the end of the measure in part p0.",
+        "Ottava is positioned at or past the end of the measure in part p0.",
+        "Ottava end is positioned past the end of measure \"m2\".",
+        "Location of tempo is at or past the end of its measure."
+    });
+}
+
+TEST(Parts, PositionsAtMeasureEnd)
+{
+    // Inside the measure, everything is valid.
+    auto inside = mnx::Document::create(positionsPath());
+    addPositionedItems(inside, mnx::FractionValue(1, 4), mnx::FractionValue(1));
+    EXPECT_TRUE(semanticMessages(inside).empty());
+    // At the barline, only end-inclusive items (text, ottava end) are valid.
+    auto doc = mnx::Document::create(positionsPath());
+    addPositionedItems(doc, mnx::FractionValue(1), mnx::FractionValue(1));
+    const std::vector<std::string> expected = {
+        "Location of tempo is at or past the end of its measure.",
+        "Clef is positioned at or past the end of the measure in part p0.",
+        "Staff config is positioned at or past the end of the measure in part p0.",
+        "Dynamic is positioned at or past the end of the measure in part p0.",
+        "Ottava is positioned at or past the end of the measure in part p0."
+    };
+    EXPECT_EQ(semanticMessages(doc), expected);
+    // At the barline with a grace index, items sit before trailing grace notes, so all are valid.
+    auto trailingGrace = mnx::Document::create(positionsPath());
+    addPositionedItems(trailingGrace, mnx::FractionValue(1), mnx::FractionValue(1), 1);
+    EXPECT_TRUE(semanticMessages(trailingGrace).empty());
+}
+
+TEST(Parts, MeasureCountMismatchStillValidatesLaterParts)
+{
+    const auto inputPath = positionsPath();
+    auto doc = mnx::Document::create(inputPath);
+    auto& root = doc.root();
+    auto& firstPartMeasures = root[mnx::json_pointer("/parts/0/measures")];
+    firstPartMeasures.push_back(firstPartMeasures.back());
+    root[mnx::json_pointer("/parts/1/measures/0/clefs/0/staff")] = 2;
+    expectSemanticErrors(doc, inputPath, {
+        "contains a different number of measures (4) than are defined globally (3)",
+        "Clef references non-existent staff 2 in part p1."
+    });
 }

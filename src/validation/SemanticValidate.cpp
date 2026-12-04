@@ -883,7 +883,9 @@ void SemanticValidator::validateParts()
             }
             if (auto dynamics = measure.dynamics()) {
                 for (const auto dynamic : dynamics.value()) {
-                    checkPartPosition("Dynamic", dynamic.position(), measureTime, false, part, dynamic);
+                    // The specification does not keep a dynamic off the barline, and one can mark the end of a
+                    // measure, such as after its trailing grace notes, so the end is allowed with any grace index.
+                    checkPartPosition("Dynamic", dynamic.position(), measureTime, true, part, dynamic);
                 }
             }
             if (auto ottavas = measure.ottavas()) {

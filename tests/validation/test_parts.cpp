@@ -521,7 +521,7 @@ TEST(Parts, PositionsPastMeasureEnd)
         "Clef is positioned at or past the end of the measure in part p0.",
         "Staff config is positioned at or past the end of the measure in part p0.",
         "Text is positioned past the end of the measure in part p0.",
-        "Dynamic is positioned at or past the end of the measure in part p0.",
+        "Dynamic is positioned past the end of the measure in part p0.",
         "Ottava is positioned at or past the end of the measure in part p0.",
         "Ottava end is positioned past the end of measure \"m2\".",
         "Location of tempo is at or past the end of its measure."
@@ -534,14 +534,13 @@ TEST(Parts, PositionsAtMeasureEnd)
     auto inside = mnx::Document::create(positionsPath());
     addPositionedItems(inside, mnx::FractionValue(1, 4), mnx::FractionValue(1));
     EXPECT_TRUE(semanticMessages(inside).empty());
-    // At the barline, only end-inclusive items (text, ottava end) are valid.
+    // At the barline, only end-inclusive items (text, dynamics, ottava end) are valid.
     auto doc = mnx::Document::create(positionsPath());
     addPositionedItems(doc, mnx::FractionValue(1), mnx::FractionValue(1));
     const std::vector<std::string> expected = {
         "Location of tempo is at or past the end of its measure.",
         "Clef is positioned at or past the end of the measure in part p0.",
         "Staff config is positioned at or past the end of the measure in part p0.",
-        "Dynamic is positioned at or past the end of the measure in part p0.",
         "Ottava is positioned at or past the end of the measure in part p0."
     };
     EXPECT_EQ(semanticMessages(doc), expected);

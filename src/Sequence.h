@@ -468,7 +468,7 @@ public:
     /// @brief initializer class for #KitNote
     struct Required
     {
-        std::string kitComponentId; ///< the ID within the kit for this part
+        std::string kitComponentId; ///< the key of this note's kit component in the part's kit
     };
 
     /// @brief Constructor for existing Note objects
@@ -480,7 +480,7 @@ public:
     /// @brief Creates a new Note class as a child of a JSON element
     /// @param parent The parent class instance
     /// @param key The JSON key to use for embedding in parent.
-    /// @param kitComponentId The ID within the kit for this part
+    /// @param kitComponentId The key of this note's kit component in the part's kit
     KitNote(Base& parent, std::string_view key, const std::string& kitComponentId)
         : NoteBase(parent, key)
     {
@@ -493,7 +493,7 @@ public:
     /// @brief Create a Required instance for #KitNote.
     static Required make(const std::string& kitComponentId) { return { kitComponentId }; }
 
-    MNX_REQUIRED_PROPERTY(std::string, kitComponent);               ///< The ID within the kit for this part.
+    MNX_REQUIRED_PROPERTY(std::string, kitComponent);               ///< The kit component to use for this kit note, as identified by its key in the part's kit.
     MNX_OPTIONAL_CHILD(KitNoteMarkings, markings);                  ///< Notations applying to this kit note.
 
     inline static constexpr std::string_view JsonSchemaTypeName = "kit-note";     ///< required for mapping

@@ -52,6 +52,15 @@ TEST(Parts, MissingInitialClefs)
     expectSemanticError(doc, inputPath, "Missing clef at the beginning of staff 1 in part P1 (first measure).");
 }
 
+TEST(Parts, MissingInitialPercussionClef)
+{
+    setupTestDataPaths();
+    std::filesystem::path inputPath = getInputPath() / "test_cases" / "noteheads.json";
+    auto doc = mnx::Document::create(inputPath);
+    doc.root()["parts"][1]["measures"][0].erase("clefs");
+    expectSemanticError(doc, inputPath, "Missing clef at the beginning of staff 1 in part <no-id> (first measure).");
+}
+
 TEST(Parts, MeasureRepeatOverlap)
 {
     setupTestDataPaths();
@@ -375,6 +384,29 @@ TEST(Parts, TablatureValid)
     const auto inputPath = tablaturePath();
     auto doc = mnx::Document::create(inputPath);
     EXPECT_TRUE(fullValidate(doc, inputPath));
+}
+
+TEST(Parts, TablatureWithoutInitialClef)
+{
+    // MNX has no tablature clef, so a part that starts with a string config may start without a clef.
+    const auto inputPath = tablaturePath();
+    auto doc = mnx::Document::create(inputPath);
+    doc.root()["parts"][0]["measures"][0].erase("clefs");
+    EXPECT_TRUE(fullValidate(doc, inputPath));
+}
+
+TEST(Parts, TablatureWithoutInitialClefOrInitialStringConfig)
+{
+    const auto inputPath = tablaturePath();
+    auto doc = mnx::Document::create(inputPath);
+    doc.root()["parts"][0]["measures"][0].erase("clefs");
+    // The tuning now starts on beat 3, so the part does not start with one.
+    doc.root()[mnx::json_pointer(std::string(kTuning) + "/0/position")] = mnx::json{{"fraction", {1, 2}}};
+    expectSemanticErrors(doc, inputPath, {
+        "Missing clef at the beginning of staff 1 in part guitar (first measure).",
+        "Note \"n1\" has tablature but no string config is active in part guitar.",
+        "Note \"n2\" has tablature but no string config is active in part guitar."
+    });
 }
 
 TEST(Parts, TablatureWithoutStringConfig)

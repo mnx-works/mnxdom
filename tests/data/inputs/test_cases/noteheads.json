@@ -30,6 +30,7 @@
             },
             "measures": [
                 {
+                    "clefs": [{ "clef": { "sign": "P", "staffPosition": 0 } }],
                     "sequences": [
                         {
                             "content": [

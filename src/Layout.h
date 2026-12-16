@@ -113,9 +113,9 @@ public:
     MNX_OPTIONAL_PROPERTY(std::string, label);          ///< Text to appear to the left of the staff
     MNX_OPTIONAL_CHILD(LabelRef, labelRef);             ///< Part name to render to the left of the staff (rather than label). If its target is omitted, use this source's part.
     MNX_REQUIRED_PROPERTY(std::string, part);           ///< Id of the part to draw from
-    MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(int, staff, 1);  ///< The staff number within the part.
+    MNX_OPTIONAL_PROPERTY_WITH_DEFAULT(int, staff, 1);  ///< In a multi-staff part, the staff the source draws its notes from. If omitted, it is staff 1.
     MNX_OPTIONAL_PROPERTY(StemDirection, stem);         ///< The stem direction for this staff source.
-    MNX_OPTIONAL_PROPERTY(std::string, voice);          ///< The voice id to draw from.
+    MNX_OPTIONAL_PROPERTY(std::string, voice);          ///< The voice id to draw from. If omitted, all voices of the selected staff are used.
 
     inline static constexpr std::string_view JsonSchemaTypeName = "staff-source";     ///< required for mapping
 };

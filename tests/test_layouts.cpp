@@ -199,6 +199,35 @@ TEST(Layouts, LabelRef)
     EXPECT_FALSE(staff.labelRef());
 }
 
+TEST(Layouts, StaffSourceStaffDefaultsToOne)
+{
+    auto doc = mnx::Document();
+    auto layout = doc.ensure_layouts().append();
+    auto staff = layout.content().appendStaff();
+    auto source = staff.sources().append("P1");
+
+    EXPECT_EQ(source.staff(), 1); // MNX default
+    EXPECT_FALSE(json::parse(source.dump()).contains("staff")); // default is not serialized
+
+    source.set_staff(2);
+    EXPECT_EQ(source.staff(), 2);
+    EXPECT_EQ(json::parse(source.dump())["staff"], 2);
+
+    // An omitted staff selects staff 1, so it is the same part staff as an explicit staff 1:
+    // two such sources without voices are not distinguishable.
+    source.clear_staff();
+    auto explicitStaff1 = staff.sources().append("P1");
+    explicitStaff1.set_staff(1);
+    EXPECT_FALSE(util::analyzeLayoutStaffVoices(staff));
+
+    explicitStaff1.set_staff(2);
+    const auto keys = util::analyzeLayoutStaffVoices(staff);
+    ASSERT_TRUE(keys);
+    EXPECT_EQ(keys->size(), 2u);
+    EXPECT_TRUE(keys->contains(util::StaffKey{"P1", 1}));
+    EXPECT_TRUE(keys->contains(util::StaffKey{"P1", 2}));
+}
+
 TEST(Layouts, LayoutSpanLabelRefIsIndependent)
 {
     setupTestDataPaths();

@@ -56,3 +56,11 @@ octave higher than their string and fret produce. For example, a C4 note sits
 on string 5 (A2) at fret 3, which sounds C3. The example appears to encode
 written guitar pitches rather than sounding pitches. It passes semantic
 validation with warnings until upstream corrects it.
+
+## Tablature clefs
+
+MNX has no clef sign for tablature, so a tablature staff has no clef it can
+state at its start. Semantic validation requires every staff to start with a
+clef, but a part whose string config is in effect at the start of its first
+measure may start without one. This is a temporary allowance: once MNX has a
+tablature clef, a tablature part should state it like any other clef.

@@ -815,10 +815,12 @@ void SemanticValidator::validateParts()
             const auto firstMeasure = measures[0];
             // A clef at the start of the first measure, at any grace index, is in effect at its primary position.
             const TimelinePosition firstPrimary{ 0, FractionValue(0), 0u };
+            // MNX has no tablature clef, so a part that starts with a string config may start without a clef.
+            /// @todo Require the clef of a tablature part too once MNX has a tablature clef.
+            const bool startsWithStringConfig = states->stringConfigAt(part.calcArrayIndex(), firstPrimary).has_value();
             for (int staffNumber = 1; staffNumber <= staffCount; ++staffNumber) {
                 const bool hasInitialClef = states->clefAt(part.calcArrayIndex(), staffNumber, firstPrimary).has_value();
-                /// @todo eventually we should not skip part.kit, but mnx currently has no percussion clef.
-                if (!part.kit() && !hasInitialClef) {
+                if (!hasInitialClef && !startsWithStringConfig) {
                     addError("Missing clef at the beginning of staff " + std::to_string(staffNumber) +
                                  " in part " + part.id_or("<no-id>") + " (first measure).",
                              firstMeasure);

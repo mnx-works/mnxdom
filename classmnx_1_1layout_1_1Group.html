@@ -130,13 +130,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab10d586c0212bae11fac011ada17625c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Label to be rendered to the left of the group. <br /></td></tr>
 <tr class="memitem:a7d41af9150fc26aace642ff5e0b3cec8" id="r_a7d41af9150fc26aace642ff5e0b3cec8"><td class="memItemLeft" align="right" valign="top"><a id="a7d41af9150fc26aace642ff5e0b3cec8" name="a7d41af9150fc26aace642ff5e0b3cec8"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_CHILD</b> (<a class="el" href="classmnx_1_1layout_1_1LabelRef.html">LabelRef</a>, labelRef)</td></tr>
-<tr class="memdesc:a7d41af9150fc26aace642ff5e0b3cec8"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classmnx_1_1Part.html" title="Represents a single part in an MNX document.">Part</a> name to render to the left of the group (rather than label). <br /></td></tr>
+<tr class="memdesc:a7d41af9150fc26aace642ff5e0b3cec8"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classmnx_1_1Part.html" title="Represents a single part in an MNX document.">Part</a> or performer name to render to the left of the group (rather than label). <br /></td></tr>
 <tr class="memitem:ae76065e6add4220b81eff0bf17ac5fa5" id="r_ae76065e6add4220b81eff0bf17ac5fa5"><td class="memItemLeft" align="right" valign="top"><a id="ae76065e6add4220b81eff0bf17ac5fa5" name="ae76065e6add4220b81eff0bf17ac5fa5"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_PROPERTY_WITH_DEFAULT</b> (<a class="el" href="namespacemnx.html#a9c22ef7bf22146e15d2d10c0bf3da485">LayoutSymbol</a>, symbol, <a class="el" href="namespacemnx.html#a9c22ef7bf22146e15d2d10c0bf3da485a7d1aa7eb23d311fee8051a1d74bc3c8d">LayoutSymbol::NoSymbol</a>)</td></tr>
 <tr class="memdesc:ae76065e6add4220b81eff0bf17ac5fa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The symbol down the left side. <br /></td></tr>
-<tr class="memitem:a5d8b72be235c8f82376a48afa79d90d8" id="r_a5d8b72be235c8f82376a48afa79d90d8"><td class="memItemLeft" align="right" valign="top"><a id="a5d8b72be235c8f82376a48afa79d90d8" name="a5d8b72be235c8f82376a48afa79d90d8"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>calcIsPartGroup</b> () const</td></tr>
-<tr class="memdesc:a5d8b72be235c8f82376a48afa79d90d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates whether all staves in this group subtree use the same part id. <br /></td></tr>
+<tr class="memitem:a5d8b72be235c8f82376a48afa79d90d8" id="r_a5d8b72be235c8f82376a48afa79d90d8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d8b72be235c8f82376a48afa79d90d8">calcIsPartGroup</a> () const</td></tr>
+<tr class="memdesc:a5d8b72be235c8f82376a48afa79d90d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates whether all staves in this group subtree draw from a common part.  <br /></td></tr>
 <tr class="memitem:a4e1e98981194091c6cff5d319d02664a" id="r_a4e1e98981194091c6cff5d319d02664a"><td class="memItemLeft" align="right" valign="top"><a id="a4e1e98981194091c6cff5d319d02664a" name="a4e1e98981194091c6cff5d319d02664a"></a>
 <a class="el" href="namespacemnx.html#a07e43dee64d5f909f672da5ec99921a9">StaffGroupBarlineOverride</a>&#160;</td><td class="memItemRight" valign="bottom"><b>calcBarlineOverride</b> () const</td></tr>
 <tr class="memdesc:a4e1e98981194091c6cff5d319d02664a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates the effective barline override. <br /></td></tr>
@@ -293,6 +292,35 @@ const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">D
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a5d8b72be235c8f82376a48afa79d90d8" name="a5d8b72be235c8f82376a48afa79d90d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d8b72be235c8f82376a48afa79d90d8">&#9670;&#160;</a></span>calcIsPartGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool mnx::layout::Group::calcIsPartGroup </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calculates whether all staves in this group subtree draw from a common part. </p>
+<p>Staves may also draw from other parts, such as the other parts of a performer who doubles instruments. </p>
 
 </div>
 </div>

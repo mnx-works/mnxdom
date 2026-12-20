@@ -95,7 +95,7 @@ $(function(){initNavTree('classmnx_1_1layout_1_1LabelRef.html','','classmnx_1_1l
 </div><!--header-->
 <div class="contents">
 
-<p>Displays a part's name or shortName as the label for a staff, staff source, or staff group.  
+<p>Displays a part's or performer's name or shortName as the label for a staff, staff source, or staff group.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Layout_8h_source.html">Layout.h</a>&gt;</code></p>
@@ -118,7 +118,7 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_PROPERTY_WITH_DEFAULT</b> (<a class="el" href="namespacemnx.html#a0944b98b56e6935cdc5a21fb171e1aa4">LabelRefType</a>, ref, <a class="el" href="namespacemnx.html#a0944b98b56e6935cdc5a21fb171e1aa4a06b9281e396db002010bde1de57262eb">LabelRefType::Auto</a>)</td></tr>
 <tr class="memdesc:a2091fdfe3d77082fe54648ebedacbf6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which name to display. <br /></td></tr>
 <tr class="memitem:aee84e7c1115d35a48944ec4666e0fcb9" id="r_aee84e7c1115d35a48944ec4666e0fcb9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee84e7c1115d35a48944ec4666e0fcb9">MNX_OPTIONAL_PROPERTY</a> (std::string, target)</td></tr>
-<tr class="memdesc:aee84e7c1115d35a48944ec4666e0fcb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ID of the part whose name is displayed.  <br /></td></tr>
+<tr class="memdesc:aee84e7c1115d35a48944ec4666e0fcb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ID of the part or performer whose name is displayed.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1Object"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1Object')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1Object.html">mnx::Object</a></td></tr>
 <tr class="memitem:a3f532392b8549f4828a54f0d15a77229 inherit pub_methods_classmnx_1_1Object" id="r_a3f532392b8549f4828a54f0d15a77229"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_PROPERTY</b> (std::string, _c)</td></tr>
@@ -217,8 +217,8 @@ const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">D
 <tr class="memdesc:a9004086ecbdbcccecaf288f3d5d60716 inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves an optional child node.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Displays a part's name or shortName as the label for a staff, staff source, or staff group. </p>
-<p>Using a label ref instead of a hard-coded label avoids duplicating a part's name in an MNX document. Any label ref that is provided should be displayed; consuming software decides how best to position it. </p>
+<div class="textblock"><p>Displays a part's or performer's name or shortName as the label for a staff, staff source, or staff group. </p>
+<p>Using a label ref instead of a hard-coded label avoids duplicating that name in an MNX document. Any label ref that is provided should be displayed; consuming software decides how best to position it. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aee84e7c1115d35a48944ec4666e0fcb9" name="aee84e7c1115d35a48944ec4666e0fcb9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aee84e7c1115d35a48944ec4666e0fcb9">&#9670;&#160;</a></span>MNX_OPTIONAL_PROPERTY()</h2>
@@ -239,7 +239,7 @@ const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">D
       </table>
 </div><div class="memdoc">
 
-<p>The ID of the part whose name is displayed. </p>
+<p>The ID of the part or performer whose name is displayed. </p>
 <p>If omitted on a staff source, use the source's own part. If omitted on a staff, use the part of the staff's first source. If omitted on a staff group, consuming software determines the target according to its own algorithm. (MNX recommends always supplying the target for staff groups.) </p>
 
 </div>

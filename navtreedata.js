@@ -58,15 +58,15 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BaseTypes_8h_source.html",
-"classmnx_1_1IdPair.html",
-"classmnx_1_1SimpleType.html#a29b6644f123c75ff721f501ce18486e4",
-"classmnx_1_1layout_1_1Staff.html",
-"classmnx_1_1part_1_1NonArpeggio.html#a7903a7dac531a68cddb23a67339e132f",
-"classmnx_1_1sequence_1_1EventLyricLine.html",
-"classmnx_1_1sequence_1_1Space.html",
-"namespacemnx.html#a135331c929c8b377e5866fdbe1b28cc4",
-"structmnx_1_1EntityMapPolicies.html#a585bbaf2efe5eaed4afe405a8d90d1e9",
-"structmnx_1_1sequence_1_1BracketEnclosure_1_1Required.html#ac3a22baf62d44f1203f5d8daa15b10f0"
+"classmnx_1_1Global.html#ae4aa510c166bda678d152b7896a3cf59",
+"classmnx_1_1Sequence.html#a2c714737c3efbe6f10fa3baeb870ac70",
+"classmnx_1_1layout_1_1Group.html#a84d843a885173fd0c6a42a849f373d36",
+"classmnx_1_1part_1_1MeasureRepeat.html#ae139c5a85661ae188325c76fccf560e4",
+"classmnx_1_1sequence_1_1Event.html#a5570a8b269e37b3b6f71bf4d1bb3b799",
+"classmnx_1_1sequence_1_1SlideIntoNote.html",
+"functions_vars_n.html",
+"namespacemusic__theory.html#aa537406e4ca826927f9dfe4f3c238d52",
+"structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

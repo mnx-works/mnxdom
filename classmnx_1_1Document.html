@@ -133,6 +133,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a433009363977908c068d46cc66e7e429" id="r_a433009363977908c068d46cc66e7e429"><td class="memItemLeft" align="right" valign="top"><a id="a433009363977908c068d46cc66e7e429" name="a433009363977908c068d46cc66e7e429"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_REQUIRED_CHILD</b> (<a class="el" href="classmnx_1_1Array.html">Array</a>&lt; <a class="el" href="classmnx_1_1Part.html">Part</a> &gt;, parts)</td></tr>
 <tr class="memdesc:a433009363977908c068d46cc66e7e429"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of parts for the MNX document. <br /></td></tr>
+<tr class="memitem:a8ea380cf6c7b7b828d045b24d85518db" id="r_a8ea380cf6c7b7b828d045b24d85518db"><td class="memItemLeft" align="right" valign="top"><a id="a8ea380cf6c7b7b828d045b24d85518db" name="a8ea380cf6c7b7b828d045b24d85518db"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_CHILD</b> (<a class="el" href="classmnx_1_1Array.html">Array</a>&lt; <a class="el" href="classmnx_1_1Performer.html">Performer</a> &gt;, performers)</td></tr>
+<tr class="memdesc:a8ea380cf6c7b7b828d045b24d85518db"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of performers who play more than one part. <br /></td></tr>
 <tr class="memitem:a33c1a5d20341bf4649c7af79a77524f9" id="r_a33c1a5d20341bf4649c7af79a77524f9"><td class="memItemLeft" align="right" valign="top"><a id="a33c1a5d20341bf4649c7af79a77524f9" name="a33c1a5d20341bf4649c7af79a77524f9"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_CHILD</b> (<a class="el" href="classmnx_1_1Array.html">Array</a>&lt; <a class="el" href="classmnx_1_1Score.html">Score</a> &gt;, scores)</td></tr>
 <tr class="memdesc:a33c1a5d20341bf4649c7af79a77524f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of scores for the MNX document. <br /></td></tr>
@@ -156,7 +159,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasStateIndex</b> () 
 <tr class="memitem:a73f83b77d669ca5eee98160364804e5a template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73f83b77d669ca5eee98160364804e5a">assignId</a> (T &amp;object, const std::string &amp;id)</td></tr>
 <tr class="memdesc:a73f83b77d669ca5eee98160364804e5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the id of <code class="param">object</code> and adds it to the entity mapping, creating the mapping if there is none.  <br /></td></tr>
 <tr class="memitem:acc9df934e0a3c244614177bca1078579" id="r_acc9df934e0a3c244614177bca1078579"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classmnx_1_1Layout.html">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc9df934e0a3c244614177bca1078579">findFullScoreLayout</a> () const</td></tr>
-<tr class="memdesc:acc9df934e0a3c244614177bca1078579"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds a layout that matches the canonical full score layout, where each part staff appears in order on a single corresponding layout staff.  <br /></td></tr>
+<tr class="memdesc:acc9df934e0a3c244614177bca1078579"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the first layout that shows the full score, with one layout staff for each staff of the parts, in part order.  <br /></td></tr>
+<tr class="memitem:a41717cd1237aac2bee0f47e8ab06c8c4" id="r_a41717cd1237aac2bee0f47e8ab06c8c4"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structmnx_1_1PerformerPart.html">PerformerPart</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41717cd1237aac2bee0f47e8ab06c8c4">calcPerformerParts</a> () const</td></tr>
+<tr class="memdesc:a41717cd1237aac2bee0f47e8ab06c8c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates the list of parts in score order, combining the parts of each performer whose parts share staves.  <br /></td></tr>
 <tr class="memitem:a8d6d9b57a78962ad6a27382d4772aa34" id="r_a8d6d9b57a78962ad6a27382d4772aa34"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacemnx.html#afb51b93e20cca098a1db80a77d8e0714">json</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d6d9b57a78962ad6a27382d4772aa34">root</a> () const</td></tr>
 <tr class="memdesc:a8d6d9b57a78962ad6a27382d4772aa34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the document's root JSON.  <br /></td></tr>
 <tr class="memitem:ac86183c9e9080ffbdac2dda4439356ae" id="r_ac86183c9e9080ffbdac2dda4439356ae"><td class="memItemLeft" align="right" valign="top"><a id="ac86183c9e9080ffbdac2dda4439356ae" name="ac86183c9e9080ffbdac2dda4439356ae"></a>
@@ -444,6 +449,37 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a41717cd1237aac2bee0f47e8ab06c8c4" name="a41717cd1237aac2bee0f47e8ab06c8c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41717cd1237aac2bee0f47e8ab06c8c4">&#9670;&#160;</a></span>calcPerformerParts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structmnx_1_1PerformerPart.html">PerformerPart</a> &gt; mnx::Document::calcPerformerParts </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calculates the list of parts in score order, combining the parts of each performer whose parts share staves. </p>
+<p>The parts of a performer that specifies <span class="tt">instrumentChanges</span> are combined unless the layout found by <a class="el" href="#acc9df934e0a3c244614177bca1078579" title="Finds the first layout that shows the full score, with one layout staff for each staff of the parts,...">findFullScoreLayout</a> shows them on separate staves. A part that the layout omits is combined, because the score can show it only with staff changes. If there is no such layout, the parts are combined. Every other part stands alone.</p>
+<p>The staves of the list match the staves of that layout one for one or, if there is none, the result of util::buildDefaultLayoutSpans.</p>
+<p>When parts are combined, the reference part is the one with the most staves. If there is a tie, it is whichever of them is played first according to <span class="tt">instrumentChanges</span>, or the first in the document if none of them is played. The combined parts take the reference part's place in score order.</p>
+<p>No entity map is required. </p>
+
+</div>
+</div>
 <a id="a443497cd6b0cee8b86dbb655aa95c8d6" name="a443497cd6b0cee8b86dbb655aa95c8d6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a443497cd6b0cee8b86dbb655aa95c8d6">&#9670;&#160;</a></span>create() <span class="overload">[1/2]</span></h2>
 
@@ -561,8 +597,8 @@ template&lt;typename Byte, typename = std::enable_if_t&lt;                      
 </table>
 </div><div class="memdoc">
 
-<p>Finds a layout that matches the canonical full score layout, where each part staff appears in order on a single corresponding layout staff. </p>
-<dl class="section return"><dt>Returns</dt><dd>The layout if found or std::nullopt if not. </dd></dl>
+<p>Finds the first layout that shows the full score, with one layout staff for each staff of the parts, in part order. </p>
+<p>If a performer specifies <span class="tt">instrumentChanges</span>, the layout may show the performer's parts on shared staves or on separate staves. If they share staves, it may omit some of the parts, because a score can show them with staff changes. Use <a class="el" href="#a41717cd1237aac2bee0f47e8ab06c8c4" title="Calculates the list of parts in score order, combining the parts of each performer whose parts share ...">calcPerformerParts</a> to find out which parts the layout combines. </p><dl class="section return"><dt>Returns</dt><dd>The layout if found or std::nullopt if not. </dd></dl>
 
 </div>
 </div>

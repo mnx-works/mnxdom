@@ -134,6 +134,9 @@ var annotated_dup =
         [ "LyricLineMetadata", "classmnx_1_1global_1_1LyricLineMetadata.html", "classmnx_1_1global_1_1LyricLineMetadata" ],
         [ "LyricsGlobal", "classmnx_1_1global_1_1LyricsGlobal.html", "classmnx_1_1global_1_1LyricsGlobal" ]
       ] ],
+      [ "performer", "namespacemnx_1_1performer.html", [
+        [ "InstrumentChange", "classmnx_1_1performer_1_1InstrumentChange.html", "classmnx_1_1performer_1_1InstrumentChange" ]
+      ] ],
       [ "score", "namespacemnx_1_1score.html", [
         [ "MultimeasureRest", "classmnx_1_1score_1_1MultimeasureRest.html", "classmnx_1_1score_1_1MultimeasureRest" ],
         [ "StaffChange", "classmnx_1_1score_1_1StaffChange.html", "classmnx_1_1score_1_1StaffChange" ],
@@ -177,6 +180,8 @@ var annotated_dup =
       [ "MnxdomSourceInfo", "classmnx_1_1MnxdomSourceInfo.html", "classmnx_1_1MnxdomSourceInfo" ],
       [ "MnxdomExtensionData", "classmnx_1_1MnxdomExtensionData.html", "classmnx_1_1MnxdomExtensionData" ],
       [ "Part", "classmnx_1_1Part.html", "classmnx_1_1Part" ],
+      [ "Performer", "classmnx_1_1Performer.html", "classmnx_1_1Performer" ],
+      [ "PerformerPart", "structmnx_1_1PerformerPart.html", "structmnx_1_1PerformerPart" ],
       [ "Score", "classmnx_1_1Score.html", "classmnx_1_1Score" ],
       [ "Sequence", "classmnx_1_1Sequence.html", "classmnx_1_1Sequence" ]
     ] ],

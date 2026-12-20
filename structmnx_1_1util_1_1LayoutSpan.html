@@ -246,7 +246,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Optional label reference associated with this span. </p>
-<p>For staff spans, this corresponds to Staff::labelRef. For group spans, it corresponds to Group::labelRef. When present, it refers to a part's name or shortName. MNX recommends it over <a class="el" href="#aba19b3a5bc74d921503f1cc30595b5bd" title="Optional label text associated with this span.">label</a> to avoid duplicating part names; the specification does not define precedence if both are present.</p>
+<p>For staff spans, this corresponds to Staff::labelRef. For group spans, it corresponds to Group::labelRef. When present, it refers to a part's or performer's name or shortName. MNX recommends it over <a class="el" href="#aba19b3a5bc74d921503f1cc30595b5bd" title="Optional label text associated with this span.">label</a> to avoid duplicating part names; the specification does not define precedence if both are present.</p>
 <p>For staff spans whose label ref omits a target, the target is set to the part of the staff's first source, as specified by MNX. For group spans, the target is as encoded; MNX leaves an omitted group target to the consuming application. </p>
 
 </div>

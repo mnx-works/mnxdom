@@ -21,6 +21,7 @@
  */
 #pragma once
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -29,6 +30,7 @@
 #include <vector>
 
 #include "../BaseTypes.h"
+#include "../Document.h"
 #include "../Global.h"
 #include "../Layout.h"
 
@@ -209,8 +211,8 @@ flattenLayoutStaves(const Layout& layout)
  */
 struct LayoutSpanLabelRef
 {
-    LabelRefType ref = LabelRefType::Auto;  ///< Which part name to display.
-    std::optional<std::string> target;      ///< The ID of the part whose name is displayed.
+    LabelRefType ref = LabelRefType::Auto;  ///< Which name to display.
+    std::optional<std::string> target;      ///< The ID of the part or performer whose name is displayed.
 
     /// @brief Default constructor.
     LayoutSpanLabelRef() = default;
@@ -296,7 +298,7 @@ struct LayoutSpan
      *
      * For staff spans, this corresponds to Staff::labelRef. For group
      * spans, it corresponds to Group::labelRef. When present, it refers
-     * to a part's name or shortName. MNX recommends it over #label to avoid
+     * to a part's or performer's name or shortName. MNX recommends it over #label to avoid
      * duplicating part names; the specification does not define precedence
      * if both are present.
      *
@@ -471,10 +473,11 @@ buildLayoutSpans(const mnx::Layout& layout)
 
 /// @brief Builds a default set of layout spans when no explicit layout is available.
 ///
-/// Constructs a fallback layout by grouping staves by part and assigning flattened staff indices
-/// in part order. Each part contributes one or more staff spans, and parts with multiple staves
-/// also contribute a group span covering all of their staves. Group spans use a brace symbol as a
-/// reasonable default in the absence of an explicit layout definition.
+/// Constructs a fallback layout by grouping staves by performer part and assigning flattened staff indices
+/// in performer part order. The performer parts are those returned by Document::calcPerformerParts. Each
+/// part contributes one or more staff spans, and parts with multiple staves also contribute a group span
+/// covering all of their staves. Group spans use a brace symbol as a reasonable default in the absence
+/// of an explicit layout definition.
 ///
 /// Staff spans are assigned the deepest depth within their part so that they sort after their
 /// enclosing group span when spans are ordered by start index and depth. This mirrors the explicit
@@ -485,27 +488,30 @@ buildLayoutSpans(const mnx::Layout& layout)
 /// The part's label is a #LayoutSpan::labelRef with LabelRefType::Auto targeting the part's id,
 /// so consuming software chooses between the part's name and shortName. If the part has no id,
 /// the label ref cannot identify it, so #LayoutSpan::label is set to the part's name instead.
+/// Combined parts use their performer's label if the performer has both an id and a name, or else their
+/// reference part's.
 ///
-/// Parts that declare zero staves are ignored.
-///
-/// @param parts The array of parts from which to construct the default layout.
+/// @param document The document for which to construct the default layout.
 /// @return A vector of LayoutSpan entries representing the synthesized default layout.
 [[nodiscard]] inline std::vector<LayoutSpan>
-buildDefaultLayoutSpans(const Array<Part>& parts)
+buildDefaultLayoutSpans(const Document& document)
 {
     std::vector<LayoutSpan> result;
     size_t staffIdx = 0;
 
-    for (const auto& part : parts) {
-        const size_t numStaves = static_cast<size_t>(part.staves());
+    for (const auto& performerPart : document.calcPerformerParts()) {
+        const auto& part = performerPart.referencePart();
+        const auto& performer = performerPart.performer;
+        const size_t numStaves = static_cast<size_t>((std::max)(part.staves(), 0));
         if (numStaves == 0) {
             continue;
         }
         const auto applyPartLabel = [&](LayoutSpan& span) {
-            if (const auto partId = part.id()) {
+            const auto targetId = performer && performer->id() && performer->name() ? performer->id() : part.id();
+            if (targetId) {
                 LayoutSpanLabelRef labelRef;
                 labelRef.ref = LabelRefType::Auto;
-                labelRef.target = partId;
+                labelRef.target = targetId;
                 span.labelRef = std::move(labelRef);
             } else {
                 span.label = part.name();

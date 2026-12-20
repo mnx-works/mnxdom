@@ -23,6 +23,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <vector>
 
 #include "BaseTypes.h"
 #include "DocumentIdIndex.h"
@@ -30,6 +31,7 @@
 #include "Global.h"
 #include "Layout.h"
 #include "Part.h"
+#include "Performer.h"
 #include "Score.h"
 
 namespace mnx {
@@ -176,6 +178,7 @@ public:
     MNX_REQUIRED_CHILD(MnxMetaData, mnx);       ///< Metadata for the MNX document.
     MNX_OPTIONAL_CHILD(Array<Layout>, layouts); ///< List of layouts for the MNX document.
     MNX_REQUIRED_CHILD(Array<Part>, parts);     ///< List of parts for the MNX document.
+    MNX_OPTIONAL_CHILD(Array<Performer>, performers); ///< List of performers who play more than one part.
     MNX_OPTIONAL_CHILD(Array<Score>, scores);   ///< List of scores for the MNX document.
 
     /**
@@ -301,10 +304,31 @@ public:
     template <typename T>
     void assignId(T& object, const std::string& id);
 
-    /// @brief Finds a layout that matches the canonical full score layout, where each part staff
-    /// appears in order on a single corresponding layout staff.
+    /// @brief Finds the first layout that shows the full score, with one layout staff for each staff of the
+    /// parts, in part order.
+    ///
+    /// If a performer specifies `instrumentChanges`, the layout may show the performer's parts on shared staves or on
+    /// separate staves. If they share staves, it may omit some of the parts, because a score can show them with staff
+    /// changes. Use #calcPerformerParts to find out which parts the layout combines.
     /// @return The layout if found or std::nullopt if not.
     [[nodiscard]] std::optional<Layout> findFullScoreLayout() const;
+
+    /// @brief Calculates the list of parts in score order, combining the parts of each performer whose parts share staves.
+    ///
+    /// The parts of a performer that specifies `instrumentChanges` are combined unless the layout found by
+    /// #findFullScoreLayout shows them on separate staves. A part that the layout omits is combined, because the score
+    /// can show it only with staff changes. If there is no such layout, the parts are combined. Every other part stands
+    /// alone.
+    ///
+    /// The staves of the list match the staves of that layout one for one or, if there is none, the result of
+    /// util::buildDefaultLayoutSpans.
+    ///
+    /// When parts are combined, the reference part is the one with the most staves. If there is a tie, it is whichever
+    /// of them is played first according to `instrumentChanges`, or the first in the document if none of them is played.
+    /// The combined parts take the reference part's place in score order.
+    ///
+    /// No entity map is required.
+    [[nodiscard]] std::vector<PerformerPart> calcPerformerParts() const;
 
     inline static constexpr std::string_view JsonSchemaTypeName = "root";     ///< required for mapping
 };

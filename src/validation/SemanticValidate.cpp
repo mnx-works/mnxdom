@@ -19,6 +19,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+#include <algorithm>
+#include <array>
 #include <memory>
 #include <unordered_map>
 #include <set>
@@ -89,6 +91,14 @@ struct ArpeggioSpanEndpoints
     return fraction < measureLength;
 }
 
+/// A stretch of the timeline in which a performer plays one part.
+struct ActiveRange
+{
+    std::string partId;
+    TimelinePosition start;
+    TimelinePosition end;       ///< exclusive
+};
+
 /// Tracks the multi-measure block covered by the most recent measure repeat in a part.
 struct MeasureRepeatBlock
 {
@@ -134,6 +144,7 @@ public:
     void validateNavigation();
     void validateExtenders(const sequence::Event& event);
     void validateParts();
+    void validatePerformers();
     void validateLayouts();
     void validateScores();
 
@@ -156,6 +167,9 @@ private:
     void validateNoteTab(const mnx::sequence::Note& note, const mnx::sequence::NoteTablature& tab,
         const std::optional<mnx::part::StringConfig>& activeStringConfig, const mnx::Part& part);
     void validateOttavas(const mnx::part::Measure& measure, const mnx::Array<mnx::part::Ottava>& ottavas);
+    // Reports content in a performer's part outside the ranges where the part is active. Clefs, staff configs and string
+    // configs are exempt.
+    void validatePerformerInactiveContent(const mnx::Performer& performer, const mnx::Part& part, const std::vector<ActiveRange>& ranges);
     void validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef);
     void validateStaffSources(const mnx::Array<mnx::layout::StaffSource>& sources, const Base& owner,
         const std::string& ownerDescription, const std::string& staffNumberDescription);
@@ -957,11 +971,198 @@ void SemanticValidator::validateNoteTab(const mnx::sequence::Note& note, const m
     }
 }
 
+void SemanticValidator::validatePerformers()
+{
+    const auto performers = document.performers();
+    if (!performers) {
+        return; // performers are *not* required in MNX
+    }
+    std::unordered_map<std::string, int> performerCounts; // number of performers that list each part
+    for (const auto performer : performers.value()) {
+        for (const auto partId : performer.parts()) {
+            ++performerCounts[partId];
+        }
+    }
+    const size_t measureCount = document.global().measures().size();
+    for (const auto performer : performers.value()) {
+        const std::string description = "Performer \"" + performer.id_or(performer.name_or("<no-id>")) + "\"";
+        const auto partIds = performer.parts();
+        const auto changes = performer.instrumentChanges();
+        std::vector<mnx::Part> parts;
+        for (const auto partId : partIds) {
+            if (const auto part = tryGetValue<mnx::Part>(partId, performer)) { // adds error if part not found.
+                parts.push_back(part.value());
+            }
+            if (changes && performerCounts[partId] > 1) {
+                addError(description + " has instrument changes, but its part \"" + partId
+                    + "\" also belongs to another performer.", performer);
+            }
+        }
+        if (!changes) {
+            continue; // the parts may overlap
+        }
+        std::vector<ActiveRange> ranges;
+        bool rangesAreValid = true;
+        std::optional<TimelinePosition> previous;
+        for (const auto change : changes.value()) {
+            if (!partIds.contains(change.part())) {
+                addError(description + " has an instrument change to part \"" + change.part()
+                    + "\", which is not one of its parts.", change);
+                rangesAreValid = false;
+            }
+            const auto location = change.location();
+            const auto measure = tryGetValue<mnx::global::Measure>(location.measure(), change); // adds error if measure not found.
+            if (!measure) {
+                rangesAreValid = false;
+                continue;
+            }
+            const size_t measureIndex = measure->calcArrayIndex();
+            if (!isPositionInMeasure(location.position(), states->calcMeasureDuration(measureIndex), false)) {
+                addError(description + " has an instrument change at or past the end of measure \"" + location.measure() + "\".", change);
+                rangesAreValid = false;
+            }
+            const auto position = TimelinePosition::fromRhythmicPosition(measureIndex, location.position());
+            if (change.calcArrayIndex() == 0 && (measureIndex != 0 || position.elapsedTime != FractionValue(0))) {
+                addError(description + " has no instrument change at the beginning of the piece.", change);
+                rangesAreValid = false;
+            }
+            if (previous && !(previous.value() < position)) {
+                addError(description + " has an instrument change that is not later than the previous one.", change);
+                rangesAreValid = false;
+            }
+            previous = position;
+            if (!ranges.empty() && ranges.back().partId == change.part()) {
+                continue; // the same part stays active
+            }
+            if (!ranges.empty()) {
+                ranges.back().end = position;
+            }
+            ranges.push_back({ change.part(), position, TimelinePosition::measureStart(measureCount) });
+        }
+        if (rangesAreValid) {
+            for (const auto& part : parts) {
+                validatePerformerInactiveContent(performer, part, ranges);
+            }
+        }
+    }
+}
+
+void SemanticValidator::validatePerformerInactiveContent(const mnx::Performer& performer, const mnx::Part& part, const std::vector<ActiveRange>& ranges)
+{
+    const std::string partId = part.id_or("");
+    const auto anyActiveRange = [&](const auto& predicate) {
+        return std::any_of(ranges.begin(), ranges.end(), [&](const ActiveRange& range) {
+            return range.partId == partId && predicate(range);
+        });
+    };
+    const auto addInactiveError = [&](std::string_view what, const Base& location) {
+        addError(std::string(what) + " in part \"" + partId + "\" is outside the ranges in which performer \""
+            + performer.id_or(performer.name_or("<no-id>")) + "\" plays that part.", location);
+    };
+    const auto checkPoint = [&](std::string_view what, const TimelinePosition& position, const Base& location) {
+        if (!anyActiveRange([&](const ActiveRange& range) { return !(position < range.start) && position < range.end; })) {
+            addInactiveError(what, location);
+        }
+    };
+    // The end has no grace index, so a span may end exactly where a range does. This also allows a grace note
+    // there, which trails the part's last event.
+    const auto checkSpan = [&](std::string_view what, const TimelinePosition& start, size_t endMeasure, FractionValue endTime,
+        const Base& location) {
+        const TimelinePosition end{ endMeasure, endTime, std::nullopt };
+        if (!anyActiveRange([&](const ActiveRange& range) { return !(start < range.start) && !(range.end < end); })) {
+            addInactiveError(what, location);
+        }
+    };
+    const auto checkSpanTo = [&](std::string_view what, const TimelinePosition& start, const MeasureRhythmicPosition& end,
+        const Base& location) {
+        if (const auto endMeasure = entities->tryGet<mnx::global::Measure>(end.measure())) {
+            checkSpan(what, start, endMeasure->calcArrayIndex(), end.position().fraction(), location);
+        }
+    };
+
+    const size_t measureCount = document.global().measures().size();
+    for (const auto measure : part.measures()) {
+        const size_t measureIndex = measure.calcArrayIndex();
+        if (measureIndex >= measureCount) {
+            break; // reported by validateParts
+        }
+        if (const auto texts = measure.text()) {
+            for (const auto text : texts.value()) {
+                checkPoint("Text", TimelinePosition::fromRhythmicPosition(measureIndex, text.position()), text);
+            }
+        }
+        if (const auto dynamics = measure.dynamics()) {
+            for (const auto dynamic : dynamics.value()) {
+                const auto start = TimelinePosition::fromRhythmicPosition(measureIndex, dynamic.position());
+                if (dynamic.type() == part::DynamicGradual::ContentTypeValue) {
+                    checkSpanTo("Dynamic", start, dynamic.get<part::DynamicGradual>().end(), dynamic);
+                } else {
+                    checkPoint("Dynamic", start, dynamic);
+                }
+            }
+        }
+        if (const auto ottavas = measure.ottavas()) {
+            for (const auto ottava : ottavas.value()) {
+                checkSpanTo("Ottava", TimelinePosition::fromRhythmicPosition(measureIndex, ottava.position()), ottava.end(), ottava);
+            }
+        }
+        const auto measureStart = TimelinePosition::measureStart(measureIndex);
+        if (const auto measureRepeat = measure.measureRepeat()) {
+            const size_t count = static_cast<size_t>((std::max)(measureRepeat->number(), 1));
+            const size_t endMeasure = (std::min)(measureIndex + count, measureCount); // validateParts reports any excess
+            checkSpan("Measure repeat", measureStart, endMeasure, FractionValue(0), measureRepeat.value());
+        }
+
+        const auto nextMeasureStart = TimelinePosition::measureStart(measureIndex + 1);
+        if (anyActiveRange([&](const ActiveRange& range) { return !(measureStart < range.start) && !(range.end < nextMeasureStart); })) {
+            continue; // the part is active for the whole measure, so its events need no check
+        }
+        for (const auto sequence : measure.sequences()) {
+            // A tuplet or tremolo that contains a note is checked as a whole.
+            size_t groupDepth = 0;
+            bool groupHasNote = false;
+            FractionValue groupStart;
+            const auto isGroup = [](const sequence::SequenceContentObject& item) {
+                return item.type() == sequence::Tuplet::ContentTypeValue || item.type() == sequence::MultiNoteTremolo::ContentTypeValue;
+            };
+            util::SequenceWalkHooks hooks;
+            hooks.onItem = [&](const sequence::SequenceContentObject& item, util::SequenceWalkContext& ctx) {
+                if (isGroup(item) && groupDepth++ == 0) {
+                    groupHasNote = false;
+                    groupStart = ctx.elapsedTime;
+                }
+                return util::SequenceWalkControl::Continue;
+            };
+            hooks.onEvent = [&](const sequence::Event& event, const FractionValue& start, const FractionValue& duration,
+                util::SequenceWalkContext& ctx) {
+                if (!event.rest()) {
+                    groupHasNote = true;
+                    if (groupDepth == 0) {
+                        checkSpan("Event", TimelinePosition{ measureIndex, start, ctx.graceIndex }, measureIndex, start + duration, event);
+                    }
+                }
+                return true;
+            };
+            hooks.onAfterItem = [&](const sequence::SequenceContentObject& item, util::SequenceWalkContext& ctx) {
+                if (isGroup(item) && --groupDepth == 0 && groupHasNote) {
+                    checkSpan(item.type() == sequence::Tuplet::ContentTypeValue ? "Tuplet" : "Tremolo",
+                        TimelinePosition{ measureIndex, groupStart, 0u }, measureIndex, ctx.elapsedTime, item);
+                }
+            };
+            util::SequenceWalkContext ctx;
+            ctx.stateIndex = states.get();
+            util::walkSequenceContent(sequence, hooks, &ctx);
+        }
+    }
+}
+
 void SemanticValidator::validateLabelRef(const std::optional<mnx::layout::LabelRef>& labelRef)
 {
     if (labelRef) {
         if (const auto target = labelRef->target()) {
-            tryGetValue<mnx::Part>(target.value(), labelRef.value()); // adds error if part not found.
+            if (!entities->exists<mnx::Performer>(target.value())) {
+                tryGetValue<mnx::Part>(target.value(), labelRef.value()); // adds error if part not found.
+            }
         }
     }
 }
@@ -1185,6 +1386,7 @@ SemanticValidationResult semanticValidate(const Document& document, const Docume
     validator.validateGlobal();
     validator.validateNavigation();
     validator.validateParts();
+    validator.validatePerformers();
     validator.validateLayouts();
     validator.validateScores();
 
@@ -1193,16 +1395,17 @@ SemanticValidationResult semanticValidate(const Document& document, const Docume
 
 namespace {
 // allowed root-level items defined here
-constexpr std::array<std::string_view, 8> allowedItems = {
+constexpr auto allowedItems = std::to_array<std::string_view>({
     "global",
     "layouts",
     "mnx",
     "parts",
+    "performers",
     "scores",
     "_c",
     "_x",
     "id"
-};
+});
 
 constexpr bool allowedItemsContains(std::string_view key)
 {

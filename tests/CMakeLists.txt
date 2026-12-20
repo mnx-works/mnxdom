@@ -37,6 +37,7 @@ add_executable(mnxdom_tests
     test_layouts.cpp
     test_main.cpp
     test_parts.cpp
+    test_performers.cpp
     test_scores.cpp
     test_sequences.cpp
     test_state_index.cpp
@@ -48,6 +49,7 @@ add_executable(mnxdom_tests
     validation/test_global.cpp
     validation/test_layouts.cpp
     validation/test_parts.cpp
+    validation/test_performers.cpp
     validation/test_scores.cpp
 )
 

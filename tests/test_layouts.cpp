@@ -19,6 +19,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+#include <algorithm>
+
 #include "gtest/gtest.h"
 
 #include "mnxdom.h"
@@ -272,7 +274,7 @@ TEST(Layouts, BuildDefaultLayoutSpans)
     auto noId = doc.parts().append();
     noId.set_name("Unnamed Part");
 
-    const auto spans = util::buildDefaultLayoutSpans(doc.parts());
+    const auto spans = util::buildDefaultLayoutSpans(doc);
     // flute staff, piano group, piano staff 1, piano staff 2, no-id staff
     ASSERT_EQ(spans.size(), 5u);
 
@@ -297,4 +299,224 @@ TEST(Layouts, BuildDefaultLayoutSpans)
     // without a part id, a label ref cannot identify the part, so the name is used
     EXPECT_FALSE(spans[4].labelRef);
     EXPECT_EQ(spans[4].label, "Unnamed Part");
+}
+
+namespace {
+
+Document loadExample(const std::string& name)
+{
+    return Document::create(std::filesystem::path(MNX_W3C_EXAMPLES_PATH) / name);
+}
+
+// Replaces the layouts with one bracketed group of staves. Each staff is given as a JSON array of sources.
+void setLayoutStaves(Document& doc, const std::vector<std::string>& staffSources, const std::string& barlineStyle = "individual")
+{
+    json content = json::array();
+    for (const auto& sources : staffSources) {
+        content.push_back({ { "type", "staff" }, { "sources", json::parse(sources) } });
+    }
+    json group = { { "type", "group" }, { "symbol", "bracket" }, { "barlineStyle", barlineStyle } };
+    group["content"] = std::move(content);
+    json layout;
+    layout["content"] = json::array({ std::move(group) });
+    doc.root()["layouts"] = json::array({ std::move(layout) });
+}
+
+std::vector<std::string> referencePartIds(const std::vector<PerformerPart>& performerParts)
+{
+    std::vector<std::string> result;
+    for (const auto& performerPart : performerParts) {
+        result.push_back(performerPart.referencePart().id_or(""));
+    }
+    return result;
+}
+
+// Returns the reference part ids of the performer parts that match the full score layout, if there is one.
+std::optional<std::vector<std::string>> findFullScoreParts(const Document& doc)
+{
+    return doc.findFullScoreLayout() ? std::make_optional(referencePartIds(doc.calcPerformerParts())) : std::nullopt;
+}
+
+// Adds an empty part with a number of staves.
+void addPart(Document& doc, const std::string& id, int staves)
+{
+    auto part = doc.parts().append();
+    doc.assignId(part, id);
+    part.set_or_clear_staves(staves);
+}
+
+// Makes a document in which one performer starts with the first part and changes to the second.
+Document makeDoubling(const std::string& firstId, int firstStaves, const std::string& secondId, int secondStaves)
+{
+    Document doc;
+    auto measure = doc.global().measures().append();
+    doc.assignId(measure, "m1");
+    addPart(doc, firstId, firstStaves);
+    addPart(doc, secondId, secondStaves);
+    auto performer = doc.ensure_performers().append();
+    performer.parts().push_back(firstId);
+    performer.parts().push_back(secondId);
+    auto changes = performer.ensure_instrumentChanges();
+    changes.append(firstId, MeasureRhythmicPosition::make("m1", FractionValue(0)));
+    changes.append(secondId, MeasureRhythmicPosition::make("m1", FractionValue(1, 2)));
+    return doc;
+}
+
+} // namespace
+
+TEST(Layouts, PerformerPartsCombineDoubledParts)
+{
+    auto doc = loadExample("instrument-doubling.json");
+    const auto performerParts = doc.calcPerformerParts();
+    EXPECT_EQ(referencePartIds(performerParts), (std::vector<std::string>{ "fl1", "fl2" }));
+    EXPECT_FALSE(performerParts[0].performer);
+    ASSERT_TRUE(performerParts[1].performer);
+    EXPECT_EQ(performerParts[1].performer->name(), "Flute 2 / Piccolo");
+    ASSERT_EQ(performerParts[1].parts.size(), 2u);
+    EXPECT_TRUE(std::any_of(performerParts[1].parts.begin(), performerParts[1].parts.end(),
+        [](const Part& part) { return part.id() == "picc"; }));
+
+    // Percussion 2 has no instrument changes, so its parts stay separate.
+    auto percussion = loadExample("multi-percussion.json");
+    EXPECT_EQ(referencePartIds(percussion.calcPerformerParts()), (std::vector<std::string>{ "timp", "vib", "woodblocks" }));
+}
+
+TEST(Layouts, PerformerPartsIgnoreInvalidPerformers)
+{
+    const std::vector<std::string> separate = { "fl1", "fl2", "picc" };
+    auto missing = loadExample("instrument-doubling.json");
+    missing.root()[json_pointer("/performers/0/parts/2")] = "nowhere";
+    EXPECT_EQ(referencePartIds(missing.calcPerformerParts()), separate);
+
+    auto shared = loadExample("instrument-doubling.json");
+    shared.root()[json_pointer("/performers/1")] = json{ { "parts", { "fl1", "picc" } } };
+    EXPECT_EQ(referencePartIds(shared.calcPerformerParts()), separate);
+
+    auto unlisted = loadExample("instrument-doubling.json");
+    unlisted.root()[json_pointer("/performers/0/instrumentChanges/1/part")] = "fl1";
+    EXPECT_EQ(referencePartIds(unlisted.calcPerformerParts()), separate);
+}
+
+TEST(Layouts, FullScoreWithDoubledParts)
+{
+    using Ids = std::vector<std::string>;
+    const Ids combined = { "fl1", "fl2" };
+    const Ids separate = { "fl1", "fl2", "picc" };
+
+    // The piccolo is shown only by a staff change.
+    auto doc = loadExample("instrument-doubling.json");
+    EXPECT_EQ(findFullScoreParts(doc), combined);
+    EXPECT_EQ(findFullScoreParts(loadExample("multi-percussion.json")), (Ids{ "timp", "vib", "woodblocks" }));
+
+    const std::string fl1 = R"([{"part":"fl1"}])", fl2 = R"([{"part":"fl2"}])", picc = R"([{"part":"picc"}])";
+    const std::string shared = R"([{"part":"fl2"},{"part":"picc"}])";
+    setLayoutStaves(doc, { fl1, shared });
+    EXPECT_EQ(findFullScoreParts(doc), combined);
+    setLayoutStaves(doc, { fl1, fl2, picc });
+    EXPECT_EQ(findFullScoreParts(doc), separate); // the layout does not combine the parts
+
+    setLayoutStaves(doc, { fl1, R"([{"part":"fl1"},{"part":"picc"}])" });
+    EXPECT_FALSE(findFullScoreParts(doc)); // a staff that shows two players
+    setLayoutStaves(doc, { fl1, shared, picc });
+    EXPECT_FALSE(findFullScoreParts(doc)); // a part staff shown twice
+    setLayoutStaves(doc, { fl2, fl1 });
+    EXPECT_FALSE(findFullScoreParts(doc)); // out of order
+    setLayoutStaves(doc, { picc, fl1, fl2 });
+    EXPECT_FALSE(findFullScoreParts(doc)); // separate parts out of order
+    setLayoutStaves(doc, { fl1 });
+    EXPECT_FALSE(findFullScoreParts(doc)); // a player is missing
+
+    // Parts that merely share a staff are not combined.
+    setLayoutStaves(doc, { fl1, shared });
+    doc.clear_performers();
+    EXPECT_FALSE(findFullScoreParts(doc));
+    setLayoutStaves(doc, { fl1, fl2, picc });
+    EXPECT_EQ(findFullScoreParts(doc), separate);
+}
+
+TEST(Layouts, FullScoreGrandStaffDoubling)
+{
+    auto doc = makeDoubling("piano", 2, "harpsichord", 2);
+    setLayoutStaves(doc, {
+        R"([{"part":"piano","staff":1},{"part":"harpsichord","staff":1}])",
+        R"([{"part":"piano","staff":2},{"part":"harpsichord","staff":2}])"
+    }, "instrument");
+    const auto found = doc.findFullScoreLayout();
+    ASSERT_TRUE(found);
+    EXPECT_EQ(doc.calcPerformerParts().size(), 1u);
+    const auto spans = util::buildLayoutSpans(found.value());
+    ASSERT_TRUE(spans);
+    // Both staves show the same instrument, so their barlines are connected.
+    EXPECT_EQ(spans->at(0).barlineOverride, StaffGroupBarlineOverride::Unified);
+
+    setLayoutStaves(doc, { R"([{"part":"piano","staff":1}])", R"([{"part":"harpsichord","staff":2}])" }, "instrument");
+    EXPECT_FALSE(doc.layouts()->at(0).content()[0].get<layout::Group>().calcIsPartGroup());
+
+    setLayoutStaves(doc, { R"([{"part":"piano","staff":1}])", "[]" }, "instrument"); // a staff with no sources is ignored
+    EXPECT_TRUE(doc.layouts()->at(0).content()[0].get<layout::Group>().calcIsPartGroup());
+}
+
+TEST(Layouts, FullScoreDoublingWithDifferentStaffCounts)
+{
+    using Ids = std::vector<std::string>;
+    auto doc = makeDoubling("flute", 1, "piano", 2);
+    EXPECT_EQ(referencePartIds(doc.calcPerformerParts()), (Ids{ "piano" })); // the most staves
+
+    const std::string flute = R"([{"part":"flute"}])", upper = R"([{"part":"piano","staff":1}])", lower = R"([{"part":"piano","staff":2}])";
+    setLayoutStaves(doc, { flute, upper, lower });
+    EXPECT_EQ(findFullScoreParts(doc), (Ids{ "flute", "piano" }));
+    setLayoutStaves(doc, { R"([{"part":"flute"},{"part":"piano","staff":1}])", lower });
+    EXPECT_EQ(findFullScoreParts(doc), (Ids{ "piano" }));
+    setLayoutStaves(doc, { flute, lower }); // the piano's upper staff is shown by a staff change
+    EXPECT_EQ(findFullScoreParts(doc), (Ids{ "piano" }));
+}
+
+TEST(Layouts, ReferencePartTies)
+{
+    using Ids = std::vector<std::string>;
+    // If the parts are played, the order of the performer's parts and of the document's parts does not matter.
+    auto doc = makeDoubling("flute", 1, "piano", 2);
+    addPart(doc, "harp", 2);
+    auto performer = doc.performers()->at(0);
+    performer.parts().push_back("harp");
+    EXPECT_EQ(referencePartIds(doc.calcPerformerParts()), (Ids{ "piano" }));
+    auto changes = performer.ensure_instrumentChanges();
+    changes.at(1).set_part("harp");
+    changes.append("piano", MeasureRhythmicPosition::make("m1", FractionValue(3, 4)));
+    EXPECT_EQ(referencePartIds(doc.calcPerformerParts()), (Ids{ "harp" }));
+
+    // A layout that combines only some of the performer's parts is not a full score layout.
+    setLayoutStaves(doc, {
+        R"([{"part":"flute"},{"part":"piano","staff":1}])", R"([{"part":"piano","staff":2}])",
+        R"([{"part":"harp","staff":1}])", R"([{"part":"harp","staff":2}])"
+    });
+    EXPECT_FALSE(doc.findFullScoreLayout());
+}
+
+TEST(Layouts, DefaultSpansCombineDoubledParts)
+{
+    auto doc = makeDoubling("flute", 1, "piano", 2);
+    auto spans = util::buildDefaultLayoutSpans(doc);
+    ASSERT_EQ(spans.size(), 3u); // one group of two staves
+    EXPECT_EQ(spans[0].kind, util::LayoutSpan::Kind::Group);
+    EXPECT_EQ(spans[0].endIndex, 1u);
+    ASSERT_TRUE(spans[0].labelRef);
+    EXPECT_EQ(spans[0].labelRef->target, "piano"); // the performer has no name
+
+    auto performer = doc.performers()->at(0);
+    doc.assignId(performer, "player");
+    performer.set_name("Flute / Piano");
+    spans = util::buildDefaultLayoutSpans(doc);
+    ASSERT_TRUE(spans[0].labelRef);
+    EXPECT_EQ(spans[0].labelRef->target, "player");
+
+    // The parts stay separate if the full score layout separates them, and are combined if there is no such layout.
+    const std::string flute = R"([{"part":"flute"}])", upper = R"([{"part":"piano","staff":1}])", lower = R"([{"part":"piano","staff":2}])";
+    setLayoutStaves(doc, { flute, upper, lower });
+    EXPECT_EQ(doc.calcPerformerParts().size(), 2u);
+    EXPECT_EQ(util::buildDefaultLayoutSpans(doc).back().endIndex, 2u);
+    setLayoutStaves(doc, { flute });
+    EXPECT_FALSE(doc.findFullScoreLayout());
+    EXPECT_EQ(doc.calcPerformerParts().size(), 1u);
+    EXPECT_EQ(util::buildDefaultLayoutSpans(doc).back().endIndex, 1u);
 }

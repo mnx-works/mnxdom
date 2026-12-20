@@ -607,7 +607,7 @@ private:
         iter(ArrayType* ptr, size_t idx) : m_ptr(ptr), m_idx(idx) {}
         T operator*() const { return (*m_ptr)[m_idx]; }
         iter& operator++() { ++m_idx; return *this; }
-        bool operator!=(const iter& o) const { return m_idx != o.m_idx; }
+        bool operator==(const iter& o) const { return m_idx == o.m_idx; }
     };
 
 public:
@@ -1014,7 +1014,6 @@ private:
         iter& operator++() { ++m_it; update_pair(); return *this; }
         iter operator++(int) { iter tmp(*this); ++(*this); return tmp; }
 
-        [[nodiscard]] bool operator!=(const iter& o) const { return m_it != o.m_it; }
         [[nodiscard]] bool operator==(const iter& o) const { return m_it == o.m_it; }
     };
 

@@ -21,8 +21,10 @@
  */
 #include <algorithm>
 #include <cassert>
+#include <map>
 #include <utility>
 #include <set>
+#include <unordered_map>
 
 #include "mnxdom.h"
 #include "music_theory/music_theory.hpp"
@@ -169,71 +171,151 @@ void Document::buildStateIndex()
     documentData()->stateIndex = util::StateIndex::build(*this);
 }
 
+namespace {
+
+// Builds the parts in score order, combining the parts of each performer whose parts share staves in the layout. If there
+// is no layout, all the parts that can share staves are combined.
+std::vector<PerformerPart> performerPartsForLayout(const Document& document, const std::optional<Layout>& layout)
+{
+    const auto parts = document.parts();
+    std::unordered_map<std::string, size_t> partIndices;
+    for (const auto part : parts) {
+        if (const auto id = part.id()) {
+            partIndices.emplace(id.value(), part.calcArrayIndex());
+        }
+    }
+
+    // Returns true if the layout gives every staff of a performer's parts a staff of its own.
+    const auto layoutStaves = layout ? util::flattenLayoutStaves(layout.value()) : std::nullopt;
+    const auto layoutSeparatesParts = [&](const Performer& performer) {
+        if (!layoutStaves) {
+            return false;
+        }
+        const auto partIds = performer.parts();
+        int partStaves = 0;
+        for (const auto partId : partIds) {
+            partStaves += parts[partIndices.at(partId)].staves();
+        }
+        return std::count_if(layoutStaves->begin(), layoutStaves->end(), [&](const layout::Staff& staff) {
+            const auto sources = staff.sources();
+            return std::any_of(sources.begin(), sources.end(), [&](const auto& source) { return partIds.contains(source.part()); });
+        }) >= partStaves;
+    };
+
+    // Combine the parts of each performer whose parts share staves, keyed by the reference part's index in the document.
+    std::map<size_t, PerformerPart> combined;
+    std::set<size_t> combinedParts;
+    if (const auto performers = document.performers()) {
+        std::unordered_map<std::string, int> performerCounts; // number of performers that list each part
+        for (const auto performer : performers.value()) {
+            for (const auto partId : performer.parts()) {
+                ++performerCounts[partId];
+            }
+        }
+        for (const auto performer : performers.value()) {
+            const auto changes = performer.instrumentChanges();
+            const auto partIds = performer.parts();
+            if (!changes || changes->empty()) {
+                continue;
+            }
+            const bool partsAreValid = std::all_of(partIds.begin(), partIds.end(), [&](const std::string& partId) {
+                return partIndices.count(partId) > 0 && performerCounts[partId] == 1;
+            });
+            const bool changesAreValid = std::all_of(changes->begin(), changes->end(), [&](const auto& change) {
+                return partIds.contains(change.part());
+            });
+            if (!partsAreValid || !changesAreValid) {
+                continue; // semantic validation reports these problems
+            }
+            if (layoutSeparatesParts(performer)) {
+                continue;
+            }
+            // List the parts in the order they are first played, then any that are never played in document order.
+            std::vector<size_t> candidates;
+            for (const auto change : changes.value()) {
+                candidates.push_back(partIndices.at(change.part()));
+            }
+            std::set<size_t> performerPartIndices;
+            for (const auto partId : partIds) {
+                performerPartIndices.insert(partIndices.at(partId));
+            }
+            candidates.insert(candidates.end(), performerPartIndices.begin(), performerPartIndices.end());
+            const size_t referenceIndex = *std::max_element(candidates.begin(), candidates.end(), [&](size_t a, size_t b) {
+                return parts[a].staves() < parts[b].staves(); // finds the first one, if tied
+            });
+            PerformerPart performerPart{ {}, 0, performer };
+            for (const size_t index : performerPartIndices) {
+                if (index == referenceIndex) {
+                    performerPart.referencePartIndex = performerPart.parts.size();
+                }
+                performerPart.parts.push_back(parts[index]);
+            }
+            combinedParts.insert(performerPartIndices.begin(), performerPartIndices.end());
+            combined.emplace(referenceIndex, std::move(performerPart));
+        }
+    }
+
+    std::vector<PerformerPart> result;
+    for (const auto part : parts) {
+        const size_t index = part.calcArrayIndex();
+        if (const auto it = combined.find(index); it != combined.end()) {
+            result.push_back(it->second);
+        } else if (combinedParts.count(index) == 0) {
+            result.push_back({ { part }, 0, std::nullopt });
+        }
+    }
+    return result;
+}
+
+} // namespace
+
 std::optional<Layout> Document::findFullScoreLayout() const
 {
-    using StaffKey = util::StaffKey;
-    using StaffKeyHash = util::StaffKeyHash;
-
     const auto layoutsOpt = layouts();
     if (!layoutsOpt) {
         return std::nullopt; // no layouts provided
     }
-
-    // Build the expected (part, staff) sequence in the *part list order*.
-    // Wire these to your actual part/staff APIs.
-    std::vector<StaffKey> expected;
-
-    for (auto part : parts()) {
-        if (!part.id() || part.id()->empty()) {
-            return std::nullopt; // parts with no ID cannot appear in any layout, no full score layout is possible.
+    for (const auto layout : layoutsOpt.value()) {
+        // Map each part staff to the index of the layout staff that must show it.
+        std::unordered_map<util::StaffKey, size_t, util::StaffKeyHash> expected;
+        size_t staffCount = 0;
+        for (const auto& performerPart : performerPartsForLayout(*this, layout)) {
+            for (const auto& part : performerPart.parts) {
+                const std::string partId = part.id_or("");
+                if (partId.empty()) {
+                    return std::nullopt; // parts with no ID cannot appear in any layout, no full score layout is possible.
+                }
+                for (int staff = 1; staff <= part.staves(); ++staff) {
+                    if (!expected.emplace(util::StaffKey{ partId, staff }, staffCount + static_cast<size_t>(staff - 1)).second) {
+                        return std::nullopt; // duplicate part id
+                    }
+                }
+            }
+            staffCount += static_cast<size_t>((std::max)(performerPart.referencePart().staves(), 0));
         }
-        const std::string pid = *part.id();
-        const int staffCount = part.staves();
-        for (int s = 1; s <= staffCount; ++s) {
-            expected.push_back(StaffKey{pid, s});
-        }
-    }
-
-    for (auto layout : *layoutsOpt) {
         const auto staves = util::flattenLayoutStaves(layout);
-        if (!staves) {
+        if (!staves || staves->size() != staffCount) {
             continue;
         }
-        if (staves->size() != expected.size()) {
-            continue;
-        }
-        // Enforce uniqueness and ordering of (part, staff) across the layout.
-        std::unordered_set<StaffKey, StaffKeyHash> seen;
-        seen.reserve(staves->size());
-
-        bool ok = true;
-        for (size_t i = 0; i < staves->size(); ++i) {
-            const auto keys = util::analyzeLayoutStaffVoices(staves.value()[i]);
-            if (!keys || keys->empty() || keys->size() > 1) {
-                ok = false;
-                break;
-            }
-            const auto& key = keys->begin();
-
-            // Must match part/staff order exactly.
-            if (key->partId != expected[i].partId || key->staffNo != expected[i].staffNo) {
-                ok = false;
-                break;
-            }
-
-            // Each part staff appears on exactly one layout staff.
-            if (!seen.emplace(*key).second) {
-                ok = false;
-                break;
-            }
-        }
-
-        if (ok) {
+        size_t staffIndex = 0;
+        const bool matches = std::all_of(staves->begin(), staves->end(), [&](const layout::Staff& staff) {
+            const size_t index = staffIndex++;
+            const auto keys = util::analyzeLayoutStaffVoices(staff);
+            return keys && !keys->empty() && std::all_of(keys->begin(), keys->end(), [&](const util::StaffKey& key) {
+                const auto it = expected.find(key);
+                return it != expected.end() && it->second == index;
+            });
+        });
+        if (matches) {
             return layout;
         }
     }
-
     return std::nullopt;
+}
+
+std::vector<PerformerPart> Document::calcPerformerParts() const
+{
+    return performerPartsForLayout(*this, findFullScoreLayout());
 }
 
 // *********************
@@ -362,27 +444,33 @@ int global::Measure::calcVisibleNumber() const
 
 bool layout::Group::calcIsPartGroup() const
 {
-    std::set<std::string> partIds;
+    std::optional<std::set<std::string>> commonPartIds; // the parts that every staff so far draws from
     bool hasEmptyPartId = false;
     const auto collectPartIds = [&](const auto& self, const layout::LayoutContent& groupContent) -> void {
         for (auto element : groupContent) {
             if (element.type() == layout::Group::ContentTypeValue) {
                 self(self, element.get<layout::Group>().content());
             } else if (element.type() == layout::Staff::ContentTypeValue) {
-                for (const auto source : element.get<layout::Staff>().sources()) {
+                const auto sources = element.get<layout::Staff>().sources();
+                if (sources.empty()) {
+                    continue;
+                }
+                std::set<std::string> partIds;
+                for (const auto source : sources) {
                     const auto partId = source.part();
                     if (partId.empty()) {
                         hasEmptyPartId = true;
-                    } else {
+                    } else if (!commonPartIds || commonPartIds->count(partId) > 0) {
                         partIds.insert(partId);
                     }
                 }
+                commonPartIds = std::move(partIds);
             }
         }
     };
 
     collectPartIds(collectPartIds, content());
-    return !hasEmptyPartId && partIds.size() == 1;
+    return !hasEmptyPartId && commonPartIds && !commonPartIds->empty();
 }
 
 // *************************

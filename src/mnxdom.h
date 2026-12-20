@@ -64,6 +64,7 @@
 #include "Global.h"
 #include "Layout.h"
 #include "Part.h"
+#include "Performer.h"
 #include "Score.h"
 #include "Document.h"
 #include "validation/Validation.h"

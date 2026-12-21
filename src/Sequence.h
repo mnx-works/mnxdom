@@ -46,6 +46,13 @@ class SequenceContentObject : public ContentObject<SequenceContentObject>
 public:
     using ContentObject::ContentObject;
     std::string_view defaultType() const override { return "event"; }
+
+    /// @brief Calculates the metric time this item takes in its sequence content, before any enclosing tuplet is applied.
+    ///
+    /// An event takes its duration, a tuplet or multi-note tremolo its outer amount, and a space its duration.
+    /// Grace notes take no time.
+    /// @throws std::invalid_argument if the item's type is not one of these.
+    [[nodiscard]] FractionValue calcDuration() const;
 };
 
 class SequenceContent : public ContentArray<SequenceContentObject>

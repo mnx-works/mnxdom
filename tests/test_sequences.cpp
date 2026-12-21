@@ -19,6 +19,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <stdexcept>
+#include <tuple>
+#include <vector>
+
 #include "gtest/gtest.h"
 #include "mnxdom.h"
 #include "util/MusicTheoryConversions.h"
@@ -413,6 +420,122 @@ TEST(TestSequences, WalkFullMeasureRest)
     EXPECT_EQ(fullMeasureStart, FractionValue(0));
     EXPECT_EQ(fullMeasureDuration, static_cast<FractionValue>(globalMeasure.time().value()));
     EXPECT_EQ(ctx.elapsedTime, fullMeasureDuration);
+}
+
+TEST(TestSequences, WalkItemDurations)
+{
+    Document doc;
+    doc.global().measures().append();
+    auto part = doc.parts().append();
+    auto sequence = part.create_measures().append().sequences().append();
+    auto content = sequence.content();
+
+    content.appendEvent(NoteValueBase::Quarter, 1);
+    auto grace = content.appendGrace();
+    grace.content().appendEvent(NoteValueBase::Eighth);
+    content.appendEvent(NoteValueBase::Eighth);
+    auto tuplet = content.appendTuplet(NoteValueQuantity::make(3, NoteValue::make(NoteValueBase::Eighth)),
+        NoteValueQuantity::make(2, NoteValue::make(NoteValueBase::Eighth)));
+    auto tremolo = tuplet.content().appendMultiNoteTremolo(2, NoteValueQuantity::make(2, NoteValue::make(NoteValueBase::Eighth)));
+    tremolo.content().appendEvent(NoteValueBase::Quarter); // each sounds for 1/multiple of its value
+    tremolo.content().appendEvent(NoteValueBase::Quarter);
+    tuplet.content().appendEvent(NoteValueBase::Eighth);
+    content.appendSpace(FractionValue(1, 4));
+
+    EXPECT_EQ(content[0].calcDuration(), FractionValue(3, 8));
+    EXPECT_EQ(content[1].calcDuration(), FractionValue(0));
+    EXPECT_EQ(content[3].calcDuration(), FractionValue(1, 4)) << "a tuplet takes its outer amount";
+    EXPECT_EQ(tuplet.content()[0].calcDuration(), FractionValue(1, 4)) << "a tremolo takes its outer amount";
+    EXPECT_EQ(content[4].calcDuration(), FractionValue(1, 4));
+
+    // type, start, duration, as reported to onItem and again to onAfterItem
+    using Report = std::tuple<std::string, FractionValue, FractionValue>;
+    std::vector<Report> before;
+    std::vector<Report> after;
+    util::SequenceWalkHooks hooks;
+    hooks.onItem = [&](const sequence::SequenceContentObject& item, const FractionValue& start, const FractionValue& duration,
+        util::SequenceWalkContext&) {
+        before.emplace_back(std::string(item.type()), start, duration);
+        return util::SequenceWalkControl::Continue;
+    };
+    hooks.onAfterItem = [&](const sequence::SequenceContentObject& item, const FractionValue& start, const FractionValue& duration,
+        util::SequenceWalkContext&) {
+        after.emplace_back(std::string(item.type()), start, duration);
+    };
+    util::SequenceWalkContext ctx;
+    ASSERT_TRUE(util::walkSequenceContent(sequence, hooks, &ctx));
+
+    const std::vector<Report> expected = {
+        { "event", FractionValue(0), FractionValue(3, 8) },
+        { "grace", FractionValue(3, 8), FractionValue(0) },
+        { "event", FractionValue(3, 8), FractionValue(0) },              // in the grace
+        { "event", FractionValue(3, 8), FractionValue(1, 8) },
+        { "tuplet", FractionValue(1, 2), FractionValue(1, 4) },
+        { "tremolo", FractionValue(1, 2), FractionValue(1, 6) },         // two triplet eighths
+        { "event", FractionValue(1, 2), FractionValue(1, 12) },          // in the tremolo
+        { "event", FractionValue(7, 12), FractionValue(1, 12) },
+        { "event", FractionValue(2, 3), FractionValue(1, 12) },          // in the tuplet
+        { "space", FractionValue(3, 4), FractionValue(1, 4) },
+    };
+    EXPECT_EQ(before, expected);
+    // A nested item's onAfterItem comes before its container's, so only check that each was reported.
+    ASSERT_EQ(after.size(), expected.size());
+    for (const Report& report : expected) {
+        EXPECT_NE(std::find(after.begin(), after.end(), report), after.end()) << std::get<0>(report) << " missing from onAfterItem";
+    }
+    EXPECT_EQ(ctx.elapsedTime, FractionValue(1));
+}
+
+TEST(TestSequences, WalkItemDurationsOfOverfullTuplet)
+{
+    Document doc;
+    doc.global().measures().append();
+    auto part = doc.parts().append();
+    auto sequence = part.create_measures().append().sequences().append();
+    // A triplet that holds four eighths instead of three.
+    auto tuplet = sequence.content().appendTuplet(NoteValueQuantity::make(3, NoteValue::make(NoteValueBase::Eighth)),
+        NoteValueQuantity::make(2, NoteValue::make(NoteValueBase::Eighth)));
+    for (int i = 0; i < 4; ++i) {
+        tuplet.content().appendEvent(NoteValueBase::Eighth);
+    }
+
+    std::optional<FractionValue> before;
+    std::optional<FractionValue> after;
+    util::SequenceWalkHooks hooks;
+    hooks.onItem = [&](const sequence::SequenceContentObject& item, const FractionValue&, const FractionValue& duration,
+        util::SequenceWalkContext&) {
+        if (item.type() == sequence::Tuplet::ContentTypeValue) {
+            before = duration;
+        }
+        return util::SequenceWalkControl::Continue;
+    };
+    hooks.onAfterItem = [&](const sequence::SequenceContentObject& item, const FractionValue& start, const FractionValue& duration,
+        util::SequenceWalkContext& ctx) {
+        if (item.type() == sequence::Tuplet::ContentTypeValue) {
+            after = duration;
+            EXPECT_EQ(start + duration, ctx.elapsedTime);
+        }
+    };
+    ASSERT_TRUE(util::walkSequenceContent(sequence, hooks));
+    EXPECT_EQ(before, FractionValue(1, 4)) << "onItem gets the outer amount";
+    EXPECT_EQ(after, FractionValue(1, 3)) << "onAfterItem gets what the content took";
+}
+
+TEST(TestSequences, WalkUnknownContentType)
+{
+    const std::string json = R"({
+        "mnx": { "version": 1 },
+        "global": { "measures": [ {} ] },
+        "parts": [ { "measures": [ { "sequences": [ { "content": [
+            { "type": "future-content" },
+            { "duration": { "base": "quarter" }, "rest": {} }
+        ] } ] } ] } ]
+    })";
+    auto doc = Document::create(json.data(), json.size());
+    auto sequence = doc.parts()[0].measures()[0].sequences()[0];
+
+    EXPECT_THROW(static_cast<void>(sequence.content()[0].calcDuration()), std::invalid_argument);
+    EXPECT_THROW(util::walkSequenceContent(sequence, {}), std::invalid_argument) << "the duration of unknown content is unknown";
 }
 
 TEST(TestSequences, PlacementsAndCaesura)

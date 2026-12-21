@@ -582,6 +582,26 @@ size_t sequence::Event::getSequenceIndex() const
     return result.value().calcArrayIndex();
 }
 
+// *******************************************
+// ***** sequence::SequenceContentObject *****
+// *******************************************
+
+FractionValue sequence::SequenceContentObject::calcDuration() const
+{
+    if (type() == Event::ContentTypeValue) {
+        return get<Event>().duration();
+    } else if (type() == Tuplet::ContentTypeValue) {
+        return get<Tuplet>().outer();
+    } else if (type() == MultiNoteTremolo::ContentTypeValue) {
+        return get<MultiNoteTremolo>().outer();
+    } else if (type() == Space::ContentTypeValue) {
+        return get<Space>().duration();
+    } else if (type() == Grace::ContentTypeValue) {
+        return 0;
+    }
+    throw std::invalid_argument("Sequence content \"" + std::string(type()) + "\" at \"" + pointer().to_string() + "\" has no known duration.");
+}
+
 FractionValue sequence::Event::calcStartTime() const
 {
     auto sequence = getEnclosingElement<Sequence>();

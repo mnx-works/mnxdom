@@ -59,7 +59,11 @@ enum class SequenceWalkControl
 struct SequenceWalkHooks
 {
     /// @brief Called for every content object before recursion or time advancement.
+    /// @p expectedActualDuration is the time the item should take, with enclosing tuplets applied (see
+    /// sequence::SequenceContentObject::calcDuration). The actual duration of grace notes is zero.
     std::function<SequenceWalkControl(const sequence::SequenceContentObject& item,
+                                      const FractionValue& startDuration,
+                                      const FractionValue& expectedActualDuration,
                                       SequenceWalkContext& ctx)> onItem;
 
     /// @brief Called for events with computed timing.
@@ -76,7 +80,11 @@ struct SequenceWalkHooks
                        SequenceWalkContext& ctx)> onFullMeasure;
 
     /// @brief Called for every content object after recursion / time advancement.
+    /// @p actualDuration is the time the item took in the walk, so that @p startDuration + @p actualDuration is
+    /// `ctx.elapsedTime`. It is the same as onItem's @p expectedActualDuration unless a tuplet's content does not add up to its outer amount.
     std::function<void(const sequence::SequenceContentObject& item,
+                       const FractionValue& startDuration,
+                       const FractionValue& actualDuration,
                        SequenceWalkContext& ctx)> onAfterItem;
 };
 
@@ -85,6 +93,8 @@ struct SequenceWalkHooks
 /// @param hooks Optional callbacks to observe/handle items.
 /// @param ctx Optional in/out context (elapsed time and time ratio).
 /// @return true if traversal completed; false if aborted by a hook.
+/// @throws std::invalid_argument if the sequence holds content of a type that is not known (see
+/// sequence::SequenceContentObject::calcDuration).
 inline bool walkSequenceContent(Sequence sequence,
                                 const SequenceWalkHooks& hooks,
                                 SequenceWalkContext* ctx = nullptr)
@@ -132,10 +142,12 @@ inline bool walkSequenceContent(Sequence sequence,
         unsigned graceRunRemaining = 0; // grace events left in the current run of adjacent grace items
         for (size_t itemIndex = 0; itemIndex < current.size(); ++itemIndex) {
             const auto item = current[itemIndex];
+            const FractionValue start = ctxRef.elapsedTime;
+            const FractionValue expectedActualDuration = item.calcDuration() * ctxRef.timeRatio;
             bool allowChildren = true;
 
             if (hooks.onItem) {
-                const SequenceWalkControl control = hooks.onItem(item, ctxRef);
+                const SequenceWalkControl control = hooks.onItem(item, start, expectedActualDuration, ctxRef);
                 if (control == SequenceWalkControl::Stop) {
                     return false;
                 }
@@ -146,14 +158,12 @@ inline bool walkSequenceContent(Sequence sequence,
 
             if (item.type() == sequence::Event::ContentTypeValue) {
                 const auto event = item.get<sequence::Event>();
-                const auto start = ctxRef.elapsedTime;
-                const auto actualDuration = event.duration() * ctxRef.timeRatio;
                 if (hooks.onEvent) {
-                    if (!hooks.onEvent(event, start, actualDuration, ctxRef)) {
+                    if (!hooks.onEvent(event, start, expectedActualDuration, ctxRef)) {
                         return false;
                     }
                 }
-                ctxRef.elapsedTime += actualDuration;
+                ctxRef.elapsedTime += expectedActualDuration;
                 if (ctxRef.graceIndex > 0) {
                     --ctxRef.graceIndex;
                 }
@@ -190,35 +200,27 @@ inline bool walkSequenceContent(Sequence sequence,
                     ctxRef.elapsedTime = child.elapsedTime;
                 } else {
                     // Children skipped: assume well-formed tuplet content.
-                    ctxRef.elapsedTime += tuplet.outer() * ctxRef.timeRatio;
+                    ctxRef.elapsedTime += expectedActualDuration;
                 }
             } else if (item.type() == sequence::MultiNoteTremolo::ContentTypeValue) {
                 const auto tremolo = item.get<sequence::MultiNoteTremolo>();
                 const auto multiple = tremolo.outer().multiple();
                 if (allowChildren && multiple > 0) {
-                    const auto startTime = ctxRef.elapsedTime;
-                    const auto expectedDuration = tremolo.outer() * ctxRef.timeRatio;
                     SequenceWalkContext child = ctxRef;
                     child.timeRatio = mnx::FractionValue(1, multiple) * ctxRef.timeRatio;
                     if (!self(tremolo.content(), child, self)) {
                         return false;
                     }
-                    const auto actualDuration = child.elapsedTime - startTime;
-                    if (actualDuration != expectedDuration) {
-                        // Silently recover for now. Ultimately, we will have to revisit this if (when) MNX revises tremolos.
-                        child.elapsedTime = startTime + expectedDuration;
-                    }
-                    ctxRef.elapsedTime = child.elapsedTime;
-                } else {
-                    ctxRef.elapsedTime += tremolo.outer() * ctxRef.timeRatio;
+                    // If the content does not add up to the outer amount, the outer amount wins.
+                    // Ultimately, we will have to revisit this if (when) MNX revises tremolos.
                 }
+                ctxRef.elapsedTime = start + expectedActualDuration;
             } else if (item.type() == sequence::Space::ContentTypeValue) {
-                const auto space = item.get<sequence::Space>();
-                ctxRef.elapsedTime += space.duration() * ctxRef.timeRatio;
+                ctxRef.elapsedTime += expectedActualDuration;
             }
 
             if (hooks.onAfterItem) {
-                hooks.onAfterItem(item, ctxRef);
+                hooks.onAfterItem(item, start, ctxRef.elapsedTime - start, ctxRef);
             }
         }
 

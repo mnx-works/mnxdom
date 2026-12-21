@@ -1121,15 +1121,14 @@ void SemanticValidator::validatePerformerInactiveContent(const mnx::Performer& p
             // A tuplet or tremolo that contains a note is checked as a whole.
             size_t groupDepth = 0;
             bool groupHasNote = false;
-            FractionValue groupStart;
             const auto isGroup = [](const sequence::SequenceContentObject& item) {
                 return item.type() == sequence::Tuplet::ContentTypeValue || item.type() == sequence::MultiNoteTremolo::ContentTypeValue;
             };
             util::SequenceWalkHooks hooks;
-            hooks.onItem = [&](const sequence::SequenceContentObject& item, util::SequenceWalkContext& ctx) {
+            hooks.onItem = [&](const sequence::SequenceContentObject& item, const FractionValue&, const FractionValue&,
+                util::SequenceWalkContext&) {
                 if (isGroup(item) && groupDepth++ == 0) {
                     groupHasNote = false;
-                    groupStart = ctx.elapsedTime;
                 }
                 return util::SequenceWalkControl::Continue;
             };
@@ -1143,10 +1142,11 @@ void SemanticValidator::validatePerformerInactiveContent(const mnx::Performer& p
                 }
                 return true;
             };
-            hooks.onAfterItem = [&](const sequence::SequenceContentObject& item, util::SequenceWalkContext& ctx) {
+            hooks.onAfterItem = [&](const sequence::SequenceContentObject& item, const FractionValue& start, const FractionValue&,
+                util::SequenceWalkContext& ctx) {
                 if (isGroup(item) && --groupDepth == 0 && groupHasNote) {
                     checkSpan(item.type() == sequence::Tuplet::ContentTypeValue ? "Tuplet" : "Tremolo",
-                        TimelinePosition{ measureIndex, groupStart, 0u }, measureIndex, ctx.elapsedTime, item);
+                        TimelinePosition{ measureIndex, start, 0u }, measureIndex, ctx.elapsedTime, item);
                 }
             };
             util::SequenceWalkContext ctx;

@@ -1,5 +1,7 @@
 var NAVTREEINDEX9 =
 {
+"structmnx_1_1part_1_1PartTransposition_1_1Required.html":[2,0,0,3,15,0],
+"structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3":[1,0,0,3,15,0,0],
 "structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3":[2,0,0,3,15,0,0],
 "structmnx_1_1part_1_1PositionedClef_1_1Required.html":[1,0,0,3,16,0],
 "structmnx_1_1part_1_1PositionedClef_1_1Required.html":[2,0,0,3,16,0],
@@ -163,8 +165,8 @@ var NAVTREEINDEX9 =
 "structmnx_1_1util_1_1SequenceWalkHooks.html":[2,0,0,5,8],
 "structmnx_1_1util_1_1SequenceWalkHooks.html#a0a3e4619fc811ee24be7c44e311fb5ac":[2,0,0,5,8,1],
 "structmnx_1_1util_1_1SequenceWalkHooks.html#a8a8bf22e8a195bbc2fa71205b5cb8f6b":[2,0,0,5,8,2],
-"structmnx_1_1util_1_1SequenceWalkHooks.html#ae1220f57b3c8bbf5a7fed03d47c468af":[2,0,0,5,8,3],
-"structmnx_1_1util_1_1SequenceWalkHooks.html#ae7b922956f13127d72ade222320c432b":[2,0,0,5,8,0],
+"structmnx_1_1util_1_1SequenceWalkHooks.html#abcaa72c1882704d64a9aac7e2812f017":[2,0,0,5,8,0],
+"structmnx_1_1util_1_1SequenceWalkHooks.html#ad36e39ba076675e148a4731d1f66c5f5":[2,0,0,5,8,3],
 "structmnx_1_1util_1_1StaffKey.html":[2,0,0,5,2],
 "structmnx_1_1util_1_1StaffKey.html#a1809d5ea22ea5711474d48333194611b":[2,0,0,5,2,1],
 "structmnx_1_1util_1_1StaffKey.html#ab03488b9022f8ce3cb1f026e1a327260":[2,0,0,5,2,0],

@@ -63,10 +63,10 @@ var NAVTREEINDEX =
 "classmnx_1_1layout_1_1Group.html#a84d843a885173fd0c6a42a849f373d36",
 "classmnx_1_1part_1_1MeasureRepeat.html#ae139c5a85661ae188325c76fccf560e4",
 "classmnx_1_1sequence_1_1Event.html#a5570a8b269e37b3b6f71bf4d1bb3b799",
-"classmnx_1_1sequence_1_1SlideIntoNote.html",
-"functions_vars_n.html",
-"namespacemusic__theory.html#aa537406e4ca826927f9dfe4f3c238d52",
-"structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3"
+"classmnx_1_1sequence_1_1SingleNoteTremolo.html#af3b8f23410759d5565c46fc61bb053ec",
+"functions_vars_l.html",
+"namespacemusic__theory.html#a96ba309b14fd59b53ee6f13cb374f933",
+"structmnx_1_1part_1_1PartTransposition_1_1Required.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

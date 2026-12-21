@@ -1,5 +1,7 @@
 var NAVTREEINDEX8 =
 {
+"namespacemusic__theory.html#a96ba309b14fd59b53ee6f13cb374f933":[1,0,1,10],
+"namespacemusic__theory.html#a9c6d3371d0dbd13ad22c18e667a6d384":[1,0,1,21],
 "namespacemusic__theory.html#aa537406e4ca826927f9dfe4f3c238d52":[1,0,1,9],
 "namespacemusic__theory.html#aa8135fae68fcafc7da27d3540d2a04b3":[1,0,1,7],
 "namespacemusic__theory.html#aaf657cfd2d18ef5386cc35a5d1283ea4":[1,0,1,14],
@@ -247,7 +249,5 @@ var NAVTREEINDEX8 =
 "structmnx_1_1part_1_1Ottava_1_1Required.html#a2a01a1ee6e9416f9807c53af8a0a4373":[2,0,0,3,11,0,1],
 "structmnx_1_1part_1_1Ottava_1_1Required.html#ac18aaedb983e7337754aab264ce52556":[1,0,0,3,11,0,3],
 "structmnx_1_1part_1_1Ottava_1_1Required.html#ac18aaedb983e7337754aab264ce52556":[2,0,0,3,11,0,3],
-"structmnx_1_1part_1_1PartTransposition_1_1Required.html":[1,0,0,3,15,0],
-"structmnx_1_1part_1_1PartTransposition_1_1Required.html":[2,0,0,3,15,0],
-"structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3":[1,0,0,3,15,0,0]
+"structmnx_1_1part_1_1PartTransposition_1_1Required.html":[1,0,0,3,15,0]
 };

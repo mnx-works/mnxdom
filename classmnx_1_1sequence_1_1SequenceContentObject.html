@@ -117,6 +117,8 @@ $(function(){initNavTree('classmnx_1_1sequence_1_1SequenceContentObject.html',''
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a884669c6758170042a3499ad52e83fb4" id="r_a884669c6758170042a3499ad52e83fb4"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a884669c6758170042a3499ad52e83fb4">defaultType</a> () const override</td></tr>
+<tr class="memitem:a5130e83f35464b849720a466118fb15b" id="r_a5130e83f35464b849720a466118fb15b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structmnx_1_1FractionValue.html">FractionValue</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5130e83f35464b849720a466118fb15b">calcDuration</a> () const</td></tr>
+<tr class="memdesc:a5130e83f35464b849720a466118fb15b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates the metric time this item takes in its sequence content, before any enclosing tuplet is applied.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1ContentObject"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1ContentObject')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1ContentObject.html">mnx::ContentObject&lt; SequenceContentObject &gt;</a></td></tr>
 <tr class="memitem:a2b74f5238726eb35385bd5f2e87ee1e1 inherit pub_methods_classmnx_1_1ContentObject" id="r_a2b74f5238726eb35385bd5f2e87ee1e1"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_PROPERTY_WITH_DEFAULT</b> (std::string, type, std::string(defaultType()))</td></tr>
@@ -222,6 +224,39 @@ const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">D
 <tr class="memdesc:a9004086ecbdbcccecaf288f3d5d60716 inherit pro_methods_classmnx_1_1Base"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves an optional child node.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a5130e83f35464b849720a466118fb15b" name="a5130e83f35464b849720a466118fb15b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5130e83f35464b849720a466118fb15b">&#9670;&#160;</a></span>calcDuration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structmnx_1_1FractionValue.html">FractionValue</a> mnx::sequence::SequenceContentObject::calcDuration </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calculates the metric time this item takes in its sequence content, before any enclosing tuplet is applied. </p>
+<p>An event takes its duration, a tuplet or multi-note tremolo its outer amount, and a space its duration. <a class="el" href="classmnx_1_1sequence_1_1Grace.html" title="Represents a grace note sequence within a sequence.">Grace</a> notes take no time. </p><dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the item's type is not one of these. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a884669c6758170042a3499ad52e83fb4" name="a884669c6758170042a3499ad52e83fb4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a884669c6758170042a3499ad52e83fb4">&#9670;&#160;</a></span>defaultType()</h2>
 

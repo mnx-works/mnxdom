@@ -15,7 +15,7 @@ var namespacemnx_1_1sequence =
     [ "SingleNoteTremolo", "classmnx_1_1sequence_1_1SingleNoteTremolo.html", "classmnx_1_1sequence_1_1SingleNoteTremolo" ],
     [ "Unstress", "classmnx_1_1sequence_1_1Unstress.html", null ],
     [ "EventMarkings", "classmnx_1_1sequence_1_1EventMarkings.html", "classmnx_1_1sequence_1_1EventMarkings" ],
-    [ "SequenceContentObject", "classmnx_1_1sequence_1_1SequenceContentObject.html", null ],
+    [ "SequenceContentObject", "classmnx_1_1sequence_1_1SequenceContentObject.html", "classmnx_1_1sequence_1_1SequenceContentObject" ],
     [ "SequenceContent", "classmnx_1_1sequence_1_1SequenceContent.html", null ],
     [ "BracketEnclosure", "classmnx_1_1sequence_1_1BracketEnclosure.html", "classmnx_1_1sequence_1_1BracketEnclosure" ],
     [ "AccidentalDisplay", "classmnx_1_1sequence_1_1AccidentalDisplay.html", "classmnx_1_1sequence_1_1AccidentalDisplay" ],

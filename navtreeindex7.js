@@ -1,5 +1,7 @@
 var NAVTREEINDEX7 =
 {
+"functions_vars_l.html":[2,3,2,11],
+"functions_vars_m.html":[2,3,2,12],
 "functions_vars_n.html":[2,3,2,13],
 "functions_vars_o.html":[2,3,2,14],
 "functions_vars_p.html":[2,3,2,15],
@@ -247,7 +249,5 @@ var NAVTREEINDEX7 =
 "namespacemusic__theory.html#a815d2a1e748a138127d59c252e4fa946a88183b946cc5f0e8c96b2e66e1c74a7e":[1,0,1,2,0],
 "namespacemusic__theory.html#a815d2a1e748a138127d59c252e4fa946adfcf28d0734569a6a693bc8194de62bf":[1,0,1,2,1],
 "namespacemusic__theory.html#a815d2a1e748a138127d59c252e4fa946ae45a3c65bbd13b82efb95ddfce95ee28":[1,0,1,2,4],
-"namespacemusic__theory.html#a8177c164efac95187c5c4fa3be61c69c":[1,0,1,12],
-"namespacemusic__theory.html#a96ba309b14fd59b53ee6f13cb374f933":[1,0,1,10],
-"namespacemusic__theory.html#a9c6d3371d0dbd13ad22c18e667a6d384":[1,0,1,21]
+"namespacemusic__theory.html#a8177c164efac95187c5c4fa3be61c69c":[1,0,1,12]
 };

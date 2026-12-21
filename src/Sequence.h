@@ -53,6 +53,12 @@ public:
     /// Grace notes take no time.
     /// @throws std::invalid_argument if the item's type is not one of these.
     [[nodiscard]] FractionValue calcDuration() const;
+
+    /// @brief Whether this item, or any item inside it, has notes: that is, is an event that is not a rest.
+    ///
+    /// Notes and kit notes both count, and so do grace notes.
+    /// @throws std::invalid_argument if the type of this item, or of an item inside it, is not known.
+    [[nodiscard]] bool calcHasNotes() const;
 };
 
 class SequenceContent : public ContentArray<SequenceContentObject>

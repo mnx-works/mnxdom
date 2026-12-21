@@ -602,6 +602,30 @@ FractionValue sequence::SequenceContentObject::calcDuration() const
     throw std::invalid_argument("Sequence content \"" + std::string(type()) + "\" at \"" + pointer().to_string() + "\" has no known duration.");
 }
 
+bool sequence::SequenceContentObject::calcHasNotes() const
+{
+    const auto anyHasNotes = [](const SequenceContent& content) {
+        for (const auto item : content) {
+            if (item.calcHasNotes()) {
+                return true;
+            }
+        }
+        return false;
+    };
+    if (type() == Event::ContentTypeValue) {
+        return !get<Event>().rest();
+    } else if (type() == Tuplet::ContentTypeValue) {
+        return anyHasNotes(get<Tuplet>().content());
+    } else if (type() == MultiNoteTremolo::ContentTypeValue) {
+        return anyHasNotes(get<MultiNoteTremolo>().content());
+    } else if (type() == Grace::ContentTypeValue) {
+        return anyHasNotes(get<Grace>().content());
+    } else if (type() == Space::ContentTypeValue) {
+        return false;
+    }
+    throw std::invalid_argument("Sequence content \"" + std::string(type()) + "\" at \"" + pointer().to_string() + "\" is of an unknown type.");
+}
+
 FractionValue sequence::Event::calcStartTime() const
 {
     auto sequence = getEnclosingElement<Sequence>();

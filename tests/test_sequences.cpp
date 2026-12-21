@@ -538,6 +538,60 @@ TEST(TestSequences, WalkUnknownContentType)
     EXPECT_THROW(util::walkSequenceContent(sequence, {}), std::invalid_argument) << "the duration of unknown content is unknown";
 }
 
+TEST(TestSequences, CalcHasNotes)
+{
+    Document doc;
+    doc.global().measures().append();
+    auto part = doc.parts().append();
+    auto content = part.create_measures().append().sequences().append().content();
+    const auto triplet = [] { return NoteValueQuantity::make(3, NoteValue::make(NoteValueBase::Eighth)); };
+    const auto twoEighths = [] { return NoteValueQuantity::make(2, NoteValue::make(NoteValueBase::Eighth)); };
+
+    auto note = content.appendEvent(NoteValueBase::Quarter);
+    note.ensure_notes().append(sequence::Pitch::make(NoteStep::C, 4));
+    auto rest = content.appendEvent(NoteValueBase::Quarter);
+    rest.ensure_rest();
+    auto kitNote = content.appendEvent(NoteValueBase::Quarter);
+    kitNote.ensure_kitNotes().append("snare");
+    auto space = content.appendSpace(FractionValue(1, 4));
+
+    auto restTuplet = content.appendTuplet(triplet(), twoEighths());
+    for (int i = 0; i < 3; ++i) {
+        restTuplet.content().appendEvent(NoteValueBase::Eighth).ensure_rest();
+    }
+    // A note two levels down: a tuplet that holds a tremolo of notes.
+    auto noteTuplet = content.appendTuplet(triplet(), twoEighths());
+    noteTuplet.content().appendEvent(NoteValueBase::Eighth).ensure_rest();
+    auto tremolo = noteTuplet.content().appendMultiNoteTremolo(2, twoEighths());
+    tremolo.content().appendEvent(NoteValueBase::Quarter).ensure_notes().append(sequence::Pitch::make(NoteStep::D, 4));
+    tremolo.content().appendEvent(NoteValueBase::Quarter).ensure_notes().append(sequence::Pitch::make(NoteStep::E, 4));
+    auto grace = content.appendGrace();
+    grace.content().appendEvent(NoteValueBase::Eighth).ensure_notes().append(sequence::Pitch::make(NoteStep::F, 4));
+
+    EXPECT_TRUE(content[0].calcHasNotes());
+    EXPECT_FALSE(content[1].calcHasNotes()) << "a rest";
+    EXPECT_TRUE(content[2].calcHasNotes()) << "kit notes count";
+    EXPECT_FALSE(content[3].calcHasNotes()) << "a space";
+    EXPECT_FALSE(content[4].calcHasNotes()) << "a tuplet of rests";
+    EXPECT_TRUE(content[5].calcHasNotes()) << "a tuplet with a tremolo of notes";
+    EXPECT_TRUE(content[6].calcHasNotes()) << "grace notes count";
+}
+
+TEST(TestSequences, CalcHasNotesOfUnknownContentType)
+{
+    const std::string json = R"({
+        "mnx": { "version": 1 },
+        "global": { "measures": [ {} ] },
+        "parts": [ { "measures": [ { "sequences": [ { "content": [
+            { "type": "tuplet", "inner": { "multiple": 3, "duration": { "base": "eighth" } },
+              "outer": { "multiple": 2, "duration": { "base": "eighth" } }, "content": [ { "type": "future-content" } ] }
+        ] } ] } ] } ]
+    })";
+    auto doc = Document::create(json.data(), json.size());
+    const auto tuplet = doc.parts()[0].measures()[0].sequences()[0].content()[0];
+    EXPECT_THROW(static_cast<void>(tuplet.calcHasNotes()), std::invalid_argument) << "unknown content inside a tuplet";
+}
+
 TEST(TestSequences, PlacementsAndCaesura)
 {
     Document doc;

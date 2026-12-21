@@ -1,5 +1,7 @@
 var NAVTREEINDEX6 =
 {
+"classmnx_1_1sequence_1_1SingleNoteTremolo.html#ab545da5788a8be1cddc48125d5dbf42b":[1,0,0,0,12,4],
+"classmnx_1_1sequence_1_1SingleNoteTremolo.html#ab545da5788a8be1cddc48125d5dbf42b":[2,0,0,0,12,4],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html#af3b8f23410759d5565c46fc61bb053ec":[1,0,0,0,12,2],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html#af3b8f23410759d5565c46fc61bb053ec":[2,0,0,0,12,2],
 "classmnx_1_1sequence_1_1SlideIntoNote.html":[1,0,0,0,26],
@@ -247,7 +249,5 @@ var NAVTREEINDEX6 =
 "functions_vars_f.html":[2,3,2,5],
 "functions_vars_g.html":[2,3,2,6],
 "functions_vars_h.html":[2,3,2,7],
-"functions_vars_i.html":[2,3,2,8],
-"functions_vars_j.html":[2,3,2,9],
-"functions_vars_k.html":[2,3,2,10]
+"functions_vars_i.html":[2,3,2,8]
 };

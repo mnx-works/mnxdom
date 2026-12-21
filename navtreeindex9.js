@@ -1,5 +1,7 @@
 var NAVTREEINDEX9 =
 {
+"structmnx_1_1part_1_1Ottava_1_1Required.html#ac18aaedb983e7337754aab264ce52556":[2,0,0,3,11,0,3],
+"structmnx_1_1part_1_1PartTransposition_1_1Required.html":[1,0,0,3,15,0],
 "structmnx_1_1part_1_1PartTransposition_1_1Required.html":[2,0,0,3,15,0],
 "structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3":[1,0,0,3,15,0,0],
 "structmnx_1_1part_1_1PartTransposition_1_1Required.html#acbf34d81f3b627b01fdfcebc6811bbd3":[2,0,0,3,15,0,0],

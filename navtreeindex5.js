@@ -240,6 +240,8 @@ var NAVTREEINDEX5 =
 "classmnx_1_1sequence_1_1SequenceContentObject.html":[2,0,0,0,15],
 "classmnx_1_1sequence_1_1SequenceContentObject.html#a5130e83f35464b849720a466118fb15b":[1,0,0,0,15,0],
 "classmnx_1_1sequence_1_1SequenceContentObject.html#a5130e83f35464b849720a466118fb15b":[2,0,0,0,15,0],
+"classmnx_1_1sequence_1_1SequenceContentObject.html#a6bcfd62dcae516d2d72e81624f405c3d":[1,0,0,0,15,1],
+"classmnx_1_1sequence_1_1SequenceContentObject.html#a6bcfd62dcae516d2d72e81624f405c3d":[2,0,0,0,15,1],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html":[1,0,0,0,12],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html":[2,0,0,0,12],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html#a3c226002a4e3c47b3e4d46eb402e5040":[1,0,0,0,12,3],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html#a7e461b9ff2059f6f7adfb424c646e1ba":[1,0,0,0,12,1],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html#a7e461b9ff2059f6f7adfb424c646e1ba":[2,0,0,0,12,1],
 "classmnx_1_1sequence_1_1SingleNoteTremolo.html#a7f4eb86ed550247110b848744abb5d1c":[1,0,0,0,12,5],
-"classmnx_1_1sequence_1_1SingleNoteTremolo.html#a7f4eb86ed550247110b848744abb5d1c":[2,0,0,0,12,5],
-"classmnx_1_1sequence_1_1SingleNoteTremolo.html#ab545da5788a8be1cddc48125d5dbf42b":[1,0,0,0,12,4],
-"classmnx_1_1sequence_1_1SingleNoteTremolo.html#ab545da5788a8be1cddc48125d5dbf42b":[2,0,0,0,12,4]
+"classmnx_1_1sequence_1_1SingleNoteTremolo.html#a7f4eb86ed550247110b848744abb5d1c":[2,0,0,0,12,5]
 };

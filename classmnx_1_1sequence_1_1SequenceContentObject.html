@@ -119,6 +119,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a884669c6758170042a3499ad52e83fb4" id="r_a884669c6758170042a3499ad52e83fb4"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a884669c6758170042a3499ad52e83fb4">defaultType</a> () const override</td></tr>
 <tr class="memitem:a5130e83f35464b849720a466118fb15b" id="r_a5130e83f35464b849720a466118fb15b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structmnx_1_1FractionValue.html">FractionValue</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5130e83f35464b849720a466118fb15b">calcDuration</a> () const</td></tr>
 <tr class="memdesc:a5130e83f35464b849720a466118fb15b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates the metric time this item takes in its sequence content, before any enclosing tuplet is applied.  <br /></td></tr>
+<tr class="memitem:a6bcfd62dcae516d2d72e81624f405c3d" id="r_a6bcfd62dcae516d2d72e81624f405c3d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bcfd62dcae516d2d72e81624f405c3d">calcHasNotes</a> () const</td></tr>
+<tr class="memdesc:a6bcfd62dcae516d2d72e81624f405c3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this item, or any item inside it, has notes: that is, is an event that is not a rest.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classmnx_1_1ContentObject"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmnx_1_1ContentObject')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmnx_1_1ContentObject.html">mnx::ContentObject&lt; SequenceContentObject &gt;</a></td></tr>
 <tr class="memitem:a2b74f5238726eb35385bd5f2e87ee1e1 inherit pub_methods_classmnx_1_1ContentObject" id="r_a2b74f5238726eb35385bd5f2e87ee1e1"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>MNX_OPTIONAL_PROPERTY_WITH_DEFAULT</b> (std::string, type, std::string(defaultType()))</td></tr>
@@ -251,6 +253,39 @@ const <a class="el" href="namespacemnx.html#a3180b0ad40ee560ebd7c965aedd1f016">D
 <p>An event takes its duration, a tuplet or multi-note tremolo its outer amount, and a space its duration. <a class="el" href="classmnx_1_1sequence_1_1Grace.html" title="Represents a grace note sequence within a sequence.">Grace</a> notes take no time. </p><dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">std::invalid_argument</td><td>if the item's type is not one of these. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a6bcfd62dcae516d2d72e81624f405c3d" name="a6bcfd62dcae516d2d72e81624f405c3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6bcfd62dcae516d2d72e81624f405c3d">&#9670;&#160;</a></span>calcHasNotes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool mnx::sequence::SequenceContentObject::calcHasNotes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether this item, or any item inside it, has notes: that is, is an event that is not a rest. </p>
+<p>Notes and kit notes both count, and so do grace notes. </p><dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the type of this item, or of an item inside it, is not known. </td></tr>
   </table>
   </dd>
 </dl>

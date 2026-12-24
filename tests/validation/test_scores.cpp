@@ -172,6 +172,29 @@ TEST(Scores, InvalidMMRestSpan)
     expectSemanticError(doc, inputPath, "Multimeasure rest at measure \"m1\" in score \"Score\" spans non-existent measures");
 }
 
+TEST(Scores, InvalidMMRestOverlap)
+{
+    setupTestDataPaths();
+    std::filesystem::path inputPath = getInputPath() / "errors" / "score_mmrest_overlap.json";
+    auto doc = mnx::Document::create(inputPath);
+    // The rests are out of measure order, so this also checks that array order does not matter.
+    expectSemanticError(doc, inputPath, "Multimeasure rest at measure \"m1\" in score \"Score\" overlaps another multimeasure rest");
+
+    // Adjacent rests do not overlap.
+    setJson(doc, "/scores/0/multimeasureRests/1/duration", 1);
+    fullValidate(doc, inputPath);
+}
+
+TEST(Scores, MMRestsInDifferentScoresMayOverlap)
+{
+    setupTestDataPaths();
+    std::filesystem::path inputPath = getInputPath() / "errors" / "mmrest_edgecase.json";
+    auto doc = mnx::Document::create(inputPath);
+    const mnx::json secondScore = doc.root()["scores"][0];
+    setJson(doc, "/scores/1", secondScore);
+    fullValidate(doc, inputPath);
+}
+
 TEST(Scores, InvalidSystemStartMeasure)
 {
     setupTestDataPaths();

@@ -26,6 +26,7 @@
 #include <set>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "mnxdom.h"
@@ -1285,13 +1286,22 @@ void SemanticValidator::validateScores()
                 tryGetValue<mnx::Layout>(layout.value(), score); // adds error if index not found.
             }
             if (const auto multimeasureRests = score.multimeasureRests()) {
+                std::vector<std::pair<size_t, size_t>> priorMmRests; // [start, end) measure indices
                 for (const auto mmRest : multimeasureRests.value()) {
                     if (const auto measure = tryGetValue<mnx::global::Measure>(mmRest.start(), mmRest)) {
-                        size_t index = measure.value().calcArrayIndex();
-                        if (index + mmRest.duration() > document.global().measures().size()) {
+                        const size_t index = measure.value().calcArrayIndex();
+                        const size_t endIndex = index + mmRest.duration();
+                        if (endIndex > document.global().measures().size()) {
                             addError("Multimeasure rest at measure \"" + mmRest.start() + "\" in score \""
                                 + score.name() + "\" spans non-existent measures", mmRest);
                         }
+                        if (std::any_of(priorMmRests.begin(), priorMmRests.end(), [&](const auto& prior) {
+                                return index < prior.second && prior.first < endIndex;
+                            })) {
+                            addError("Multimeasure rest at measure \"" + mmRest.start() + "\" in score \""
+                                + score.name() + "\" overlaps another multimeasure rest", mmRest);
+                        }
+                        priorMmRests.emplace_back(index, endIndex);
                     }
                 }
             }

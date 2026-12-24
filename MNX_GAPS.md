@@ -37,7 +37,7 @@ downstroke. MusicXML writes these as `<technical><arrow>`. MNX needs a strum or
 arrow marking, with the direction the arrow points, before `mnxdom` can expose
 one.
 
-## Tablature fret spacing and example pitches
+## Tablature fret spacing
 
 Both `string-info.pitch` ("the sounded pitch of this string") and note pitches
 are sounding pitches. Semantic validation checks that an explicit `tab.fret`
@@ -49,13 +49,6 @@ instruments have other spacing (for example, the Appalachian dulcimer has
 diatonic frets), which a document could describe only in vendor (`_x`) data.
 A mismatch is therefore reported as a warning, not an error. If MNX adds a way
 to specify fret spacing, the check could use it and become an error again.
-
-The upstream `tablature.json` example does not match semitone frets. Its
-strings use standard guitar tuning (E4 down to E2), but its notes are an
-octave higher than their string and fret produce. For example, a C4 note sits
-on string 5 (A2) at fret 3, which sounds C3. The example appears to encode
-written guitar pitches rather than sounding pitches. It passes semantic
-validation with warnings until upstream corrects it.
 
 ## Tablature clefs
 

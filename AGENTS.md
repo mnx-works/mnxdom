@@ -46,9 +46,7 @@ directory. Three layout-oriented examples are intentionally schema-only:
 `orchestral-layout.json`, `organ-layout.json`, and `system-layouts.json` are
 illustrative layout documents that do not satisfy mnxdom's whole-document
 semantic invariants. Do not remove that distinction without confirming the
-upstream examples have become semantically complete. `tablature.json` is fully
-validated but produces fret/pitch warnings until upstream fixes its note
-pitches (see `MNX_GAPS.md`).
+upstream examples have become semantically complete.
 
 When changing validation, add or update focused fixtures under
 `tests/data/inputs/` and tests under `tests/validation/`. Keep schema

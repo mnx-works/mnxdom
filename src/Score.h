@@ -36,6 +36,9 @@ namespace score {
 /**
  * @class MultimeasureRest
  * @brief Represents a multimeasure rest in a score.
+ *
+ * A multimeasure rest must not extend past the last global measure or overlap another multimeasure rest
+ * in the same score. Semantic validation reports either as an error.
  */
 class MultimeasureRest : public ArrayElementObject
 {

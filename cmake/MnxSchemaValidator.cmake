@@ -34,8 +34,8 @@ else()
     set(JSONSCHEMA_BUILD_BOWTIE OFF)
     set(JSONSCHEMA_INSTALL ON)
     FetchContent_Declare(json_schema_cpp
-        URL https://github.com/rpatters1/json-schema-cpp/archive/refs/tags/v1.0.0.tar.gz
-        URL_HASH SHA256=bc2fad4d117ecd443a6f483220efbc57a0105e516e798c4e7989368e32670bc6)
+        URL https://github.com/rpatters1/json-schema-cpp/releases/download/v1.0.1/json-schema-cpp-1.0.1.tar.gz
+        URL_HASH SHA256=d026324aa7ccc5145d02cb1113ea801eb81ec7ce97eb910ec2565169af4be65c)
     FetchContent_MakeAvailable(json_schema_cpp)
     message(STATUS "mnxdom schema validator: fetched json-schema-cpp")
 endif()
